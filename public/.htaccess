@@ -1,0 +1,21 @@
+Options -Indexes -MultiViews
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Berkas asli (css, js, gambar, game) dilayani langsung; sisanya lewat index.php
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  RewriteRule ^ index.php [L]
+</IfModule>
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+# Batas unggah bila PHP berjalan sebagai modul Apache (untuk PHP-FPM/CGI dipakai .user.ini)
+<IfModule mod_php.c>
+  php_value upload_max_filesize 25M
+  php_value post_max_size 30M
+</IfModule>
+<IfModule mod_php8.c>
+  php_value upload_max_filesize 25M
+  php_value post_max_size 30M
+</IfModule>

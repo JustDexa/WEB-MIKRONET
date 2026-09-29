@@ -1,0 +1,10 @@
+# Untuk hosting yang document root-nya folder utama (bukan public/):
+# semua permintaan diteruskan ke public/, folder internal diblokir.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(app|config|storage|database|tests|docs)(/|$) - [F,L]
+  RewriteRule ^\.(env|git) - [F,L]
+  RewriteRule ^public/ - [L]
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
