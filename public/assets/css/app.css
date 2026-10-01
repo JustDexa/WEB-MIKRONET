@@ -209,6 +209,51 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.55}
 .kotak-tautan a{font-weight:800;text-decoration:none}
 .kotak-tautan a:hover{text-decoration:underline}
 
+/* ---- Landing ---- */
+.land{position:relative;background:var(--hero);color:#fff;overflow:hidden;padding-bottom:88px}
+.land .jar svg{width:58%;right:-4%;top:84px;height:70%}
+.land-nav{position:relative;max-width:calc(var(--isi) + 2 * var(--gutter));margin:0 auto;padding:20px var(--gutter);display:flex;align-items:center;gap:20px}
+.land-nav .merek img{width:50px;height:50px}
+.land-nav nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.land-nav nav a:not(.btn){display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--hero-muted);font-weight:700;text-decoration:none;transition:color var(--cepat)}
+.land-nav nav a:not(.btn):hover{color:#fff}
+.land-hero{position:relative;max-width:calc(var(--isi) + 2 * var(--gutter));margin:0 auto;padding:40px var(--gutter) 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.land-hero > div:first-child > *{animation:naik-masuk .55s var(--lunak) both}
+.land-hero > div:first-child > :nth-child(2){animation-delay:.08s}
+.land-hero > div:first-child > :nth-child(3){animation-delay:.16s}
+.land-hero h1{color:#fff;font-size:clamp(40px,5.6vw,68px);line-height:1.02;margin:0 0 20px;max-width:15ch}
+.land-hero h1 em{font-style:normal;color:var(--accent)}
+.land-hero .lead{color:var(--hero-muted);font-size:18px;max-width:54ch;margin:0 0 30px}
+.logo-besar{position:relative;display:flex;justify-content:center;align-items:center;min-height:380px}
+.logo-besar .lingkar{width:330px;height:330px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(255,255,255,.1),0 30px 60px -20px rgba(0,0,0,.5);animation:skala-masuk .6s var(--lunak) .1s both}
+.logo-besar img{width:272px}
+@keyframes skala-masuk{from{opacity:0;transform:scale(.92)}}
+.land-bagian{max-width:calc(var(--isi) + 2 * var(--gutter));margin:0 auto;padding:72px var(--gutter) 0}
+.land-bagian > h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:8px}
+.land-bagian > .lead{color:var(--muted);max-width:60ch;margin-bottom:28px;font-size:17px}
+.tentang-kepala{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 56px;align-items:end;padding-bottom:36px}
+.tentang .alis{font:800 13px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--link);margin:0 0 12px}
+.tentang h2{font-size:clamp(30px,3.8vw,46px);line-height:1.08;margin:0;max-width:14ch}
+.tentang .lead{color:var(--muted);font-size:17px;max-width:52ch;margin:0}
+.tentang-poin{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.tentang-poin li{padding:24px 32px 4px 0}
+.tentang-poin li + li{padding-left:32px;border-left:1px solid var(--line)}
+.tentang-poin .angka{display:block;font:700 14px var(--mono);color:var(--link);margin-bottom:14px}
+.tentang-poin h3{font-size:21px;line-height:1.25;margin:0 0 8px}
+.tentang-poin p{color:var(--muted);font-size:15px;margin:0;max-width:34ch}
+.dua-peran{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dua-peran > div{border-radius:var(--r2);padding:30px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-kartu)}
+.dua-peran > div.peran-guru{position:relative;overflow:hidden;background:var(--hero);color:#fff;border:0}
+.dua-peran > div.peran-guru > :not(.jar){position:relative}
+.peran-guru .jar svg{width:45%;right:-6%;min-width:0;opacity:.6}
+.dua-peran .peran-guru h3{color:#fff}
+.dua-peran .peran-guru li,.dua-peran .peran-guru .mini{color:var(--hero-muted)}
+.dua-peran .peran-guru a:not(.btn){color:var(--accent-teks)}
+.dua-peran h3{font-size:26px;margin-bottom:12px}
+.dua-peran ul{margin:0 0 18px;padding-left:20px}
+.dua-peran li{margin:7px 0}
+.land-kaki{max-width:calc(var(--isi) + 2 * var(--gutter));margin:72px auto 0;padding:24px var(--gutter) 40px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
 /* ---- Dialog konfirmasi ---- */
 .dialog{border:0;padding:0;border-radius:var(--r2);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-melayang);width:min(440px,calc(100vw - 32px));
   opacity:0;transform:translateY(10px) scale(.97);transition:opacity var(--cepat),transform var(--cepat) var(--lunak),overlay var(--cepat) allow-discrete,display var(--cepat) allow-discrete}
