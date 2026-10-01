@@ -40,7 +40,7 @@ final class AuthController extends Kontroler
 
         $batas = date('Y-m-d H:i:s', time() - self::JENDELA_MENIT * 60);
         $gagal = (int) DB::nilai('SELECT COUNT(*) FROM login_percobaan WHERE (email = ? OR ip = ?) AND dibuat_pada > ?', [$email, $ip, $batas]);
-        if ($gagal >= self::BATAS_GAGAL * 3 || (int) DB::nilai('SELECT COUNT(*) FROM login_percobaan WHERE email = ? AND dibuat_pada > ?', [$email, $batas]) > self::BATAS_GAGAL) {
+        if ($gagal >= self::BATAS_GAGAL * 3 || (int) DB::nilai('SELECT COUNT(*) FROM login_percobaan WHERE email = ? AND dibuat_pada > ?', [$email, $batas]) >= self::BATAS_GAGAL) {
             flash('galat', 'Terlalu banyak percobaan gagal. Coba lagi dalam ' . self::JENDELA_MENIT . ' menit.');
             Respon::alihkan('/masuk');
         }
