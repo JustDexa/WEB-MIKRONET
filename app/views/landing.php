@@ -14,7 +14,7 @@
   <main class="land-hero" id="isi">
     <div>
       <h1>Belajar jaringan dengan cara yang lebih <em>PRAKTIS</em>.</h1>
-      <p class="lead">Media belajar untuk siswa TKJ SMK Negri 1 Sawit. Baca materi, ikuti praktikum, dan main simulasi jaringan, semuanya dalam satu akun MIKRO-NET.</p>
+      <p class="lead">Media belajar untuk siswa TKJ SMK Negeri 1 Sawit. Baca materi, ikuti praktikum, dan main simulasi jaringan, semuanya dalam satu akun MIKRO-NET.</p>
       <div class="tombol-baris">
         <a class="btn btn--kuning" href="<?= e(url('/daftar')) ?>">Daftar dengan kode kelas</a>
         <a class="btn btn--kaca" href="<?= e(url('/masuk')) ?>">Sudah punya akun</a>
