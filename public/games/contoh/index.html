@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi contoh</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#F4F8FD;color:#0E1F45;padding:16px}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#55688C}
+.papan{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}
+@media(max-width:560px){.papan{grid-template-columns:1fr}}
+.kotak{background:#fff;border:1px solid #D3E0F2;border-radius:16px;padding:14px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px dashed #A9C6EE;border-radius:12px;padding:10px 12px;margin-bottom:10px;min-height:52px;background:#EAF3FD}
+.slot b{font-family:ui-monospace,monospace}
+.slot.isi{border-style:solid;background:#fff}.slot.benar{border-color:#1B6B43;background:#DDF3E6}.slot.salah{border-color:#B42318;background:#FDE7E4}
+.kartu{display:inline-block;background:#1E4483;color:#fff;font-family:ui-monospace,monospace;padding:10px 14px;border-radius:12px;margin:0 8px 8px 0;cursor:grab;user-select:none;font-weight:700}
+.kartu.pilih{outline:3px solid #F3C54D}.kartu.dipakai{opacity:.25;pointer-events:none}
+button{background:#F3C54D;border:0;border-radius:12px;padding:12px 20px;font-weight:800;cursor:pointer;margin-top:8px}
+#hasil{font-weight:800;margin-top:12px}
+</style></head><body>
+<h1>Pasangkan prefix dengan subnet mask</h1>
+<p>Seret kartu ke kotaknya (atau ketuk kartu lalu ketuk kotak). Ini simulasi contoh.</p>
+<div class="papan"><div class="kotak" id="slots"></div><div class="kotak"><b>Pilihan subnet mask</b><div id="kartu" style="margin-top:10px"></div></div></div>
+<button id="cek" type="button">Periksa jawaban</button><div id="hasil" aria-live="polite"></div>
+<script>
+var soal=[['/24','255.255.255.0'],['/25','255.255.255.128'],['/26','255.255.255.192'],['/27','255.255.255.224'],['/28','255.255.255.240']];
+var acak=soal.map(function(s){return s[1]}).sort(function(){return Math.random()-.5});
+var slots=document.getElementById('slots'),kartu=document.getElementById('kartu'),dipilih=null;
+soal.forEach(function(s,i){var d=document.createElement('div');d.className='slot';d.dataset.benar=s[1];d.innerHTML='<b>'+s[0]+'</b><span></span>';
+ d.addEventListener('dragover',function(e){e.preventDefault()});
+ d.addEventListener('drop',function(e){e.preventDefault();taruh(d,document.querySelector('.kartu[data-id="'+e.dataTransfer.getData('text')+'"]'))});
+ d.addEventListener('click',function(){if(dipilih)taruh(d,dipilih)});slots.appendChild(d)});
+acak.forEach(function(m,i){var k=document.createElement('span');k.className='kartu';k.draggable=true;k.textContent=m;k.dataset.id=i;k.dataset.nilai=m;
+ k.addEventListener('dragstart',function(e){e.dataTransfer.setData('text',k.dataset.id)});
+ k.addEventListener('click',function(){document.querySelectorAll('.kartu').forEach(function(x){x.classList.remove('pilih')});dipilih=k;k.classList.add('pilih')});kartu.appendChild(k)});
+function taruh(slot,k){if(!k)return;var lama=slot.dataset.isi;if(lama){var kl=document.querySelector('.kartu[data-id="'+lama+'"]');if(kl)kl.classList.remove('dipakai')}
+ slot.dataset.isi=k.dataset.id;slot.dataset.nilai=k.dataset.nilai;slot.classList.add('isi');slot.querySelector('span').textContent=k.dataset.nilai;k.classList.add('dipakai');k.classList.remove('pilih');dipilih=null}
+document.getElementById('cek').addEventListener('click',function(){var benar=0;
+ document.querySelectorAll('.slot').forEach(function(s){var ok=s.dataset.nilai===s.dataset.benar;s.classList.remove('benar','salah');s.classList.add(ok?'benar':'salah');if(ok)benar++});
+ document.getElementById('hasil').textContent='Benar '+benar+' dari '+soal.length;
+ // Kirim skor ke MIKRO-NET (halaman induk).
+ parent.postMessage({type:'mikronet:hasil',skor:benar,skorMaks:soal.length},'*')});
+</script></body></html>
