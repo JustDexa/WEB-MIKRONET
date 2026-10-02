@@ -4,3 +4,8 @@
 
 $router->get('/', [AuthController::class, 'landing']);
 $router->get('/health', [AuthController::class, 'health']);
+
+// --- Masuk / daftar ---
+$router->get('/masuk', [AuthController::class, 'formMasuk'], ['tamu']);
+$router->post('/masuk', [AuthController::class, 'masuk'], ['tamu', 'csrf']);
+$router->post('/keluar', [AuthController::class, 'keluar'], ['login', 'csrf']);
