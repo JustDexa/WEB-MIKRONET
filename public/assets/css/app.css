@@ -375,6 +375,80 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.55}
 }
 @media print{.bilah,.nav-bawah,.bar-lkpd,.toast,.jar{display:none}.utama{padding:0}.kepala{background:none;color:#000}.kepala h1{color:#000}}
 
+/* ---------- Kuis (pretest dan post-test) ---------- */
+.kuis-daftar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.kuis-kartu{display:flex;flex-direction:column;gap:6px}
+.kuis-kartu .btn{align-self:flex-start;margin-top:auto}
+.kuis-kartu h2{font-size:22px;margin:6px 0 0}
+.kuis-kartu p{margin:0 0 6px}
+.kuis-kartu-atas{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.skor-mini{font-size:15px}.skor-mini b{font:800 34px/1 var(--head);color:var(--ink)}
+.kuis-meta{display:flex;gap:26px;flex-wrap:wrap;margin:8px 0 16px}
+.kuis-meta div{min-width:0}
+.kuis-meta dt{font:800 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kuis-meta dd{margin:2px 0 0;font:700 18px var(--body);color:var(--ink)}
+.kuis-meta--besar{gap:34px;margin-bottom:0}.kuis-meta--besar dd{font:800 40px/1.1 var(--head)}
+.kuis-aturan{margin:0 0 16px;padding-left:20px;line-height:1.7}.kuis-aturan li+li{margin-top:6px}
+.kuis-aksi{display:flex;flex-direction:column;gap:8px}.kuis-aksi p{margin:0}
+.kuis-aksi form{display:block}
+.label-kecil{display:block;font:800 12px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.skor-besar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.skor-besar b{font:800 64px/1 var(--head);color:var(--primary)}.skor-besar small{color:var(--muted);font-size:15px}
+
+.kuis-bar{position:sticky;top:72px;z-index:20;display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--shadow-kartu)}
+.kuis-waktu{display:flex;align-items:center;gap:8px;color:var(--primary)}
+.kuis-waktu .mono{font-size:26px;font-weight:800;color:var(--ink);min-width:3.4ch}
+.kuis-waktu small{color:var(--muted);font-size:13px}
+.kuis-waktu--habis .mono,.kuis-waktu--habis svg{color:var(--danger)}
+.kuis-maju{flex:1 1 200px;min-width:0}.kuis-maju .bar{margin-top:6px}
+.kuis-status--galat{color:var(--danger);font-weight:700}
+.navsoal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.navsoal a{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);font:700 14px var(--mono);text-decoration:none}
+.navsoal a:hover{background:var(--surface-2)}
+.navsoal .navsoal--isi{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.daftar-soal{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:16px}
+.soal{scroll-margin-top:170px}
+.soal fieldset{border:0;margin:0;padding:0;min-width:0}
+.soal legend{padding:0;margin-bottom:14px;width:100%}
+.soal-no{display:block;font:800 12px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.soal-teks{display:block;font:600 18px/1.55 var(--body);color:var(--ink)}
+.opsi-daftar{display:grid;gap:10px}
+.opsi{display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:12px 14px;border:1.5px solid var(--line-strong);border-radius:var(--r);background:var(--surface);cursor:pointer;transition:border-color var(--cepat),background-color var(--cepat)}
+.opsi:hover{background:var(--surface-2)}
+.opsi input{position:absolute;opacity:0;width:1px;height:1px}
+.opsi .huruf,.opsi-isian .huruf{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line-strong);font:800 14px var(--mono);color:var(--muted);background:var(--surface)}
+.opsi-teks{padding-top:3px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.opsi:has(input:checked){border-color:var(--primary);background:var(--info-bg)}
+.opsi:has(input:checked) .huruf,.opsi-isian input:checked+.huruf{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.opsi:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.kuis-kirim{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.per-modul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.per-modul li{display:grid;grid-template-columns:78px 1fr 64px;gap:12px;align-items:center}
+.per-modul--dua li{grid-template-columns:78px 1fr 150px}
+.per-legenda{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--muted)}
+.per-legenda i{display:inline-block;width:22px;height:8px;border-radius:99px;margin-right:6px;vertical-align:middle;background:var(--primary)}
+.per-legenda i.k{background:var(--accent)}
+.per-modul .pasang{display:grid;gap:5px}
+.bar--kuning i{background:linear-gradient(90deg,var(--accent),var(--accent-hover))}
+.centang{display:flex;gap:10px;align-items:center;min-height:50px;font-weight:600}
+.centang input{width:20px;height:20px;accent-color:var(--primary)}
+.opsi-isian{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.opsi-isian .input{flex:1}
+.centang--radio{min-height:0;position:relative;cursor:pointer}
+.centang--radio input{position:absolute;opacity:0;width:30px;height:30px;margin:0;cursor:pointer}
+.centang--radio input:focus-visible+.huruf{outline:3px solid var(--focus);outline-offset:2px}
+.kode-contoh{margin:0;padding:12px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line);font:500 13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:640px){
+  .kuis-bar{top:66px;gap:6px 14px;padding:10px 14px}
+  .kuis-waktu .mono{font-size:22px}
+  .kuis-waktu small{display:none}
+  .kuis-maju{flex:1 1 120px}
+  .kuis-status{flex-basis:100%;font-size:13px}
+  .skor-besar b{font-size:52px}
+  .per-modul li{grid-template-columns:64px 1fr 52px}
+  .per-modul--dua li{grid-template-columns:1fr;gap:4px}
+}
+
 /* Tombol lihat/sembunyikan password */
 .sandi-bungkus{position:relative;display:block}
 .sandi-bungkus .input{padding-right:48px;width:100%}
