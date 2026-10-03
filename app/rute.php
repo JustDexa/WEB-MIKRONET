@@ -21,6 +21,15 @@ $router->get('/modul/{id}/materi/pdf', [SiswaController::class, 'materiPdf'], $s
 $router->post('/modul/{id}/materi/progres', [SiswaController::class, 'materiProgres'], $sp);
 $router->get('/modul/{id}/praktikum', [SiswaController::class, 'praktikum'], $s);
 $router->post('/modul/{id}/praktikum/progres', [SiswaController::class, 'praktikumProgres'], $sp);
+$router->get('/modul/{id}/lembar', [LembarController::class, 'halaman'], $s);
+$router->post('/modul/{id}/lembar/simpan', [LembarController::class, 'simpan'], $sp);
+$router->post('/modul/{id}/lembar/kumpul', [LembarController::class, 'kumpul'], $sp);
+$router->get('/modul/{id}/lkpd', [LkpdController::class, 'halaman'], $s);
+$router->post('/modul/{id}/lkpd/simpan', [LkpdController::class, 'simpan'], $sp);
+$router->post('/modul/{id}/lkpd/berkas', [LkpdController::class, 'unggah'], $sp);
+$router->post('/modul/{id}/lkpd/kumpul', [LkpdController::class, 'kumpul'], $sp);
+$router->post('/lkpd/berkas/{id}/hapus', [LkpdController::class, 'hapusBerkas'], $sp);
+$router->get('/lkpd/berkas/{id}', [LkpdController::class, 'berkas'], ['login']);
 $router->get('/kuis', [KuisController::class, 'daftar'], $s);
 $router->get('/kuis/{jenis}', [KuisController::class, 'intro'], $s);
 $router->post('/kuis/{jenis}/mulai', [KuisController::class, 'mulai'], $sp);
