@@ -9,6 +9,16 @@ $router->get('/health', [AuthController::class, 'health']);
 $router->get('/masuk', [AuthController::class, 'formMasuk'], ['tamu']);
 $router->post('/masuk', [AuthController::class, 'masuk'], ['tamu', 'csrf']);
 $router->post('/keluar', [AuthController::class, 'keluar'], ['login', 'csrf']);
+
+// --- Siswa ---
+$s = ['login', 'peran:siswa'];
+$sp = ['login', 'peran:siswa', 'csrf'];
+$router->get('/siswa', [SiswaController::class, 'beranda'], $s);
+$router->get('/modul', [SiswaController::class, 'daftarModul'], $s);
+$router->get('/modul/{id}', [SiswaController::class, 'detailModul'], $s);
+$router->get('/modul/{id}/materi', [SiswaController::class, 'materi'], $s);
+$router->get('/modul/{id}/materi/pdf', [SiswaController::class, 'materiPdf'], $s);
+$router->post('/modul/{id}/materi/progres', [SiswaController::class, 'materiProgres'], $sp);
 $router->get('/kuis', [KuisController::class, 'daftar'], $s);
 $router->get('/kuis/{jenis}', [KuisController::class, 'intro'], $s);
 $router->post('/kuis/{jenis}/mulai', [KuisController::class, 'mulai'], $sp);

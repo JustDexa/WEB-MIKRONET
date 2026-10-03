@@ -1,0 +1,131 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 428 >>
+stream
+0.11 0.27 0.51 rg 0 420 960 120 re f
+1 1 1 rg BT /F2 40 Tf 60 470 Td (Modul 1 \(KONTEN CONTOH\)) Tj ET
+BT /F1 24 Tf 60 435 Td (Penguatan IP address dan Cisco dasar) Tj ET
+0.05 0.12 0.27 rg
+BT /F1 28 Tf 60 350 Td (Ini PDF contoh bawaan aplikasi. Materi asli menggantikannya) Tj ET
+BT /F1 28 Tf 60 308 Td (lewat menu Kelola Modul.) Tj ET
+0.33 0.41 0.55 rg BT /F1 14 Tf 60 28 Td (MIKRO-NET - konten contoh - halaman 1 dari 6) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 509 >>
+stream
+0.11 0.27 0.51 rg 0 420 960 120 re f
+1 1 1 rg BT /F2 40 Tf 60 470 Td (Apa itu IP address?) Tj ET
+0.05 0.12 0.27 rg
+BT /F1 28 Tf 60 350 Td (IP address adalah alamat unik yang dipakai perangkat untuk) Tj ET
+BT /F1 28 Tf 60 308 Td (saling menemukan di jaringan.) Tj ET
+BT /F1 28 Tf 60 258 Td (Contoh: 192.168.10.37) Tj ET
+BT /F1 28 Tf 60 208 Td (IPv4 terdiri dari 32 bit, ditulis 4 angka \(oktet\) dipisah titik.) Tj ET
+0.33 0.41 0.55 rg BT /F1 14 Tf 60 28 Td (MIKRO-NET - konten contoh - halaman 2 dari 6) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 486 >>
+stream
+0.11 0.27 0.51 rg 0 420 960 120 re f
+1 1 1 rg BT /F2 40 Tf 60 470 Td (Kelas IP) Tj ET
+0.05 0.12 0.27 rg
+BT /F1 28 Tf 60 350 Td (Kelas A: 1-126  \(mask default /8\)) Tj ET
+BT /F1 28 Tf 60 300 Td (Kelas B: 128-191 \(mask default /16\)) Tj ET
+BT /F1 28 Tf 60 250 Td (Kelas C: 192-223 \(mask default /24\)) Tj ET
+BT /F1 28 Tf 60 200 Td (IP private: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) Tj ET
+0.33 0.41 0.55 rg BT /F1 14 Tf 60 28 Td (MIKRO-NET - konten contoh - halaman 3 dari 6) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 475 >>
+stream
+0.11 0.27 0.51 rg 0 420 960 120 re f
+1 1 1 rg BT /F2 40 Tf 60 470 Td (Subnetting dasar) Tj ET
+0.05 0.12 0.27 rg
+BT /F1 28 Tf 60 350 Td (Subnet mask menentukan bagian jaringan dan bagian host.) Tj ET
+BT /F1 28 Tf 60 300 Td (/26 = 255.255.255.192) Tj ET
+BT /F1 28 Tf 60 250 Td (Jumlah host valid = 2^\(32-prefix\) - 2) Tj ET
+BT /F1 28 Tf 60 200 Td (Untuk /26: 2^6 - 2 = 62 host) Tj ET
+0.33 0.41 0.55 rg BT /F1 14 Tf 60 28 Td (MIKRO-NET - konten contoh - halaman 4 dari 6) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 483 >>
+stream
+0.11 0.27 0.51 rg 0 420 960 120 re f
+1 1 1 rg BT /F2 40 Tf 60 470 Td (Cisco Packet Tracer) Tj ET
+0.05 0.12 0.27 rg
+BT /F1 28 Tf 60 350 Td (1. Tarik dua PC dan satu switch ke area kerja.) Tj ET
+BT /F1 28 Tf 60 300 Td (2. Hubungkan dengan kabel straight-through.) Tj ET
+BT /F1 28 Tf 60 250 Td (3. Beri IP statis pada tiap PC.) Tj ET
+BT /F1 28 Tf 60 200 Td (4. Uji dengan perintah ping.) Tj ET
+0.33 0.41 0.55 rg BT /F1 14 Tf 60 28 Td (MIKRO-NET - konten contoh - halaman 5 dari 6) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 397 >>
+stream
+0.11 0.27 0.51 rg 0 420 960 120 re f
+1 1 1 rg BT /F2 40 Tf 60 470 Td (Ringkasan) Tj ET
+0.05 0.12 0.27 rg
+BT /F1 28 Tf 60 350 Td (Pahami pembagian jaringan dan host.) Tj ET
+BT /F1 28 Tf 60 300 Td (Latih hitung subnet dengan alat bantu.) Tj ET
+BT /F1 28 Tf 60 250 Td (Lanjutkan ke simulasi dan LKPD.) Tj ET
+0.33 0.41 0.55 rg BT /F1 14 Tf 60 28 Td (MIKRO-NET - konten contoh - halaman 6 dari 6) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+xref
+0 17
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000149 00000 n 
+0000000219 00000 n 
+0000000294 00000 n 
+0000000773 00000 n 
+0000000909 00000 n 
+0000001469 00000 n 
+0000001605 00000 n 
+0000002142 00000 n 
+0000002279 00000 n 
+0000002806 00000 n 
+0000002944 00000 n 
+0000003479 00000 n 
+0000003617 00000 n 
+0000004066 00000 n 
+trailer
+<< /Size 17 /Root 1 0 R >>
+startxref
+4204
+%%EOF
