@@ -84,7 +84,7 @@
   var sudahUmum = {};
   function umum(kunci, teks) { if (!sudahUmum[kunci]) { sudahUmum[kunci] = 1; elUmum.textContent = teks; } }
   function detik() {
-    var sisa = Math.ceil((tenggat - performance.now()) / 1000);
+    var sisa = Math.max(0, Math.ceil((tenggat - performance.now()) / 1000));
     var m = Math.floor(sisa / 60), d = sisa % 60;
     elWaktu.textContent = (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d;
     elWaktu.parentNode.classList.toggle('kuis-waktu--habis', sisa <= 60);
