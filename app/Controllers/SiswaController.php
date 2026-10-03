@@ -80,4 +80,40 @@ final class SiswaController extends Kontroler
         $this->tampil('siswa/modul-detail', ['m' => $m, 'langkah' => $langkah, 'pre' => Kuis::ringkasanSiswa(Auth::id())['pretest'] ?? null, 'persen' => Modul::persen($langkah), 'tujuan' => Modul::tujuanDaftar($m),
             'nilai' => Nilai::modul($m, Auth::id(), Nilai::aturanSiswa(Auth::id())), 'jumlahDiskusi' => Diskusi::jumlahModul(Auth::pengguna(), (int) $m['id'])]);
     }
+
+    // ---------- Materi ----------
+    public function materi(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $b = Modul::berkasMateri($m);
+        $langkah = Modul::langkah($m, Auth::id());
+        $this->tampil('siswa/materi', ['m' => $m, 'langkah' => $langkah, 'berikut' => Modul::berikut($langkah, 'materi'), 'ada' => $b['jalan'] !== '', 'contoh' => $b['contoh'], 'p' => Modul::progres((int) $m['id'], Auth::id()), 'video' => Modul::video($m), 'bacaan' => Modul::dokumen($m, 'bacaan')]);
+    }
+
+    public function materiPdf(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $b = Modul::berkasMateri($m);
+        if ($b['jalan'] === '') {
+            Respon::galat(404, 'Materi belum diunggah.');
+        }
+        Respon::berkas($b['jalan'], 'materi-' . $m['nomor'] . '.pdf', 'application/pdf');
+    }
+
+    public function materiProgres(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $j = input_json();
+        $total = max(0, min(2000, (int) ($j['total'] ?? 0)));
+        $hal = max(0, min($total, (int) ($j['halaman'] ?? 0)));
+        $lama = Modul::progres((int) $m['id'], Auth::id());
+        if (!empty($j['tuntas'])) {
+            // Cadangan bila penampil PDF tidak bisa dimuat: tandai selesai tanpa hitung halaman.
+            $total = max((int) $lama['total_halaman'], 1);
+            $hal = $total;
+        }
+        // Kemajuan hanya maju, tidak mundur (halaman terjauh yang pernah dibaca).
+        Modul::catat((int) $m['id'], Auth::id(), ['halaman_terakhir' => max($hal, (int) $lama['halaman_terakhir']), 'total_halaman' => $total]);
+        Respon::json(['ok' => true]);
+    }
 }

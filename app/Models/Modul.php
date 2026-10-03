@@ -170,4 +170,22 @@ final class Modul
         $selesai = count(array_filter($langkah, fn($l) => $l['status'] === 'selesai'));
         return (int) round($selesai / max(1, count($langkah)) * 100);
     }
+
+    /** Lokasi PDF materi: unggahan admin, lalu slide bawaan modul, lalu PDF contoh (ditandai sebagai konten contoh). */
+    public static function berkasMateri(array $modul): array
+    {
+        if ($modul['materi_berkas']) {
+            $jalan = ROOT . '/storage/uploads/materi/' . basename($modul['materi_berkas']);
+            if (is_file($jalan)) {
+                return ['jalan' => $jalan, 'contoh' => false];
+            }
+        }
+        // Slide bawaan dari tim materi: database/content/materi-p{nomor}.pdf (bukan konten contoh).
+        $bawaan = ROOT . '/database/content/materi-p' . (int) $modul['nomor'] . '.pdf';
+        if (is_file($bawaan)) {
+            return ['jalan' => $bawaan, 'contoh' => false];
+        }
+        $contoh = ROOT . '/database/content/contoh-materi.pdf';
+        return ['jalan' => is_file($contoh) ? $contoh : '', 'contoh' => true];
+    }
 }

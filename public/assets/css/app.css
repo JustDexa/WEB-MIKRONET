@@ -299,6 +299,22 @@ a.mcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-angkat);border-
 .tujuan{margin:0;padding-left:20px}
 .tujuan li{margin:6px 0}
 
+/* ---- Penampil materi ---- */
+.pv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow-kartu)}
+.pv-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pv-bar .sp{flex:1}
+.pv-info{font:700 14.5px var(--mono);min-width:130px;text-align:center}
+.pv-area{position:relative;background:var(--surface-3);padding:18px;min-height:60vh;display:flex;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch}
+.pv-area canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 10px 30px -12px rgba(14,31,69,.5);border-radius:6px;display:block}
+.pv-area.gulir{flex-direction:column;align-items:center;gap:16px;max-height:78vh}
+.pv-area.memuat::before{content:"";position:absolute;inset:18px;margin:auto;max-width:560px;border-radius:8px;
+  background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%) var(--surface);background-size:220% 100%;animation:kilau 1.3s linear infinite}
+@keyframes kilau{from{background-position:120% 0}to{background-position:-120% 0}}
+.bingkai{width:100%;border:0;height:max(72vh,640px);background:#fff;display:block}
+.bingkai-bungkus{border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--surface);box-shadow:var(--shadow-kartu)}
+.bar-simulasi{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bar-simulasi > b{flex:1 1 240px}
+
 /* ---- Halaman tamu (masuk/daftar) ---- */
 .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
 .auth-kiri{position:relative;overflow:hidden;background:var(--hero);color:#fff;padding:48px 56px;display:flex;flex-direction:column;gap:24px}
