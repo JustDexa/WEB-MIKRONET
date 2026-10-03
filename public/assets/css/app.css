@@ -747,6 +747,9 @@ table.tabel{width:100%;border-collapse:collapse}
 .segera-hadir h2{font-size:21px;margin:0 0 8px}
 .segera-hadir p{color:var(--muted,#5b6475);margin:0 0 18px}
 
+/* Materi mode gulir: mulai dari atas supaya halaman awal bisa digulir */
+.pv-area.gulir{justify-content:flex-start}
+
 /* Tombol lihat/sembunyikan password */
 .sandi-bungkus{position:relative;display:block}
 .sandi-bungkus .input{padding-right:48px;width:100%}
