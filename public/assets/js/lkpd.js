@@ -61,7 +61,7 @@
   form.querySelectorAll('[data-unggah-butir]').forEach(function (inp) {
     inp.addEventListener('change', function () {
       var f = inp.files[0]; if (!f) return;
-      if (f.size > 20 * 1024) { tampil('Berkas terlalu besar (maks. 20 MB).', true); inp.value = ''; return; }
+      if (f.size > 20 * 1024 * 1024) { tampil('Berkas terlalu besar (maks. 20 MB).', true); inp.value = ''; return; }
       var fd = new FormData(); fd.append('butir_id', inp.dataset.unggahButir); fd.append('berkas', f);
       tampil('Mengunggah ' + f.name + '…');
       fetch(urlUnggah, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-TOKEN': window.MIKRO.csrf }, body: fd })
