@@ -158,4 +158,9 @@ final class SiswaController extends Kontroler
         Modul::catat((int) $m['id'], Auth::id(), $kolom);
         Respon::json(['ok' => true, 'langkah' => $maju, 'selesai' => !empty($kolom['praktikum_selesai']) || (int) $lama['praktikum_selesai'] === 1]);
     }
+
+    public function alatSubnet(array $p): void
+    {
+        $this->tampil('siswa/subnet');
+    }
 }

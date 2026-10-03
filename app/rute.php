@@ -39,6 +39,7 @@ $router->get('/kuis/{jenis}/kerjakan', [KuisController::class, 'kerjakan'], $s);
 $router->post('/kuis/{jenis}/jawab', [KuisController::class, 'jawab'], $sp);
 $router->post('/kuis/{jenis}/selesai', [KuisController::class, 'selesai'], $sp);
 $router->get('/kuis/{jenis}/hasil', [KuisController::class, 'hasil'], $s);
+$router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 
 // --- Guru ---
 $g = ['login', 'peran:guru,admin'];
