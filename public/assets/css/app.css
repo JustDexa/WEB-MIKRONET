@@ -449,6 +449,52 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.55}
   .per-modul--dua li{grid-template-columns:1fr;gap:4px}
 }
 
+/* ---- Praktikum ---- */
+.pk-intro summary,.card details summary{cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:12px;list-style:none}
+.pk-intro summary h2,.card details summary h2{margin:0}
+.pk-intro h3{margin:18px 0 6px;font-size:15px}
+.pk-teori dt{font-weight:800;margin-top:10px}
+.pk-teori dd{margin:2px 0 0;color:var(--muted)}
+.pk{margin:18px 0}
+.pk-atas{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.pk-batang{flex:1 1 160px;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.pk-batang span{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width var(--cepat) var(--lunak)}
+.pk-daftar{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.pk-daftar,.pk-daftar > .pk-langkah,.pk-langkah > *{min-width:0}
+.pk-langkah[hidden]{display:none}
+.pk-tahap{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pk-langkah h2{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.pk-no{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font:800 15px var(--head)}
+.pk-gambar{display:block;max-width:100%;height:auto;margin:12px 0 0;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.pk-nav{display:flex;gap:12px;align-items:center;margin-top:14px}
+.pk-nav[hidden],.pk-atas[hidden]{display:none}
+.tabel th[scope=row]{text-transform:none;letter-spacing:0;font:700 14.5px var(--body);color:var(--ink);background:transparent;white-space:normal}
+.tabel .mono{font-family:var(--mono)}
+@media (max-width:560px){.pk-nav .btn{flex:1 1 0}.pk-nav .sp{display:none}}
+.cadangan-game{margin-top:18px;color:var(--muted)}
+.cadangan-game summary{cursor:pointer;font-weight:700}
+.skor-angka{display:flex;align-items:center;gap:10px;margin-top:8px}
+.skor-angka .input{width:96px;min-height:44px}
+.unggah[hidden]{display:none}
+/* Praktikum (mode satu langkah): ukuran kartu tetap supaya tombol tidak berpindah-pindah */
+.pk-media{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:12px}
+.pk-media a{display:flex;flex:1 1 0;min-width:0;height:100%;align-items:center;justify-content:center}
+.pk-media .pk-gambar{margin:0}
+.pk-media--kosong{display:none}
+.pk--js{scroll-margin-top:84px}
+.pk--js .pk-langkah{display:flex;flex-direction:column}
+.pk--js .pk-langkah h2{min-height:2.6em}
+.pk--js .pk-isi{height:6.4em;overflow:auto;margin:0}
+.pk--js .pk-media{height:clamp(240px,46vh,440px);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.pk--js .pk-media .pk-gambar{max-height:100%;max-width:100%;width:auto;object-fit:contain}
+.pk--js .pk-media--kosong{display:flex;text-align:center;color:var(--muted);font-weight:600}
+@media (max-width:560px){.pk--js .pk-isi{height:9.5em}.pk--js .pk-media{height:clamp(200px,38vh,320px);flex-direction:column}.pk--js .pk-media a{flex:1 1 0;min-height:0;width:100%}}
+.ingat{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--warn-bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:var(--r2);padding:16px 18px;margin-bottom:20px;box-shadow:var(--shadow-kartu)}
+.ingat > div{flex:1 1 260px}
+.ingat b{font-size:17px;display:block}
+.ingat p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.ingat-ikon{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+
 /* Tombol lihat/sembunyikan password */
 .sandi-bungkus{position:relative;display:block}
 .sandi-bungkus .input{padding-right:48px;width:100%}
