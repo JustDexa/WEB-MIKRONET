@@ -9,6 +9,8 @@ $router->get('/health', [AuthController::class, 'health']);
 $router->get('/masuk', [AuthController::class, 'formMasuk'], ['tamu']);
 $router->post('/masuk', [AuthController::class, 'masuk'], ['tamu', 'csrf']);
 $router->post('/keluar', [AuthController::class, 'keluar'], ['login', 'csrf']);
+$router->get('/akun/password', [AuthController::class, 'formPassword'], ['login']);
+$router->post('/akun/password', [AuthController::class, 'ubahPassword'], ['login', 'csrf']);
 
 // --- Siswa ---
 $s = ['login', 'peran:siswa'];
@@ -56,3 +58,8 @@ $router->post('/kelola/kuis/hapus-contoh', [KelolaKuisController::class, 'hapusC
 $router->get('/kelola/kuis/impor', [KelolaKuisController::class, 'impor'], $g);
 $router->post('/kelola/kuis/impor', [KelolaKuisController::class, 'imporSimpan'], $gp);
 $router->post('/kelola/kuis/percobaan/{id}/reset', [KelolaKuisController::class, 'reset'], $gp);
+
+// --- Admin ---
+$a = ['login', 'peran:admin'];
+$ap = ['login', 'peran:admin', 'csrf'];
+$router->get('/admin', [AdminController::class, 'ringkasan'], $a);

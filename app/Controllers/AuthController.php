@@ -70,4 +70,40 @@ final class AuthController extends Kontroler
         Auth::mulaiSesi();
         Respon::alihkan('/');
     }
+
+    // ---------- Ganti password ----------
+    public function formPassword(array $p): void
+    {
+        $this->tampil('akun/password', ['wajib' => (int) Auth::pengguna()['harus_ganti_password'] === 1]);
+    }
+
+    public function ubahPassword(array $p): void
+    {
+        $u = Auth::pengguna();
+        $lama = (string) ($_POST['lama'] ?? '');
+        $baru = (string) ($_POST['baru'] ?? '');
+        $ulang = (string) ($_POST['baru2'] ?? '');
+        $baris = Pengguna::byId((int) $u['id']);
+        $galat = [];
+        if (!password_verify($lama, $baris['password_hash'])) {
+            $galat[] = 'Password saat ini salah.';
+        }
+        if (strlen($baru) < 8) {
+            $galat[] = 'Password baru minimal 8 karakter.';
+        }
+        if ($baru !== $ulang) {
+            $galat[] = 'Konfirmasi password baru tidak sama.';
+        }
+        if ($baru !== '' && $baru === $lama) {
+            $galat[] = 'Password baru harus berbeda dari yang lama.';
+        }
+        if ($galat) {
+            flash('galat', implode("\n", $galat));
+            Respon::alihkan('/akun/password');
+        }
+        Pengguna::setSandi((int) $u['id'], $baru, false);
+        session_regenerate_id(true);
+        flash('sukses', 'Password berhasil diganti.');
+        Respon::alihkan(Auth::beranda($u));
+    }
 }
