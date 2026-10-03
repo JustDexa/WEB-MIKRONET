@@ -116,4 +116,46 @@ final class SiswaController extends Kontroler
         Modul::catat((int) $m['id'], Auth::id(), ['halaman_terakhir' => max($hal, (int) $lama['halaman_terakhir']), 'total_halaman' => $total]);
         Respon::json(['ok' => true]);
     }
+
+    // ---------- Praktikum ----------
+    public function praktikum(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'praktikum');
+        $def = Modul::praktikum((int) $m['nomor']);
+        if (!$def) {
+            flash('info', 'Panduan praktikum untuk modul ini belum tersedia.');
+            Respon::alihkan('/modul/' . $m['id']);
+        }
+        $langkah = Modul::langkah($m, Auth::id());
+        $this->tampil('siswa/praktikum', [
+            'm' => $m, 'def' => $def, 'langkah' => $langkah, 'berikut' => Modul::berikut($langkah, 'praktikum'),
+            'p' => Modul::progres((int) $m['id'], Auth::id()), 'total' => Modul::jumlahLangkahPraktikum($def),
+        ]);
+    }
+
+    /** Catat kemajuan praktikum: langkah terjauh yang dibuka (hanya maju) dan penanda selesai (hanya bila sudah sampai langkah terakhir). */
+    public function praktikumProgres(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'praktikum', true);
+        $def = Modul::praktikum((int) $m['nomor']);
+        if (!$def) {
+            Respon::json(['ok' => false, 'pesan' => 'Panduan belum tersedia.'], 404);
+        }
+        $total = Modul::jumlahLangkahPraktikum($def);
+        $j = input_json();
+        $lama = Modul::progres((int) $m['id'], Auth::id());
+        $maju = max(0, min($total, (int) ($j['langkah'] ?? 0)));
+        $maju = max($maju, (int) $lama['praktikum_langkah']);
+        $kolom = ['praktikum_langkah' => $maju];
+        if (!empty($j['selesai'])) {
+            if ($maju < $total) {
+                Respon::json(['ok' => false, 'pesan' => 'Baca dulu sampai langkah terakhir.'], 422);
+            }
+            $kolom['praktikum_selesai'] = 1;
+        }
+        Modul::catat((int) $m['id'], Auth::id(), $kolom);
+        Respon::json(['ok' => true, 'langkah' => $maju, 'selesai' => !empty($kolom['praktikum_selesai']) || (int) $lama['praktikum_selesai'] === 1]);
+    }
 }

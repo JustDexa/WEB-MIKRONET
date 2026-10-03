@@ -1,0 +1,254 @@
+{
+ "judul": "Praktikum Pertemuan 1 · LAN sederhana di Cisco Packet Tracer",
+ "sub": "Susun 2 PC dan 1 Switch, atur IP address, lalu uji dengan ping. Kerjakan bersama kelompokmu di 1 laptop.",
+ "durasi": "60 menit",
+ "tujuan": [
+  "Menyusun topologi LAN sederhana (2 PC dan 1 Switch) pada Cisco Packet Tracer.",
+  "Memasang kabel yang tepat antar-perangkat dan mengatur IP address secara manual.",
+  "Menguji konektivitas antar-PC menggunakan perintah ping dan membaca hasilnya.",
+  "Menyimpan file project sebagai dokumentasi hasil praktik."
+ ],
+ "alat": [
+  "Laptop dengan aplikasi Cisco Packet Tracer yang sudah terinstal (1 laptop per kelompok).",
+  "Alat tulis dan catatan subnetting dari materi sebagai acuan."
+ ],
+ "teori": [
+  {
+   "istilah": "LAN (Local Area Network)",
+   "arti": "jaringan komputer yang mencakup area terbatas, misalnya satu laboratorium."
+  },
+  {
+   "istilah": "Switch",
+   "arti": "perangkat yang menghubungkan beberapa perangkat dalam satu jaringan (satu subnet) yang sama, bekerja pada Layer 2 (Data Link)."
+  },
+  {
+   "istilah": "IP Address dan Subnet Mask",
+   "arti": "IP address adalah alamat unik perangkat. Subnet mask menentukan bagian Network ID dan Host ID. Dua perangkat dapat berkomunikasi langsung tanpa router jika berada pada network yang sama."
+  },
+  {
+   "istilah": "Ping",
+   "arti": "perintah untuk menguji apakah suatu perangkat dapat dijangkau. Hasil Reply berarti koneksi berhasil."
+  }
+ ],
+ "topologi": {
+  "gambar": "g01.png",
+  "alt": "Topologi: PC1 dan PC2 terhubung ke satu Switch",
+  "kolom": [
+   "Perangkat",
+   "IP Address",
+   "Subnet Mask",
+   "Default Gateway",
+   "Port"
+  ],
+  "baris": [
+   [
+    "PC1",
+    "192.168.1.1",
+    "255.255.255.0",
+    "(kosong)",
+    "Fa0 → Switch Fa0/1"
+   ],
+   [
+    "PC2",
+    "192.168.1.2",
+    "255.255.255.0",
+    "(kosong)",
+    "Fa0 → Switch Fa0/2"
+   ],
+   [
+    "Switch",
+    "tidak perlu IP",
+    "-",
+    "-",
+    "Fa0/1 dan Fa0/2"
+   ]
+  ],
+  "catatan": "Default gateway dikosongkan karena kedua PC berada pada satu network yang sama dan belum ada router."
+ },
+ "tahap": [
+  {
+   "judul": "Persiapan",
+   "langkah": [
+    {
+     "judul": "Buka Cisco Packet Tracer",
+     "isi": "Buat project baru (File → New). Pastikan workspace di area tengah masih kosong.",
+     "gambar": [
+      "g02.png"
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Menambahkan perangkat",
+   "langkah": [
+    {
+     "judul": "Tambahkan 1 Switch",
+     "isi": "Pada Device Pane (kiri bawah), klik kategori Network Devices, lalu pilih Switches. Pilih tipe Switch (misalnya 2960), kemudian drag-and-drop ke workspace.",
+     "gambar": [
+      "g03.png"
+     ]
+    },
+    {
+     "judul": "Tambahkan 2 PC",
+     "isi": "Klik kategori End Devices, pilih ikon PC, lalu drag-and-drop ke workspace sebanyak dua kali. Letakkan Switch di tengah, PC di kiri dan kanan.",
+     "gambar": [
+      "g04.png"
+     ]
+    },
+    {
+     "judul": "Beri nama perangkat (disarankan)",
+     "isi": "Klik pada nama perangkat dan ganti menjadi PC1 dan PC2 agar mudah dipahami.",
+     "gambar": [
+      "g05.png"
+     ]
+    },
+    {
+     "judul": "Cocokkan dengan hasil ini",
+     "isi": "Susunan perangkatmu sebaiknya terlihat seperti gambar berikut sebelum lanjut memasang kabel.",
+     "gambar": [
+      "g06.png"
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Memasang kabel",
+   "langkah": [
+    {
+     "judul": "Pilih jenis kabel",
+     "isi": "Klik kategori Connections (ikon petir/kabel), lalu pilih Copper Straight-Through.",
+     "gambar": [
+      "g07.png"
+     ]
+    },
+    {
+     "judul": "Hubungkan PC1 ke Switch",
+     "isi": "Klik PC1 lalu pilih port FastEthernet0. Klik Switch lalu pilih port FastEthernet0/1.",
+     "gambar": [
+      "g08.png",
+      "g09.png"
+     ]
+    },
+    {
+     "judul": "Hubungkan PC2 ke Switch",
+     "isi": "Ulangi cara yang sama: PC2 (FastEthernet0) ke Switch (FastEthernet0/2).",
+     "gambar": [
+      "g10.png",
+      "g11.png"
+     ]
+    },
+    {
+     "judul": "Periksa indikator link",
+     "isi": "Titik di ujung kabel awalnya berwarna oranye. Tunggu beberapa detik sampai berubah menjadi hijau di kedua ujung. Jika tetap oranye atau merah, lihat bagian Troubleshooting.",
+     "gambar": [
+      "g12.png"
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Mengatur IP address",
+   "langkah": [
+    {
+     "judul": "Buka pengaturan IP PC1",
+     "isi": "Klik PC1, buka tab Desktop, lalu pilih IP Configuration.",
+     "gambar": [
+      "g13.png"
+     ]
+    },
+    {
+     "judul": "Isi IP PC1",
+     "isi": "Pilih mode Static, kemudian isi IP Address 192.168.1.1, Subnet Mask 255.255.255.0 (biasanya terisi otomatis), dan Default Gateway dikosongkan.",
+     "gambar": [
+      "g14.png"
+     ]
+    },
+    {
+     "judul": "Isi IP PC2",
+     "isi": "Lakukan langkah yang sama pada PC2 dengan IP Address 192.168.1.1 dan Subnet Mask 255.255.255.0.",
+     "gambar": [
+      "g15.png"
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Menguji koneksi",
+   "langkah": [
+    {
+     "judul": "Cek IP di PC1",
+     "isi": "Klik PC1 → Desktop → Command Prompt, ketik ipconfig, lalu pastikan IP Address yang muncul adalah 192.168.1.1.",
+     "gambar": [
+      "g16.png",
+      "g17.png"
+     ]
+    },
+    {
+     "judul": "Ping dari PC1 ke PC2",
+     "isi": "Ketik ping 192.168.1.2 lalu tekan Enter.",
+     "gambar": [
+      "g18.png"
+     ]
+    },
+    {
+     "judul": "Baca hasilnya",
+     "isi": "Koneksi berhasil jika muncul baris Reply from 192.168.1.2 dan ringkasan menulis 4 paket terkirim, 4 diterima, 0% loss. Pada ping pertama kadang muncul Request timed out karena proses pengenalan perangkat (ARP). Ulangi perintah ping sekali lagi.",
+     "gambar": []
+    },
+    {
+     "judul": "Uji arah sebaliknya",
+     "isi": "Dari PC2, buka Command Prompt lalu ketik ping 192.168.1.1. Hasilnya juga harus Reply.",
+     "gambar": [
+      "g19.png"
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Dokumentasi dan penyimpanan",
+   "langkah": [
+    {
+     "judul": "Ambil screenshot",
+     "isi": "Ambil screenshot topologi lengkap (tampak indikator link hijau) dan screenshot hasil ping yang berhasil. Kamu akan mengunggahnya di langkah Pengumpulan.",
+     "gambar": []
+    },
+    {
+     "judul": "Simpan project",
+     "isi": "Pilih File → Save As, beri nama Kelompok_X_Lab1_Pertemuan1.pkt (ganti X dengan nomor kelompok), lalu simpan di folder yang disepakati. File .pkt ini juga diunggah di langkah Pengumpulan.",
+     "gambar": []
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Tambahkan PC3 dengan IP 192.168.1.3/24, hubungkan ke port Switch yang kosong, lalu uji ping dari PC3 ke PC1 dan PC2.",
+  "Ubah sementara IP PC2 menjadi 192.168.2.2/24, lalu ping dari PC1 ke PC2. Amati hasilnya dan jelaskan penyebabnya di lembar pengumpulan. Kembalikan IP PC2 ke 192.168.1.2 setelah selesai."
+ ],
+ "masalah": [
+  [
+   "Indikator link tetap oranye/merah",
+   "Kabel belum tersambung sempurna, salah port, atau perangkat baru dinyalakan",
+   "Tunggu beberapa detik, cek kedua ujung kabel, hapus kabel lalu pasang ulang"
+  ],
+  [
+   "Ping menghasilkan Request timed out terus-menerus",
+   "IP Address salah ketik atau subnet tidak sama",
+   "Cek IP dan subnet mask di kedua PC lewat ipconfig"
+  ],
+  [
+   "Ping menghasilkan Destination host unreachable",
+   "PC berada pada network berbeda",
+   "Samakan tiga oktet pertama IP (192.168.1.x) dan subnet mask 255.255.255.0"
+  ],
+  [
+   "Pengaturan IP tidak tersimpan",
+   "Mode masih DHCP",
+   "Pilih mode Static pada IP Configuration"
+  ],
+  [
+   "Kabel tidak bisa disambungkan",
+   "Jenis kabel atau port belum terpilih dengan benar",
+   "Pilih ulang Copper Straight-Through, lalu klik port yang tersedia"
+  ]
+ ]
+}

@@ -165,6 +165,31 @@ final class Modul
         return false;
     }
 
+    /** Panduan praktikum dibaca dari database/content/praktikum-p{nomor}.json. Null = belum ada. */
+    public static function praktikum(int $nomor): ?array
+    {
+        $d = Konten::ambil($nomor, 'praktikum');
+        return is_array($d) && !empty($d['tahap']) ? $d : null;
+    }
+
+    /** Jumlah langkah praktikum (semua langkah di semua tahap). */
+    public static function jumlahLangkahPraktikum(array $def): int
+    {
+        $n = 0;
+        foreach ($def['tahap'] ?? [] as $t) {
+            $n += count($t['langkah'] ?? []);
+        }
+        return $n;
+    }
+
+    /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
+    public const KET_PRAKTIKUM = [
+        1 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
+    ];
+    public const KET_PENGUMPULAN = [
+        1 => 'Unggah file .pkt dan screenshot hasil praktik',
+    ];
+
     public static function persen(array $langkah): int
     {
         $selesai = count(array_filter($langkah, fn($l) => $l['status'] === 'selesai'));

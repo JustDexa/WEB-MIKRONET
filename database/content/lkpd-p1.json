@@ -1,0 +1,139 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 1",
+ "petunjuk": "Isi hasil praktikum LAN sederhana kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah saat semua sudah lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok"
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota kelompok",
+     "petunjuk": "Tulis nama semua anggota yang ikut praktik."
+    }
+   ]
+  },
+  {
+   "judul": "B. Catatan hasil uji",
+   "petunjuk": "Isi sesuai yang muncul di Command Prompt Packet Tracer.",
+   "butir": [
+    {
+     "id": "ping12",
+     "jenis": "pilihan",
+     "label": "Ping PC1 ke PC2",
+     "opsi": [
+      "Berhasil",
+      "Tidak berhasil"
+     ]
+    },
+    {
+     "id": "paket12",
+     "jenis": "angka",
+     "label": "Paket diterima dari 4 (PC1 ke PC2)",
+     "petunjuk": "Tulis angka 0 sampai 4."
+    },
+    {
+     "id": "ping21",
+     "jenis": "pilihan",
+     "label": "Ping PC2 ke PC1",
+     "opsi": [
+      "Berhasil",
+      "Tidak berhasil"
+     ]
+    },
+    {
+     "id": "paket21",
+     "jenis": "angka",
+     "label": "Paket diterima dari 4 (PC2 ke PC1)",
+     "petunjuk": "Tulis angka 0 sampai 4."
+    },
+    {
+     "id": "catatan",
+     "jenis": "paragraf",
+     "label": "Catatan hasil uji",
+     "petunjuk": "Misalnya ping pertama Request timed out lalu berhasil.",
+     "wajib": false
+    }
+   ]
+  },
+  {
+   "judul": "C. Pertanyaan refleksi",
+   "butir": [
+    {
+     "id": "r1",
+     "jenis": "paragraf",
+     "label": "Mengapa PC1 dan PC2 dapat saling berkomunikasi tanpa router?"
+    },
+    {
+     "id": "r2",
+     "jenis": "paragraf",
+     "label": "Apa fungsi Switch dalam topologi ini?"
+    },
+    {
+     "id": "r3",
+     "jenis": "paragraf",
+     "label": "Apa yang akan terjadi jika PC2 diberi IP Address yang sama dengan PC1 (192.168.1.1)? Jelaskan alasannya."
+    },
+    {
+     "id": "r4",
+     "jenis": "paragraf",
+     "label": "Jika kamu mengerjakan tantangan opsional, jelaskan mengapa ping gagal saat PC2 berada pada network 192.168.2.0/24.",
+     "wajib": false
+    }
+   ]
+  },
+  {
+   "judul": "D. Dokumentasi dan file",
+   "butir": [
+    {
+     "id": "f_topologi",
+     "jenis": "berkas",
+     "label": "Screenshot topologi lengkap",
+     "petunjuk": "Indikator link harus tampak hijau. Format JPG atau PNG.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "f_ping",
+     "jenis": "berkas",
+     "label": "Screenshot hasil ping yang berhasil",
+     "petunjuk": "Boleh satu gambar berisi kedua arah, atau dua gambar.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "f_pkt",
+     "jenis": "berkas",
+     "label": "File project (.pkt)",
+     "petunjuk": "Nama berkas: Kelompok_X_Lab1_Pertemuan1.pkt",
+     "maks_berkas": 1
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Topologi tersusun benar dan rapi",
+   "maks": 20
+  },
+  {
+   "kriteria": "Pemilihan kabel dan port sesuai",
+   "maks": 15
+  },
+  {
+   "kriteria": "Pengaturan IP Address dan Subnet Mask benar",
+   "maks": 25
+  },
+  {
+   "kriteria": "Ping antar-PC berhasil dan hasil dibaca dengan benar",
+   "maks": 25
+  },
+  {
+   "kriteria": "Dokumentasi dan file .pkt tersimpan",
+   "maks": 15
+  }
+ ]
+}
