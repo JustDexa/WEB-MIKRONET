@@ -63,7 +63,7 @@
   }
 
   function tampilHalaman(n) {
-    n = Math.max(1, n);
+    n = Math.max(1, Math.min(total, n));
     sekarang = n;
     info.textContent = 'Halaman ' + n + ' / ' + total;
     prev.disabled = n <= 1; next.disabled = n >= total;
