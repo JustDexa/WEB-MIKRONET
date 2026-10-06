@@ -182,6 +182,11 @@ final class Modul
         return $n;
     }
 
+    /** Keterangan singkat game simulasi tiap modul (tampil di daftar langkah). */
+    public const KET_SIMULASI = [
+        1 => '3 misi: IP address, subnetting, susun topologi & uji ping',
+    ];
+
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
     public const KET_PRAKTIKUM = [
         1 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
