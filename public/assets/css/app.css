@@ -720,6 +720,16 @@ table.tabel{width:100%;border-collapse:collapse}
 .ingat b{font-size:17px;display:block}
 .ingat p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
 .ingat-ikon{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+/* Simulasi layar penuh */
+.bingkai-alat{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bingkai-bungkus{position:relative}
+.bingkai-tutup{display:none;position:absolute;top:10px;right:14px;z-index:3;box-shadow:var(--shadow-melayang)}
+.bingkai-bungkus.layar-penuh{position:fixed;inset:0;z-index:1000;border:0;border-radius:0;background:#fff}
+.bingkai-bungkus:fullscreen{background:#fff}
+.bingkai-bungkus.layar-penuh .bingkai{height:100vh;height:100dvh}
+.bingkai-bungkus.layar-penuh .bingkai-tutup{display:inline-flex}
+html.kunci-gulir,html.kunci-gulir body{overflow:hidden}
+.bingkai-tutup{top:auto;bottom:16px;right:16px}
 /* LKPD (lembar kerja) */
 .pilihan--pg{flex-direction:column;align-items:stretch}
 .pilihan--pg label{justify-content:flex-start}

@@ -117,6 +117,61 @@ final class SiswaController extends Kontroler
         Respon::json(['ok' => true]);
     }
 
+    // ---------- Simulasi ----------
+    public function simulasi(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'simulasi');
+        $langkah = Modul::langkah($m, Auth::id());
+        $folder = (string) $m['game_folder'];
+        $ada = $folder !== '' && preg_match('/^[a-z0-9_-]+$/i', $folder) && is_file(ROOT . '/public/games/' . $folder . '/index.html');
+        $this->tampil('siswa/simulasi', ['m' => $m, 'langkah' => $langkah, 'berikut' => Modul::berikut($langkah, 'simulasi'), 'folder' => $ada ? $folder : '', 'p' => Modul::progres((int) $m['id'], Auth::id())]);
+    }
+
+    public function simulasiHasil(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'simulasi', true);
+        $j = input_json();
+        $uid = Auth::id();
+        if (!empty($j['selesai']) && !isset($j['skor'])) {
+            Modul::catat((int) $m['id'], $uid, ['simulasi_selesai' => 1]);
+            Respon::json(['ok' => true]);
+        }
+        $skor = (int) ($j['skor'] ?? -1);
+        $maks = (int) ($j['skorMaks'] ?? 0);
+        if ($maks < 1 || $maks > 100000 || $skor < 0 || $skor > $maks) {
+            Respon::json(['ok' => false, 'pesan' => 'Skor tidak valid.'], 422);
+        }
+        $lama = Modul::progres((int) $m['id'], $uid);
+        // Simpan skor terbaik.
+        $lebihBaik = $lama['game_skor'] === null || $lama['game_skor_maks'] === null
+            || ($skor / $maks) > ((int) $lama['game_skor'] / max(1, (int) $lama['game_skor_maks']));
+        $kolom = ['simulasi_selesai' => 1];
+        if ($lebihBaik) {
+            $kolom += ['game_skor' => $skor, 'game_skor_maks' => $maks];
+        }
+        Modul::catat((int) $m['id'], $uid, $kolom);
+        Respon::json(['ok' => true]);
+    }
+
+    /** Simpan progres game (teks JSON dari window.name game) supaya siswa bisa melanjutkan, bukan mengulang. */
+    public function simulasiProgres(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'simulasi', true);
+        $data = input_json()['data'] ?? null;
+        if ($data === '' || $data === null) {
+            Modul::catat((int) $m['id'], Auth::id(), ['game_data' => null]);
+            Respon::json(['ok' => true]);
+        }
+        if (!is_string($data) || strlen($data) > 60000 || !is_array(json_decode($data, true))) {
+            Respon::json(['ok' => false, 'pesan' => 'Data progres tidak valid.'], 422);
+        }
+        Modul::catat((int) $m['id'], Auth::id(), ['game_data' => $data]);
+        Respon::json(['ok' => true]);
+    }
+
     // ---------- Praktikum ----------
     public function praktikum(array $p): void
     {

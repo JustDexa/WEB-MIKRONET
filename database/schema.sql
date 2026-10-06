@@ -66,6 +66,7 @@ CREATE TABLE modul_siswa (
   game_skor_maks INT NULL,
   praktikum_langkah INT NOT NULL DEFAULT 0,         -- langkah praktikum terjauh yang dibuka siswa
   praktikum_selesai TINYINT NOT NULL DEFAULT 0,
+  game_data MEDIUMTEXT NULL,                        -- progres game simulasi (isi window.name game), supaya tidak mengulang dari awal
   diperbarui_pada DATETIME NOT NULL,
   FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE,
   FOREIGN KEY (siswa_id) REFERENCES users (id) ON DELETE CASCADE
