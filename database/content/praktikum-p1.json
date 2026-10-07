@@ -165,7 +165,7 @@
     },
     {
      "judul": "Isi IP PC2",
-     "isi": "Lakukan langkah yang sama pada PC2 dengan IP Address 192.168.1.1 dan Subnet Mask 255.255.255.0.",
+     "isi": "Lakukan langkah yang sama pada PC2 dengan IP Address 192.168.1.2 dan Subnet Mask 255.255.255.0.",
      "gambar": [
       "g15.png"
      ]
