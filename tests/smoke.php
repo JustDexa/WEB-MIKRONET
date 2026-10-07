@@ -122,6 +122,25 @@ $r = $a->get('/modul/1'); cek('materi selesai -> simulasi terbuka, praktikum/pen
 $r = $a->get('/modul/1/materi'); cek('tombol Lanjut ke Simulasi tampil setelah materi selesai', (bool) preg_match('/id="lanjut"(?! hidden)/', $r['isi']) && str_contains($r['isi'], 'Lanjut ke Simulasi'));
 $r = $a->get('/modul/1/praktikum'); cek('praktikum masih terkunci (simulasi belum)', $r['kode'] === 302);
 
+echo "== Simulasi (game DMI) ==\n";
+$r = $a->get('/modul/1/simulasi'); cek('simulasi memuat iframe bersandbox ke game simulasi-p1', str_contains($r['isi'], 'sandbox="allow-scripts') && str_contains($r['isi'], '/games/simulasi-p1/index.html?v=') && !str_contains($r['isi'], 'Konten contoh'));
+cek('iframe simulasi boleh memuat CSS dari situs sendiri (allow-same-origin)', str_contains($r['isi'], 'allow-same-origin'));
+cek('tombol Lanjut ke Praktikum tersembunyi sebelum ada skor', str_contains($r['isi'], 'id="lanjut" hidden') && str_contains($r['isi'], 'Lanjut ke Praktikum'));
+foreach (['index.html', 'ip-alamat.html', 'subnetmask.html', 'topologi.html', 'hasil.html', 'style.css', 'script.js'] as $fg) {
+    $rg = $a->get('/games/simulasi-p1/' . $fg); cek('berkas game ' . $fg . ' dilayani', $rg['kode'] === 200, (string) $rg['kode']);
+}
+$rg = $a->get('/games/simulasi-p1/script.js'); cek('game melapor skor lewat mikronet:hasil', str_contains($rg['isi'], 'mikronet:hasil'));
+$r = $a->postJson('/modul/1/simulasi/hasil', ['skor' => 70, 'skorMaks' => 100]); cek('skor game tercatat', json_decode($r['isi'], true)['ok'] ?? false, $r['isi']);
+$r = $a->postJson('/modul/1/simulasi/progres', ['data' => json_encode(['mikronet_p1_v2' => ['prog' => ['m1' => ['selesai' => true, 'benar' => 4]], 'kuis' => ['m2' => ['urut' => [0, 1, 2, 3, 4], 'jawab' => ['0' => 2]]]]])]);
+cek('progres game tersimpan di server', $r['kode'] === 200 && str_contains($r['isi'], '"ok":true'), $r['isi']);
+$r = $a->postJson('/modul/1/simulasi/progres', ['data' => 'bukan json']); cek('progres game bukan JSON ditolak (422)', $r['kode'] === 422);
+$r = $a->postJson('/modul/1/simulasi/progres', ['data' => str_repeat('x', 70000)]); cek('progres game terlalu besar ditolak (422)', $r['kode'] === 422);
+$r = $a->get('/modul/1/simulasi'); cek('progres game dipasang lagi di iframe (atribut name)', str_contains($r['isi'], 'name="{&quot;mikronet_p1_v2&quot;') && str_contains($r['isi'], 'data-progres='));
+$r = $a->postJson('/modul/1/simulasi/hasil', ['skor' => 9, 'skorMaks' => 5]); cek('skor tidak valid ditolak (422)', $r['kode'] === 422);
+$a->postJson('/modul/1/simulasi/hasil', ['skor' => 30, 'skorMaks' => 100]);
+$r = $a->get('/modul/1/simulasi'); cek('skor terbaik dipertahankan (70/100)', str_contains($r['isi'], '70 / 100'));
+cek('tombol Lanjut ke Praktikum tampil setelah ada skor', (bool) preg_match('/id="lanjut"(?! hidden)/', $r['isi']));
+
 echo "== Praktikum ==\n";
 $r = $a->get('/modul/1/praktikum'); cek('praktikum terbuka setelah simulasi', $r['kode'] === 200 && substr_count($r['isi'], 'class="pk-langkah') === 18 && str_contains($r['isi'], 'data-total="18"'), (string) $r['kode']);
 cek('praktikum memuat gambar langkah dan tabel IP', str_contains($r['isi'], '/assets/praktikum/p1/g02.png') && str_contains($r['isi'], '192.168.1.2') && str_contains($r['isi'], 'Troubleshooting'));
@@ -323,6 +342,173 @@ $ch = curl_init($base . '/kelola/modul/1/materi'); file_put_contents($tmp, 'buka
 curl_exec($ch); curl_close($ch);
 $r = $ad->get('/kelola/modul/1'); cek('berkas palsu berekstensi .pdf ditolak', count(glob(__DIR__ . '/../storage/uploads/materi/modul1-*.pdf')) === $sebelum);
 $r = $ad->get('/admin/kelas'); cek('daftar kelas admin menampilkan kode', str_contains($r['isi'], 'TKJ1-7K2Q'));
+
+echo "== Pretest & post-test ==\n";
+// Jalur database untuk menguji pengatur waktu (opsional). Beri sebagai argumen ke-2 atau lewat DB_SQLITE.
+$jalurDb = $argv[2] ?? getenv('DB_SQLITE') ?: '';
+$pdo = ($jalurDb && is_file($jalurDb)) ? new PDO('sqlite:' . $jalurDb) : null;
+$kuisHitung = fn(int $b, int $t) => (int) round($b / $t * 100);
+$r = $a->get('/kuis'); cek('siswa melihat halaman Kuis dengan dua kartu', $r['kode'] === 200 && str_contains($r['isi'], 'Pretest MIKRO-NET') && str_contains($r['isi'], 'Post-test MIKRO-NET'));
+cek('jenis kuis tidak dikenal -> 404', $a->get('/kuis/abc')['kode'] === 404);
+cek('kuis masih draf: belum ada pengingat pretest di beranda', !str_contains($a->get('/siswa')['isi'], 'belum mengerjakan pretest'));
+$r = $a->get('/kuis/pretest'); cek('kuis draf: siswa melihat "Belum dibuka"', str_contains($r['isi'], 'Belum dibuka') && !str_contains($r['isi'], 'Mulai kuis'));
+$a->segarkan('/kuis/pretest');
+$r = $a->req('POST', '/kuis/pretest/mulai', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]); cek('mulai saat draf ditolak (kembali ke halaman info)', str_ends_with($r['lokasi'], '/kuis/pretest'), $r['lokasi']);
+$r = $a->get('/kuis/pretest/kerjakan'); cek('kerjakan tanpa percobaan -> dialihkan', $r['kode'] === 302);
+cek('siswa tidak bisa buka /kelola/kuis (403)', $a->get('/kelola/kuis')['kode'] === 403);
+cek('siswa tidak bisa unduh CSV hasil (403)', $a->get('/kelola/kuis/hasil.csv?k=1')['kode'] === 403);
+cek('tamu tidak bisa buka /kuis', str_ends_with($tamu->get('/kuis')['lokasi'], '/masuk'));
+
+$r = $g->get('/kelola/kuis'); cek('guru membuka Kelola kuis: 30 soal asli, tanpa penanda contoh', $r['kode'] === 200 && !str_contains($r['isi'], 'masih contoh') && str_contains($r['isi'], 'Bank soal (30)') && str_contains($r['isi'], 'Umum'));
+cek('admin juga bisa membuka Kelola kuis', $ad->get('/kelola/kuis')['kode'] === 200);
+preg_match_all('#/kelola/kuis/(\d+)/atur#', $r['isi'], $mk); $idPre = (int) ($mk[1][0] ?? 0); $idPost = (int) ($mk[1][1] ?? 0);
+cek('menemukan id pretest dan post-test', $idPre > 0 && $idPost > 0 && $idPre !== $idPost);
+$g->segarkan('/kelola/kuis');
+$atur = fn(int $id, array $d) => $g->req('POST', "/kelola/kuis/$id/atur", ['post' => http_build_query($d + ['_csrf' => $g->tokenTerakhir])]);
+$atur($idPre, ['status' => 'dibuka', 'durasi' => 1, 'acak' => 1]);
+cek('durasi di luar batas ditolak (tetap draf)', str_contains($a->get('/kuis/pretest')['isi'], 'Belum dibuka'));
+$atur($idPre, ['status' => 'sembarang', 'durasi' => 30]);
+cek('status tidak dikenal ditolak', str_contains($a->get('/kuis/pretest')['isi'], 'Belum dibuka'));
+$atur($idPre, ['status' => 'dibuka', 'durasi' => 30, 'acak' => 1]);
+$r = $a->get('/kuis/pretest'); cek('pretest dibuka -> tombol Mulai muncul', str_contains($r['isi'], 'Mulai kuis') && str_contains($r['isi'], '30 soal'));
+$r = $a->get('/siswa'); cek('beranda menampilkan pretest sebagai tugas', str_contains($r['isi'], 'Pretest MIKRO-NET') && str_contains($r['isi'], 'Sudah dibuka gurumu'));
+cek('beranda menampilkan pengingat "belum pretest" dengan tautan', str_contains($r['isi'], 'Kamu belum mengerjakan pretest') && str_contains($r['isi'], 'Kerjakan pretest di sini'));
+
+// Peta kunci jawaban dibaca dari formulir guru (halaman siswa tidak pernah memuat kunci).
+$petaKunci = function () use ($g): array {
+    $daftar = $g->get('/kelola/kuis')['isi'];
+    preg_match_all('#/kelola/kuis/soal/(\d+)"#', $daftar, $m);
+    $peta = [];
+    foreach (array_unique($m[1]) as $id) {
+        $f = $g->get('/kelola/kuis/soal/' . $id)['isi'];
+        preg_match('/name="kunci" value="([A-E])" checked/', $f, $k);
+        $peta[(int) $id] = ord($k[1] ?? 'A') - 65;
+    }
+    return $peta;
+};
+$kunci = $petaKunci();
+cek('30 soal asli terbaca beserta kuncinya', count($kunci) === 30, (string) count($kunci));
+
+$a->segarkan('/kuis/pretest');
+$r = $a->req('POST', '/kuis/pretest/mulai', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]); cek('mulai pretest -> ke halaman kerjakan', str_ends_with($r['lokasi'], '/kuis/pretest/kerjakan'), $r['lokasi']);
+$r = $a->get('/kuis/pretest/kerjakan');
+preg_match_all('/name="j\[(\d+)\]"/', $r['isi'], $mi); $urutan1 = array_values(array_unique($mi[1]));
+cek('halaman kerjakan memuat 30 soal dan pilihannya', $r['kode'] === 200 && count($urutan1) === 30 && substr_count($r['isi'], 'type="radio"') === 120, (string) substr_count($r['isi'], 'type="radio"'));
+cek('halaman kerjakan tidak membocorkan kunci', !str_contains($r['isi'], 'kunci') && !str_contains($r['isi'], 'benar'));
+$urutan2 = (function () use ($a) { preg_match_all('/name="j\[(\d+)\]"/', $a->get('/kuis/pretest/kerjakan')['isi'], $x); return array_values(array_unique($x[1])); })();
+cek('urutan soal tetap sama saat dimuat ulang', $urutan1 === $urutan2);
+$idMulai = array_keys($kunci);
+$benarSebagian = []; foreach (array_slice($idMulai, 0, 6) as $id) { $benarSebagian[$id] = $kunci[$id]; }
+$r = $a->postJson('/kuis/pretest/jawab', ['j' => $benarSebagian], false); cek('simpan otomatis tanpa token CSRF -> 419', $r['kode'] === 419);
+$r = $a->postJson('/kuis/pretest/jawab', ['j' => $benarSebagian + [99999 => 1]]); $j = json_decode($r['isi'], true);
+cek('simpan otomatis diterima, soal asing diabaikan', ($j['ok'] ?? false) && $j['terjawab'] === 6, $r['isi']);
+$a->postJson('/kuis/pretest/jawab', ['j' => [$idMulai[0] => 99]]);
+$r = $a->get('/kuis/pretest/kerjakan'); cek('jawaban tersimpan muncul lagi (6 terpilih); pilihan di luar rentang diabaikan', substr_count($r['isi'], 'checked>') === 6, (string) substr_count($r['isi'], 'checked>'));
+$r = $a->get('/kuis/pretest/hasil'); cek('hasil belum tersedia sebelum selesai', str_ends_with($r['lokasi'], '/kuis/pretest'));
+
+// Jawab: 24 benar, 6 salah => 80
+$semua = []; foreach ($idMulai as $i => $id) { $semua[$id] = $i < 24 ? $kunci[$id] : ($kunci[$id] + 1) % 4; }
+$r = $a->postJson('/kuis/pretest/selesai', ['j' => $semua]); $j = json_decode($r['isi'], true);
+cek('kumpulkan pretest -> url hasil', ($j['ok'] ?? false) && str_ends_with($j['url'] ?? '', '/kuis/pretest/hasil'), $r['isi']);
+$r = $a->get('/kuis/pretest/hasil'); cek('skor pretest 80 (24 dari 30) + rincian per modul', str_contains($r['isi'], '>80<') && str_contains($r['isi'], 'Modul 1') && str_contains($r['isi'], 'Umum') && str_contains($r['isi'], '24 benar dari 30'));
+cek('halaman hasil tidak membocorkan kunci jawaban', !str_contains($r['isi'], 'Jawaban benar:'));
+$a->postJson('/kuis/pretest/selesai', ['j' => array_map(fn($id) => $kunci[$id], array_combine($idMulai, $idMulai))]);
+$r = $a->get('/kuis/pretest/hasil'); cek('kumpul dua kali tidak mengubah skor (idempoten)', str_contains($r['isi'], '>80<'));
+cek('pengingat pretest hilang setelah selesai', !str_contains($a->get('/siswa')['isi'], 'belum mengerjakan pretest'));
+$r = $a->postJson('/kuis/pretest/jawab', ['j' => [$idMulai[0] => 0]]); cek('simpan setelah selesai ditolak (409)', $r['kode'] === 409);
+$a->segarkan('/kuis/pretest'); $r = $a->req('POST', '/kuis/pretest/mulai', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]);
+$r = $a->get('/kuis/pretest/kerjakan'); cek('sudah selesai: mulai/kerjakan lagi mengarah ke hasil, tidak ada percobaan kedua', str_ends_with($r['lokasi'], '/kuis/pretest/hasil'));
+
+echo "-- kunci soal setelah ada yang mengerjakan --\n";
+$idKunci = $idMulai[0];
+$g->segarkan('/kelola/kuis/soal/' . $idKunci);
+$ubah = fn(int $id, array $d) => $g->req('POST', '/kelola/kuis/soal/' . $id, ['post' => http_build_query($d + ['_csrf' => $g->tokenTerakhir])]);
+$ubah($idKunci, ['modul_nomor' => 1, 'teks' => 'Teks yang seharusnya ditolak', 'opsi' => ['satu', 'dua'], 'kunci' => 'A', 'untuk' => 'semua']);
+$r = $g->get('/kelola/kuis/soal/' . $idKunci); cek('mengubah soal yang sudah dikerjakan ditolak (dikunci)', !str_contains($r['isi'], 'seharusnya ditolak') && str_contains($r['isi'], 'hanya bisa dibaca'));
+$g->req('POST', '/kelola/kuis/soal/' . $idKunci . '/hapus', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]);
+cek('menghapus soal yang sudah dikerjakan ditolak', $g->get('/kelola/kuis/soal/' . $idKunci)['kode'] === 200);
+$tambah = fn(array $d) => $g->req('POST', '/kelola/kuis/soal', ['post' => http_build_query($d + ['_csrf' => $g->tokenTerakhir])]);
+$jumlahSoal = fn() => (int) (preg_match('/Bank soal \((\d+)\)/', $g->get('/kelola/kuis')['isi'], $m) ? $m[1] : -1);
+$dasarSoal = ['modul_nomor' => 2, 'teks' => 'Soal tambahan uji otomatis nomor satu', 'opsi' => ['a1', 'b2', 'c3'], 'kunci' => 'B', 'untuk' => 'semua'];
+$tambah($dasarSoal); cek('soal baru untuk "semua" ditolak setelah pretest berjalan', $jumlahSoal() === 30);
+$tambah(['untuk' => 'post', 'teks' => '<img src=x onerror=alert(1)> uji xss'] + $dasarSoal); cek('soal khusus post-test masih boleh ditambah', $jumlahSoal() === 31);
+$tambah(['untuk' => 'post', 'kunci' => 'E'] + $dasarSoal); cek('kunci di luar pilihan ditolak', $jumlahSoal() === 31);
+$tambah(['untuk' => 'post', 'opsi' => ['sama', 'SAMA']] + $dasarSoal); cek('dua pilihan yang sama ditolak', $jumlahSoal() === 31);
+$tambah(['untuk' => 'post', 'modul_nomor' => 99] + $dasarSoal); cek('modul yang tidak ada ditolak', $jumlahSoal() === 31);
+$r = $g->get('/kelola/kuis'); cek('teks soal berisi HTML di-escape', !str_contains($r['isi'], '<img src=x') && str_contains($r['isi'], '&lt;img src=x'));
+
+echo "-- impor massal --\n";
+$impor = fn(string $d) => $g->req('POST', '/kelola/kuis/impor', ['post' => http_build_query(['data' => $d, '_csrf' => $g->tokenTerakhir])]);
+$g->segarkan('/kelola/kuis/impor');
+cek('halaman impor 200', $g->get('/kelola/kuis/impor')['kode'] === 200);
+$impor("0 | Soal impor pipa nomor satu | p | q | r | s | C | post\n4\tSoal impor tab nomor dua\tw\tx\ty\tz\tD\tpost"); cek('impor format pipa dan TAB berhasil (2 soal)', $jumlahSoal() === 33);
+$impor("3 | Soal impor benar sekali | p | q | r | s | A | post\n3 | Soal impor kunci salah | p | q | s | t | Z | post");
+$r = $g->get('/kelola/kuis/impor'); cek('galat impor menyebut nomor baris & isi kiriman dipertahankan', str_contains($r['isi'], 'Baris 2') && str_contains($r['isi'], 'Soal impor benar sekali'));
+cek('impor semua-atau-tidak-sama-sekali: satu baris salah -> tidak ada yang tersimpan', $jumlahSoal() === 33);
+$impor("3 | Soal impor ke pretest terkunci | p | q | r | s | A | semua"); cek('impor ke kuis yang sudah dikerjakan ditolak', $jumlahSoal() === 33);
+$impor("   \n\n"); cek('impor kosong ditolak', $jumlahSoal() === 33);
+$kunci = $petaKunci(); $idMulai = array_keys($kunci);
+cek('bank soal sekarang 33 dengan kunci terbaca', count($kunci) === 33);
+
+echo "-- post-test, hasil kelas, N-gain --\n";
+$atur($idPost, ['status' => 'dibuka', 'durasi' => 20]);
+cek('post-test dibuka', str_contains($a->get('/kuis/posttest')['isi'], 'Mulai kuis') && str_contains($a->get('/kuis/posttest')['isi'], '33 soal'));
+$a->segarkan('/kuis/posttest'); $a->req('POST', '/kuis/posttest/mulai', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]);
+$rp = $a->get('/kuis/posttest/kerjakan'); preg_match_all('/name="j\[(\d+)\]"/', $rp['isi'], $mp);
+$idPostSoal = array_values(array_unique($mp[1]));
+cek('post-test memuat 33 soal (30 bersama + 3 khusus post), tanpa soal khusus pre', count($idPostSoal) === 33);
+$pos = []; foreach ($idPostSoal as $id) { $pos[$id] = $kunci[(int) $id]; }
+$a->postJson('/kuis/posttest/selesai', ['j' => $pos]);
+$r = $a->get('/kuis/posttest/hasil'); cek('post-test semua benar -> skor 100', str_contains($r['isi'], '>100<'));
+$r = $a->get('/kuis/pretest/hasil'); cek('hasil menampilkan N-gain 1,00 (Tinggi)', str_contains($r['isi'], '1,00') && str_contains($r['isi'], 'Tinggi'));
+$r = $a->get('/nilai'); cek('halaman Nilai memuat skor pretest, post-test dan peningkatan', str_contains($r['isi'], 'Pretest dan post-test') && str_contains($r['isi'], '>80<') && str_contains($r['isi'], '>100<') && str_contains($r['isi'], '1,00'));
+
+// Siswa kedua: uji toleransi & batas waktu lewat manipulasi jam di database.
+$k2 = new Klien($base); $k2->tokenTerakhir = $k2->token('/daftar');
+$k2->req('POST', '/daftar', ['post' => http_build_query(['_csrf' => $k2->tokenTerakhir, 'nama' => 'Kuis Dua', 'nis' => '2025300', 'email' => 'kuis2@contoh.id', 'password' => 'rahasia123', 'password2' => 'rahasia123', 'kode' => 'TKJ1-7K2Q'])]);
+$k2->segarkan('/kuis/pretest'); $k2->req('POST', '/kuis/pretest/mulai', ['post' => http_build_query(['_csrf' => $k2->tokenTerakhir])]);
+if ($pdo) {
+    $pdo->exec("UPDATE kuis_percobaan SET batas_pada = '" . date('Y-m-d H:i:s', time() - 10) . "' WHERE siswa_id = (SELECT id FROM users WHERE email = 'kuis2@contoh.id')");
+    preg_match_all('/name="j\[(\d+)\]"/', $k2->get('/kuis/pretest/kerjakan')['isi'], $mpre); $idsPre = array_values(array_unique($mpre[1]));
+    cek('pretest siswa kedua memuat 30 soal bersama (tanpa soal khusus post)', count($idsPre) === 30);
+    $formKirim = ['_csrf' => $k2->tokenTerakhir]; foreach ($idsPre as $id) { $formKirim['j'][$id] = $kunci[(int) $id]; }
+    $r = $k2->req('POST', '/kuis/pretest/selesai', ['post' => http_build_query($formKirim)]);
+    cek('kirim formulir biasa (tanpa JavaScript) diterima dan dialihkan ke hasil', str_ends_with($r['lokasi'], '/kuis/pretest/hasil'), $r['lokasi']);
+    $r = $k2->get('/kuis/pretest/hasil'); cek('lewat 10 detik dari batas masih dalam toleransi 30 detik -> jawaban dihitung (100)', str_contains($r['isi'], '>100<'));
+
+    $k2->segarkan('/kuis/posttest'); $k2->req('POST', '/kuis/posttest/mulai', ['post' => http_build_query(['_csrf' => $k2->tokenTerakhir])]);
+    $rk = $k2->get('/kuis/posttest/kerjakan'); preg_match_all('/name="j\[(\d+)\]"/', $rk['isi'], $mm2); $ids2 = array_values(array_unique($mm2[1]));
+    $tiga = []; foreach (array_slice($ids2, 0, 3) as $id) { $tiga[$id] = $kunci[(int) $id]; }
+    $k2->postJson('/kuis/posttest/jawab', ['j' => $tiga]);
+    $pdo->exec("UPDATE kuis_percobaan SET batas_pada = '" . date('Y-m-d H:i:s', time() - 300) . "' WHERE selesai_pada IS NULL AND siswa_id = (SELECT id FROM users WHERE email = 'kuis2@contoh.id')");
+    $r = $k2->postJson('/kuis/posttest/jawab', ['j' => [$ids2[5] => $kunci[(int) $ids2[5]]]]); $j = json_decode($r['isi'], true);
+    cek('simpan setelah waktu habis ditolak dan percobaan ditutup otomatis', $r['kode'] === 409 && ($j['selesai'] ?? false));
+    $r = $k2->get('/kuis/posttest/hasil'); cek('waktu habis: hanya 3 jawaban tersimpan yang dinilai (3/33 = 9), jawaban terlambat tidak ikut', str_contains($r['isi'], '>' . $kuisHitung(3, 33) . '<') && str_contains($r['isi'], '3 benar dari 33'), $kuisHitung(3, 33) . '');
+} else {
+    echo "  [lewati] uji pengatur waktu (beri jalur SQLite sebagai argumen ke-2 atau DB_SQLITE)\n";
+}
+
+$r = $g->get('/kelola/kuis/hasil?k=1'); $awalHasil = $r['isi'];
+cek('hasil kelas: guru melihat siswa, skor dan N-gain', $r['kode'] === 200 && str_contains($awalHasil, 'Ahmad Fauzi') && str_contains($awalHasil, '>80<') && str_contains($awalHasil, '>100<') && str_contains($awalHasil, '1,00') && str_contains($awalHasil, 'Ketuntasan per modul'));
+$r = $g->get('/kelola/kuis/hasil.csv?k=1'); cek('CSV hasil: tipe, BOM, dan isi', $r['tipe'] === 'text/csv' && str_starts_with($r['isi'], "\xEF\xBB\xBF") && str_contains($r['isi'], 'Ahmad Fauzi') && str_contains($r['isi'], '1.00,Tinggi'), substr($r['isi'], 0, 120));
+$r = $gb->get('/kelola/kuis/hasil?k=1'); cek('guru lain tidak melihat siswa kelas yang bukan miliknya', $r['kode'] === 200 && !str_contains($r['isi'], 'Ahmad Fauzi'));
+cek('guru lain tidak bisa mengunduh CSV kelas orang lain (404)', $gb->get('/kelola/kuis/hasil.csv?k=1')['kode'] === 404);
+preg_match('#/kelola/kuis/percobaan/(\d+)/reset#', $awalHasil, $mr); $idReset = (int) ($mr[1] ?? 0);
+cek('ada tombol reset percobaan', $idReset > 0);
+$gb->segarkan('/kelola/kuis/hasil?k=1'); $r = $gb->req('POST', "/kelola/kuis/percobaan/$idReset/reset", ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'k' => 1])]);
+cek('guru lain tidak bisa mereset percobaan siswa orang lain (404)', $r['kode'] === 404);
+$a->segarkan('/kuis'); $r = $a->req('POST', "/kelola/kuis/percobaan/$idReset/reset", ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]); cek('siswa tidak bisa mereset (403)', $r['kode'] === 403);
+$g->segarkan('/kelola/kuis/hasil?k=1'); $g->req('POST', "/kelola/kuis/percobaan/$idReset/reset", ['post' => http_build_query(['_csrf' => $g->tokenTerakhir, 'k' => 1])]);
+$r = $a->get('/kuis/pretest'); cek('setelah reset, siswa bisa mulai lagi', str_contains($r['isi'], 'Mulai kuis'));
+$r = $a->get('/nilai'); cek('setelah reset, peningkatan tidak lagi dihitung', !str_contains($r['isi'], '1,00'));
+$atur($idPre, ['status' => 'ditutup', 'durasi' => 30]);
+$r = $a->get('/kuis/pretest'); cek('pretest ditutup -> siswa melihat "Ditutup"', str_contains($r['isi'], 'Ditutup') && !str_contains($r['isi'], 'Mulai kuis'));
+$a->segarkan('/kuis/pretest'); $r = $a->req('POST', '/kuis/pretest/mulai', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]);
+cek('mulai saat ditutup ditolak', str_ends_with($r['lokasi'], '/kuis/pretest'), $r['lokasi']);
+$g->req('POST', '/kelola/kuis/hapus-contoh', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]);
+$r = $g->get('/kelola/kuis'); cek('hapus contoh: tanpa soal contoh, soal asli tidak ikut terhapus', $r['kode'] === 200 && preg_match('/Bank soal \((\d+)\)/', $r['isi'], $mb) && (int) $mb[1] >= 30);
+$r = $ad->get('/kelola/kuis/soal/baru'); cek('form soal baru 200', $r['kode'] === 200 && str_contains($r['isi'], 'name="opsi[]"'));
+cek('rute /kelola/kuis/soal/baru tidak tertelan rute {id}', str_contains($r['isi'], 'Soal baru'));
 
 echo "== Berkas internal tidak bocor ==\n";
 foreach (['/.env', '/app/rute.php', '/database/schema.sql', '/storage/logs/app.log', '/public/index.php'] as $p) {
