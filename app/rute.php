@@ -8,6 +8,9 @@ $router->get('/health', [AuthController::class, 'health']);
 // --- Masuk / daftar ---
 $router->get('/masuk', [AuthController::class, 'formMasuk'], ['tamu']);
 $router->post('/masuk', [AuthController::class, 'masuk'], ['tamu', 'csrf']);
+$router->get('/daftar', [AuthController::class, 'formDaftar'], ['tamu']);
+$router->post('/daftar', [AuthController::class, 'daftar'], ['tamu', 'csrf']);
+$router->get('/daftar/cek-kode', [AuthController::class, 'cekKode'], ['tamu']);
 $router->post('/keluar', [AuthController::class, 'keluar'], ['login', 'csrf']);
 $router->get('/akun/password', [AuthController::class, 'formPassword'], ['login']);
 $router->post('/akun/password', [AuthController::class, 'ubahPassword'], ['login', 'csrf']);

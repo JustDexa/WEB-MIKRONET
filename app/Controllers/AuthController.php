@@ -71,6 +71,77 @@ final class AuthController extends Kontroler
         Respon::alihkan('/');
     }
 
+    // ---------- Daftar ----------
+    public function formDaftar(array $p): void
+    {
+        $this->tampil('auth/daftar', ['kodeAwal' => strtoupper(trim((string) ($_GET['kode'] ?? '')))], 'auth');
+    }
+
+    public function cekKode(array $p): void
+    {
+        $k = Kelas::byKode((string) ($_GET['kode'] ?? ''));
+        if (!$k) {
+            Respon::json(['ok' => false, 'pesan' => 'Kode kelas tidak ditemukan.']);
+        }
+        Respon::json(['ok' => true, 'kelas' => $k['nama'], 'guru' => $k['guru_nama']]);
+    }
+
+    public function daftar(array $p): void
+    {
+        $d = [
+            'nama' => preg_replace('/\s+/', ' ', $this->teks('nama', 100)),
+            'nis' => $this->teks('nis', 30),
+            'email' => strtolower($this->teks('email', 190)),
+            'kode' => strtoupper($this->teks('kode', 20)),
+        ];
+        $sandi = (string) ($_POST['password'] ?? '');
+        $ulang = (string) ($_POST['password2'] ?? '');
+        simpan_lama($d);
+
+        $galat = [];
+        if (mb_strlen($d['nama']) < 3) {
+            $galat[] = 'Nama lengkap minimal 3 huruf.';
+        }
+        if (!Pengguna::nisValid($d['nis'])) {
+            $galat[] = 'Isi NIS atau nomor absen (huruf/angka, maksimal 30 karakter).';
+        }
+        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+            $galat[] = 'Format email belum benar.';
+        }
+        if (strlen($sandi) < 8) {
+            $galat[] = 'Password minimal 8 karakter.';
+        }
+        if ($sandi !== $ulang) {
+            $galat[] = 'Konfirmasi password tidak sama.';
+        }
+        $kelas = Kelas::byKode($d['kode']);
+        if (!$kelas) {
+            $galat[] = 'Kode kelas tidak ditemukan. Tanyakan ke gurumu.';
+        }
+        if (!$galat && Pengguna::emailAda($d['email'])) {
+            $galat[] = 'Email ini sudah terdaftar. Coba masuk.';
+        }
+        if (!$galat && Kelas::nisDipakai((int) $kelas['id'], $d['nis'])) {
+            $galat[] = 'NIS/nomor absen ini sudah dipakai temanmu di kelas ' . $kelas['nama'] . '. Periksa lagi, atau hubungi gurumu.';
+        }
+        if ($galat) {
+            flash('galat', implode("\n", $galat));
+            Respon::alihkan('/daftar');
+        }
+
+        try {
+            $id = Pengguna::buatSiswa($d['nama'], $d['nis'], $d['email'], $sandi, (int) $kelas['id']);
+        } catch (PDOException $e) {
+            // Balapan: dua orang mendaftar bersamaan dengan email yang sama.
+            flash('galat', 'Email ini sudah terdaftar. Coba masuk.');
+            Respon::alihkan('/daftar');
+        }
+        hapus_lama();
+        Auth::masuk($id);
+        flash('sukses', 'Akun dibuat. Selamat datang di kelas ' . $kelas['nama'] . '!');
+        Respon::alihkan('/siswa');
+    }
+
     // ---------- Ganti password ----------
     public function formPassword(array $p): void
     {

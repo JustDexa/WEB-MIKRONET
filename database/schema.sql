@@ -15,6 +15,7 @@ CREATE TABLE users (
   diperbarui_pada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_users_email ON users (email);
+CREATE INDEX ix_users_nis ON users (nis);                -- NIS cukup unik di dalam satu kelas (dicek aplikasi), boleh sama di kelas lain
 
 CREATE TABLE kelas (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
