@@ -82,6 +82,24 @@ final class GuruController extends Kontroler
         $this->tampil('guru/beranda', ['kartu' => $kartu, 'aktif' => $aktif, 'kuis' => array_filter([Kuis::byJenis('pretest'), Kuis::byJenis('posttest')]), 'adaLembar' => $aktif && Lembar::definisi((int) $aktif['nomor']) !== null, 'diskusiBelum' => Diskusi::belumDijawab(Auth::pengguna())]);
     }
 
+    /** Buka/tutup LKPD satu modul untuk satu kelas. */
+    public function aturLembar(array $p): void
+    {
+        $k = $this->kelasBoleh((int) ($_POST['kelas_id'] ?? 0));
+        $m = Modul::byId((int) ($_POST['modul_id'] ?? 0));
+        $kembali = (string) ($_POST['kembali'] ?? '/guru');
+        if (!preg_match('#^/guru(/[a-z]+)?(\?[a-z0-9=&]*)?$#', $kembali)) {
+            $kembali = '/guru';
+        }
+        if (!$m) {
+            Respon::galat(404, 'Modul tidak ditemukan.');
+        }
+        $buka = ($_POST['buka'] ?? '') === '1';
+        Lembar::aturAkses((int) $k['id'], (int) $m['id'], $buka, Auth::id());
+        flash('sukses', 'LKPD Modul ' . $m['nomor'] . ' untuk ' . $k['nama'] . ($buka ? ' dibuka. Siswa sekarang bisa mengerjakan.' : ' ditutup. Siswa belum bisa mengerjakan atau mengumpulkan.'));
+        Respon::alihkan($kembali);
+    }
+
     // ---------- Kelas ----------
     public function kelas(array $p): void
     {

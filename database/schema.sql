@@ -187,3 +187,16 @@ CREATE TABLE lembar_kerja (
   FOREIGN KEY (siswa_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_lembar_modul_siswa ON lembar_kerja (modul_id, siswa_id);
+
+-- Buka/tutup LKPD per kelas per modul oleh guru. Tidak ada baris = terbuka.
+CREATE TABLE lembar_akses (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kelas_id INT UNSIGNED NOT NULL,
+  modul_id INT UNSIGNED NOT NULL,
+  buka TINYINT NOT NULL DEFAULT 1,
+  diubah_oleh INT UNSIGNED NULL,
+  diubah_pada DATETIME NOT NULL,
+  FOREIGN KEY (kelas_id) REFERENCES kelas (id) ON DELETE CASCADE,
+  FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_lembar_akses ON lembar_akses (kelas_id, modul_id);

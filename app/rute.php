@@ -51,6 +51,7 @@ $router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 $g = ['login', 'peran:guru,admin'];
 $gp = ['login', 'peran:guru,admin', 'csrf'];
 $router->get('/guru', [GuruController::class, 'beranda'], $g);
+$router->post('/guru/lkpd-akses', [GuruController::class, 'aturLembar'], $gp);
 $router->post('/guru/kelas/{id}/guru', [GuruController::class, 'tambahGuru'], $gp);
 $router->post('/guru/kelas/{id}/guru/hapus', [GuruController::class, 'hapusGuru'], $gp);
 $router->get('/guru/kelas', [GuruController::class, 'kelas'], $g);
