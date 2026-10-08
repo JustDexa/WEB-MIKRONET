@@ -76,6 +76,7 @@ CREATE TABLE modul_siswa (
   simulasi_selesai TINYINT NOT NULL DEFAULT 0,
   game_skor INT NULL,
   game_skor_maks INT NULL,
+  refleksi TEXT NULL,                               -- JSON refleksi siswa (langkah 5): paham, bisa[], penting, bingung, tanya
   praktikum_langkah INT NOT NULL DEFAULT 0,         -- langkah praktikum terjauh yang dibuka siswa
   praktikum_selesai TINYINT NOT NULL DEFAULT 0,
   game_data MEDIUMTEXT NULL,                        -- progres game simulasi (isi window.name game), supaya tidak mengulang dari awal

@@ -23,7 +23,7 @@ $langkahBerikut = $sisa[0] ?? null; ?>
   <?php elseif ($jumlahTerbit > 0): ?>
     <section class="berikut berikut--kosong">
       <div><span class="label-kecil">Semua beres</span><h2>Semua langkah di modul yang terbuka sudah selesai</h2>
-      <p class="ket">Modul berikutnya dibuka gurumu sesuai jadwal pertmuan.</p>
+      <p class="ket">Modul berikutnya dibuka gurumu sesuai jadwal pertemuan.</p>
       <div class="tombol-baris"><a class="btn btn--utama" href="<?= e(url('/nilai')) ?>">Lihat nilai</a></div></div>
     </section>
   <?php else: ?>

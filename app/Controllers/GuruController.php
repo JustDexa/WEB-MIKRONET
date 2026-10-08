@@ -54,6 +54,25 @@ final class GuruController extends Kontroler
         return [$daftar, $modul, $kelas, $m];
     }
 
+    /** Status 6 langkah tiap siswa di kelas untuk satu modul. */
+    private function kemajuanKelas(array $kelas, array $m): array
+    {
+        $baris = [];
+        foreach (Kelas::anggota((int) $kelas['id']) as $s) {
+            $langkah = [];
+            foreach (Modul::langkah($m, (int) $s['id']) as $l) {
+                $langkah[$l['kunci']] = $l['status'];
+            }
+            $pr = Modul::progres((int) $m['id'], (int) $s['id']);
+            $baris[] = [
+                'siswa' => $s, 'langkah' => $langkah,
+                'persen' => (int) round(count(array_filter($langkah, fn($x) => $x === 'selesai')) / max(1, count(array_filter($langkah, fn($x) => $x !== 'segera'))) * 100),
+                'progres' => $pr, 'lembar' => Lembar::ambil((int) $m['id'], (int) $s['id']), 'lkpd' => Lkpd::ambil((int) $m['id'], (int) $s['id']),
+            ];
+        }
+        return $baris;
+    }
+
     // ---------- Beranda guru ----------
     public function beranda(array $p): void
     {
@@ -80,6 +99,32 @@ final class GuruController extends Kontroler
                 'lkpdBuka' => $aktif ? Lembar::terbuka((int) $aktif['id'], $kid) : true];
         }
         $this->tampil('guru/beranda', ['kartu' => $kartu, 'aktif' => $aktif, 'kuis' => array_filter([Kuis::byJenis('pretest'), Kuis::byJenis('posttest')]), 'adaLembar' => $aktif && Lembar::definisi((int) $aktif['nomor']) !== null, 'diskusiBelum' => Diskusi::belumDijawab(Auth::pengguna())]);
+    }
+
+    // ---------- Kemajuan siswa ----------
+    public function kemajuan(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $baris = $kelas && $m ? $this->kemajuanKelas($kelas, $m) : [];
+        $this->tampil('guru/kemajuan', [
+            'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'baris' => $baris,
+            'judulLangkah' => $m ? array_column(Modul::langkah($m, 0), 'judul', 'kunci') : [],
+            'lkpdBuka' => $kelas && $m ? Lembar::terbuka((int) $m['id'], (int) $kelas['id']) : true,
+            'adaLembar' => $m && Lembar::definisi((int) $m['nomor']) !== null,
+        ]);
+    }
+
+    public function refleksi(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $baris = [];
+        if ($kelas && $m) {
+            foreach (Kelas::anggota((int) $kelas['id']) as $s) {
+                $baris[] = ['siswa' => $s, 'refleksi' => Modul::refleksi(Modul::progres((int) $m['id'], (int) $s['id']))];
+            }
+        }
+        $this->tampil('guru/refleksi', ['daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'baris' => $baris,
+            'tujuan' => $m ? Modul::tujuanDaftar($m) : [], 'khusus' => $m ? Modul::refleksiKhusus((int) $m['nomor']) : []]);
     }
 
     /** Buka/tutup LKPD satu modul untuk satu kelas. */

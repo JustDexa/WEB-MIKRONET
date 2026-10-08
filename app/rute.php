@@ -32,6 +32,8 @@ $router->post('/modul/{id}/praktikum/progres', [SiswaController::class, 'praktik
 $router->get('/modul/{id}/lembar', [LembarController::class, 'halaman'], $s);
 $router->post('/modul/{id}/lembar/simpan', [LembarController::class, 'simpan'], $sp);
 $router->post('/modul/{id}/lembar/kumpul', [LembarController::class, 'kumpul'], $sp);
+$router->get('/modul/{id}/refleksi', [SiswaController::class, 'refleksi'], $s);
+$router->post('/modul/{id}/refleksi', [SiswaController::class, 'simpanRefleksi'], $sp);
 $router->get('/modul/{id}/lkpd', [LkpdController::class, 'halaman'], $s);
 $router->post('/modul/{id}/lkpd/simpan', [LkpdController::class, 'simpan'], $sp);
 $router->post('/modul/{id}/lkpd/berkas', [LkpdController::class, 'unggah'], $sp);
@@ -51,6 +53,8 @@ $router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 $g = ['login', 'peran:guru,admin'];
 $gp = ['login', 'peran:guru,admin', 'csrf'];
 $router->get('/guru', [GuruController::class, 'beranda'], $g);
+$router->get('/guru/kemajuan', [GuruController::class, 'kemajuan'], $g);
+$router->get('/guru/refleksi', [GuruController::class, 'refleksi'], $g);
 $router->post('/guru/lkpd-akses', [GuruController::class, 'aturLembar'], $gp);
 $router->post('/guru/kelas/{id}/guru', [GuruController::class, 'tambahGuru'], $gp);
 $router->post('/guru/kelas/{id}/guru/hapus', [GuruController::class, 'hapusGuru'], $gp);
