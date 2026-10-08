@@ -182,6 +182,13 @@ final class Modul
         return $n;
     }
 
+    /** Pertanyaan refleksi khusus modul (opsional): database/content/refleksi-p{nomor}.json {"pertanyaan": [...]}. */
+    public static function refleksiKhusus(int $nomor): array
+    {
+        $d = Konten::ambil($nomor, 'refleksi');
+        return is_array($d['pertanyaan'] ?? null) ? array_values(array_map('strval', $d['pertanyaan'])) : [];
+    }
+
     /** Keterangan singkat game simulasi tiap modul (tampil di daftar langkah). */
     public const KET_SIMULASI = [
         1 => '3 misi: IP address, subnetting, susun topologi & uji ping',
@@ -194,6 +201,20 @@ final class Modul
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
     ];
+
+    /** Pertanyaan refleksi (sama untuk semua modul). Skala paham 1-5. */
+    public const SKALA_PAHAM = [1 => 'Belum paham sama sekali', 2 => 'Sedikit paham', 3 => 'Lumayan paham', 4 => 'Paham', 5 => 'Paham dan bisa menjelaskan ke teman'];
+
+    /** Isi refleksi tersimpan (JSON di kolom modul_siswa.refleksi), atau null. */
+    public static function refleksi(array $progres): ?array
+    {
+        $r = $progres['refleksi'] ?? null;
+        if ($r === null || $r === '') {
+            return null;
+        }
+        $d = json_decode((string) $r, true);
+        return is_array($d) ? $d : ['penting' => (string) $r];
+    }
 
     public static function persen(array $langkah): int
     {

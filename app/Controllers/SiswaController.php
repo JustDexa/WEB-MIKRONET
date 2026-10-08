@@ -214,6 +214,69 @@ final class SiswaController extends Kontroler
         Respon::json(['ok' => true, 'langkah' => $maju, 'selesai' => !empty($kolom['praktikum_selesai']) || (int) $lama['praktikum_selesai'] === 1]);
     }
 
+    // ---------- Refleksi ----------
+    public function refleksi(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'refleksi');
+        $lama = $_SESSION['lama'] ?? [];
+        hapus_lama();
+        $prog = Modul::progres((int) $m['id'], Auth::id());
+        $this->tampil('siswa/refleksi', [
+            'm' => $m, 'langkah' => Modul::langkah($m, Auth::id()), 'tujuan' => Modul::tujuanDaftar($m), 'khusus' => Modul::refleksiKhusus((int) $m['nomor']),
+            'jawab' => is_array($lama) && $lama ? $lama : (Modul::refleksi($prog) ?? []), 'sudah' => Modul::refleksi($prog) !== null,
+        ]);
+    }
+
+    public function simpanRefleksi(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->langkahBuka($m, 'refleksi');
+        $tujuan = Modul::tujuanDaftar($m);
+        $paham = (int) ($_POST['paham'] ?? 0);
+        $bisa = [];
+        foreach ((array) ($_POST['bisa'] ?? []) as $i) {
+            if (is_numeric($i) && isset($tujuan[(int) $i])) {
+                $bisa[] = (int) $i;
+            }
+        }
+        $d = [
+            'paham' => $paham, 'bisa' => array_values(array_unique($bisa)),
+            'penting' => $this->teks('penting', 2000), 'bingung' => $this->teks('bingung', 2000), 'tanya' => $this->teks('tanya', 1000),
+        ];
+        $khusus = Modul::refleksiKhusus((int) $m['nomor']);
+        $galat = [];
+        if ($khusus) {
+            $d['khusus'] = [];
+            $d['khusus_q'] = $khusus;
+            foreach ($khusus as $i => $_) {
+                $d['khusus'][$i] = mb_substr(trim((string) ($_POST['khusus'][$i] ?? '')), 0, 2000);
+            }
+            if (count(array_filter($d['khusus'], fn($t) => mb_strlen($t) >= 2)) < count($khusus)) {
+                $galat[] = 'Jawab semua pertanyaan tentang materi hari ini.';
+            }
+        }
+        if (!isset(Modul::SKALA_PAHAM[$paham])) {
+            $galat[] = 'Pilih seberapa paham kamu sekarang.';
+        }
+        if (mb_strlen($d['penting']) < 5) {
+            $galat[] = 'Tulis hal penting yang kamu pelajari (minimal satu kalimat pendek).';
+        }
+        if (mb_strlen($d['bingung']) < 2) {
+            $galat[] = 'Tulis bagian yang masih membingungkan. Kalau tidak ada, tulis "tidak ada".';
+        }
+        if ($galat) {
+            $_SESSION['lama'] = $d;
+            flash('galat', implode("\n", $galat));
+            Respon::alihkan('/modul/' . $m['id'] . '/refleksi');
+        }
+        hapus_lama();
+        $d['pada'] = sekarang();
+        Modul::catat((int) $m['id'], Auth::id(), ['refleksi' => json_encode($d, JSON_UNESCAPED_UNICODE)]);
+        flash('sukses', 'Refleksi tersimpan. Modul ' . $m['nomor'] . ' selesai, kerja bagus!');
+        Respon::alihkan('/modul/' . $m['id']);
+    }
+
     public function alatSubnet(array $p): void
     {
         $this->tampil('siswa/subnet');

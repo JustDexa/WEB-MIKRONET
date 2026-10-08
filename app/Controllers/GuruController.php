@@ -82,6 +82,19 @@ final class GuruController extends Kontroler
         $this->tampil('guru/beranda', ['kartu' => $kartu, 'aktif' => $aktif, 'kuis' => array_filter([Kuis::byJenis('pretest'), Kuis::byJenis('posttest')]), 'adaLembar' => $aktif && Lembar::definisi((int) $aktif['nomor']) !== null, 'diskusiBelum' => Diskusi::belumDijawab(Auth::pengguna())]);
     }
 
+    public function refleksi(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $baris = [];
+        if ($kelas && $m) {
+            foreach (Kelas::anggota((int) $kelas['id']) as $s) {
+                $baris[] = ['siswa' => $s, 'refleksi' => Modul::refleksi(Modul::progres((int) $m['id'], (int) $s['id']))];
+            }
+        }
+        $this->tampil('guru/refleksi', ['daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'baris' => $baris,
+            'tujuan' => $m ? Modul::tujuanDaftar($m) : [], 'khusus' => $m ? Modul::refleksiKhusus((int) $m['nomor']) : []]);
+    }
+
     public function praktikum(array $p): void
     {
         $this->tampil('guru/praktikum');

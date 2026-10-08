@@ -720,6 +720,23 @@ table.tabel{width:100%;border-collapse:collapse}
 .ingat b{font-size:17px;display:block}
 .ingat p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
 .ingat-ikon{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+/* Refleksi */
+.refleksi fieldset{border:0;margin:0;padding:0}
+.refleksi legend h2{margin:0 0 12px}
+.skala-paham{display:grid;gap:8px}
+.skala-paham label,.cek-tujuan label{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--r);cursor:pointer;font-weight:600;min-height:48px}
+.skala-paham label:has(input:checked),.cek-tujuan label:has(input:checked){border-color:var(--primary);background:var(--info-bg)}
+.skala-paham input,.cek-tujuan input{width:20px;height:20px;accent-color:var(--primary);flex:none}
+.skala-paham .angka{width:32px;height:32px;border-radius:50%;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;font:800 15px var(--head);flex:none}
+.skala-paham label:has(input:checked) .angka{background:var(--accent);color:var(--on-accent)}
+.cek-tujuan{display:grid;gap:8px}
+.refleksi .card{margin-bottom:16px}
+.pk--js .pk-langkah h2{min-height:0;height:2.6em;line-height:1.3;overflow:hidden;align-items:flex-start}
+.pk--js .pk-langkah h2 .pk-no{margin-top:.05em}
+.pk--js .pk-tahap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.pk--js .pk-langkah h2{height:3.9em;font-size:19px}}
+.pk--js .pk-langkah{margin:0 !important}
+@media (max-width:560px){.pk--js .pk-isi{height:12.6em;font-size:15px;line-height:1.5}.pk--js .pk-media{height:clamp(170px,30vh,260px)}}
 /* Simulasi layar penuh */
 .bingkai-alat{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .bingkai-bungkus{position:relative}

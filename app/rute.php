@@ -32,6 +32,8 @@ $router->post('/modul/{id}/praktikum/progres', [SiswaController::class, 'praktik
 $router->get('/modul/{id}/lembar', [LembarController::class, 'halaman'], $s);
 $router->post('/modul/{id}/lembar/simpan', [LembarController::class, 'simpan'], $sp);
 $router->post('/modul/{id}/lembar/kumpul', [LembarController::class, 'kumpul'], $sp);
+$router->get('/modul/{id}/refleksi', [SiswaController::class, 'refleksi'], $s);
+$router->post('/modul/{id}/refleksi', [SiswaController::class, 'simpanRefleksi'], $sp);
 $router->get('/modul/{id}/lkpd', [LkpdController::class, 'halaman'], $s);
 $router->post('/modul/{id}/lkpd/simpan', [LkpdController::class, 'simpan'], $sp);
 $router->post('/modul/{id}/lkpd/berkas', [LkpdController::class, 'unggah'], $sp);
@@ -51,6 +53,7 @@ $router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 $g = ['login', 'peran:guru,admin'];
 $gp = ['login', 'peran:guru,admin', 'csrf'];
 $router->get('/guru', [GuruController::class, 'beranda'], $g);
+$router->get('/guru/refleksi', [GuruController::class, 'refleksi'], $g);
 $router->get('/guru/praktikum', [GuruController::class, 'praktikum'], $g);
 
 // Kelola pretest dan post-test (guru dan admin). Alamat tetap ("soal/baru") harus di atas alamat berparameter ("soal/{id}").
