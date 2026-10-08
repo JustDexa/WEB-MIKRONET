@@ -82,6 +82,82 @@ final class GuruController extends Kontroler
         $this->tampil('guru/beranda', ['kartu' => $kartu, 'aktif' => $aktif, 'kuis' => array_filter([Kuis::byJenis('pretest'), Kuis::byJenis('posttest')]), 'adaLembar' => $aktif && Lembar::definisi((int) $aktif['nomor']) !== null, 'diskusiBelum' => Diskusi::belumDijawab(Auth::pengguna())]);
     }
 
+    // ---------- Kelas ----------
+    public function kelas(array $p): void
+    {
+        $daftar = $this->kelasSaya();
+        $pilih = null;
+        foreach ($daftar as $k) {
+            if ((int) ($_GET['k'] ?? 0) === (int) $k['id'] || (!$pilih && !isset($_GET['k']))) {
+                $pilih = $k;
+            }
+        }
+        $jumlah = [];
+        foreach ($daftar as $k) {
+            $jumlah[$k['id']] = (int) DB::nilai('SELECT COUNT(*) FROM kelas_anggota WHERE kelas_id = ?', [$k['id']]);
+        }
+        $anggota = $pilih ? Kelas::anggota((int) $pilih['id']) : [];
+        $this->tampil('guru/kelas', ['daftar' => $daftar, 'pilih' => $pilih, 'anggota' => $anggota, 'jumlah' => $jumlah,
+            'guruKelas' => $pilih ? Kelas::guru((int) $pilih['id']) : [], 'guruSemua' => Pengguna::guruAktif()]);
+    }
+
+    public function buatKelas(array $p): void
+    {
+        $nama = $this->teks('nama', 60);
+        if (mb_strlen($nama) < 2) {
+            flash('galat', 'Nama kelas minimal 2 karakter.');
+            Respon::alihkan('/guru/kelas');
+        }
+        $k = Kelas::buat($nama, Auth::id());
+        flash('sukses', 'Kelas dibuat. Kode kelas: ' . $k['kode'] . '. Bagikan ke siswa.');
+        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+    }
+
+    public function kodeBaru(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        $kode = Kelas::kodeBaru((int) $k['id']);
+        flash('sukses', 'Kode kelas baru: ' . $kode . '. Kode lama tidak berlaku lagi.');
+        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+    }
+
+    public function tambahGuru(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        $g = Pengguna::byId((int) ($_POST['guru_id'] ?? 0));
+        if (!$g || $g['peran'] !== 'guru' || (int) $g['aktif'] !== 1) {
+            flash('galat', 'Pilih guru yang akan ditambahkan.');
+            Respon::alihkan('/guru/kelas?k=' . $k['id']);
+        }
+        Kelas::tambahGuru((int) $k['id'], (int) $g['id']);
+        flash('sukses', $g['nama'] . ' sekarang ikut mengajar ' . $k['nama'] . '. Kelas ini muncul di akunnya.');
+        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+    }
+
+    public function hapusGuru(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        $u = Auth::pengguna();
+        $gid = (int) ($_POST['guru_id'] ?? 0);
+        $pembuat = (int) $k['guru_id'] === (int) $u['id'];
+        $diriSendiri = $gid === (int) $u['id'];
+        if ($gid === (int) $k['guru_id'] || !($u['peran'] === 'admin' || $pembuat || $diriSendiri)) {
+            flash('galat', $gid === (int) $k['guru_id'] ? 'Guru pembuat kelas tidak bisa dihapus dari kelasnya.' : 'Hanya pembuat kelas yang bisa menghapus guru lain.');
+            Respon::alihkan('/guru/kelas?k=' . $k['id']);
+        }
+        Kelas::hapusGuru((int) $k['id'], $gid);
+        flash('sukses', $diriSendiri ? 'Kamu tidak lagi mengajar ' . $k['nama'] . '.' : 'Guru dihapus dari ' . $k['nama'] . '.');
+        Respon::alihkan($diriSendiri ? '/guru/kelas' : '/guru/kelas?k=' . $k['id']);
+    }
+
+    public function keluarkan(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        Kelas::keluarkan((int) $k['id'], (int) ($_POST['siswa_id'] ?? 0));
+        flash('sukses', 'Siswa dikeluarkan dari kelas.');
+        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+    }
+
     public function praktikum(array $p): void
     {
         $this->tampil('guru/praktikum');

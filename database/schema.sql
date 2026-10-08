@@ -28,6 +28,17 @@ CREATE TABLE kelas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_kelas_kode ON kelas (kode);
 
+-- Guru pendamping: satu kelas bisa diajar lebih dari satu guru (kelas.guru_id = guru pembuat kelas).
+CREATE TABLE kelas_guru (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kelas_id INT UNSIGNED NOT NULL,
+  guru_id INT UNSIGNED NOT NULL,
+  ditambahkan_pada DATETIME NOT NULL,
+  FOREIGN KEY (kelas_id) REFERENCES kelas (id) ON DELETE CASCADE,
+  FOREIGN KEY (guru_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_kelas_guru ON kelas_guru (kelas_id, guru_id);
+
 CREATE TABLE kelas_anggota (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   kelas_id INT UNSIGNED NOT NULL,
