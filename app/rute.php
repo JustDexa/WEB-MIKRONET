@@ -53,6 +53,7 @@ $router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 $g = ['login', 'peran:guru,admin'];
 $gp = ['login', 'peran:guru,admin', 'csrf'];
 $router->get('/guru', [GuruController::class, 'beranda'], $g);
+$router->get('/guru/kemajuan', [GuruController::class, 'kemajuan'], $g);
 $router->get('/guru/refleksi', [GuruController::class, 'refleksi'], $g);
 $router->get('/guru/praktikum', [GuruController::class, 'praktikum'], $g);
 
