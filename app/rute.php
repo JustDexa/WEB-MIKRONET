@@ -70,3 +70,9 @@ $router->post('/kelola/kuis/percobaan/{id}/reset', [KelolaKuisController::class,
 $a = ['login', 'peran:admin'];
 $ap = ['login', 'peran:admin', 'csrf'];
 $router->get('/admin', [AdminController::class, 'ringkasan'], $a);
+$router->get('/admin/pengguna', [AdminController::class, 'pengguna'], $a);
+$router->post('/admin/guru', [AdminController::class, 'tambahGuru'], $ap);
+$router->post('/admin/pengguna/{id}/reset', [AdminController::class, 'resetSandi'], $ap);
+$router->post('/admin/pengguna/{id}/aktif', [AdminController::class, 'ubahAktif'], $ap);
+$router->post('/admin/pengguna/{id}/siswa', [AdminController::class, 'ubahSiswa'], $ap);
+$router->get('/admin/kelas', [AdminController::class, 'kelas'], $a);
