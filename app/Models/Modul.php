@@ -185,14 +185,17 @@ final class Modul
     /** Keterangan singkat game simulasi tiap modul (tampil di daftar langkah). */
     public const KET_SIMULASI = [
         1 => '3 misi: IP address, subnetting, susun topologi & uji ping',
+        2 => '3 misi: VLAN & trunk, router-on-a-stick & DHCP, VLSM & static route',
     ];
 
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
     public const KET_PRAKTIKUM = [
         1 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
+        2 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
     ];
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
+        2 => 'Unggah file .pkt dan screenshot hasil praktik',
     ];
 
     public static function persen(array $langkah): int

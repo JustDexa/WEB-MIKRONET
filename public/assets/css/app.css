@@ -769,3 +769,38 @@ html.kunci-gulir,html.kunci-gulir body{overflow:hidden}
 .sandi-intip svg{width:20px;height:20px}
 /* Sembunyikan tombol intip bawaan Edge supaya tidak dobel dengan tombol kita */
 input[type="password"]::-ms-reveal,input[type="password"]::-ms-clear{display:none}
+
+/* Praktikum: perintah CLI, tabel, catatan, checkpoint (dipakai Modul 2) */
+.pk-badan > :first-child{margin-top:12px}
+.pk-kode{margin-top:12px;border-radius:var(--r);overflow:hidden;border:1px solid #1d2a44;background:#0e1626}
+.pk-kode-atas{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:#16223a;color:#c5d3ee;font-size:13px;font-weight:700}
+.pk-kode-atas .btn{min-height:32px;padding:4px 12px;background:transparent;color:#e7eefc;border-color:#3a4c72}
+.pk-kode pre{margin:0;padding:12px 14px;overflow:auto;max-height:22em;color:#e7eefc;font:500 13.5px/1.55 var(--mono);white-space:pre}
+.pk-tabel{margin-top:12px}
+.pk-catatan{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 14px;border-radius:var(--r);background:var(--warn-bg);font-size:14.5px}
+.pk-catatan .ic{flex:none;margin-top:2px;color:var(--warn,#8a5a00)}
+.pk-cek{margin-top:12px;padding:10px 14px;border-radius:var(--r);border:1.5px solid #9fd8b4;background:#eaf8ef;font-size:14.5px}
+.pk-cek ul{margin:6px 0 0;padding-left:20px}
+.pk-cek li{margin:2px 0}
+:root[data-theme="dark"] .pk-cek{background:rgba(34,160,90,.12);border-color:rgba(34,160,90,.45)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pk-cek{background:rgba(34,160,90,.12);border-color:rgba(34,160,90,.45)}}
+.pk-media--banyak{flex-wrap:wrap}
+.pk--js .pk-badan{height:calc(clamp(240px,46vh,440px) + 12px);overflow:auto;overscroll-behavior:contain}
+.pk--js .pk-badan > .pk-media:only-child{margin-top:12px}
+.pk--js .pk-badan > .pk-media:not(:only-child){height:clamp(200px,34vh,320px)}
+@media (max-width:560px){.pk--js .pk-badan{height:calc(clamp(200px,38vh,320px) + 12px)}.pk--js .pk-badan > .pk-media:not(:only-child){height:clamp(180px,30vh,260px)}}
+
+.kelas-grid > .card,.pintasan > .card{margin:0}
+.pintasan-item .mini{color:var(--muted);font-weight:500}
+.kemajuan-hp,.kemajuan-hp-ket{display:none}
+@media (max-width:640px){
+  .tabel-kemajuan,.tabel-kemajuan + *,.tabel-bungkus:has(.tabel-kemajuan),.keterangan-status:not(.kemajuan-hp-ket){display:none}
+  .kemajuan-hp{display:block;list-style:none;margin:0;padding:0}
+  .kemajuan-hp-ket{display:block}
+  .kemajuan-hp li{padding:12px 14px;margin:0 0 10px}
+  .kemajuan-hp-atas{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .kemajuan-hp-atas b,.kemajuan-hp-atas small{display:block}
+  .kemajuan-hp-atas small{color:var(--muted)}
+  .kemajuan-hp-titik{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .kemajuan-hp-titik small,.kemajuan-hp-titik a{margin-left:6px;font-size:13px;font-weight:700}
+}
