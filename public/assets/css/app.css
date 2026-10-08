@@ -900,3 +900,29 @@ a.stat--tautan:hover{transform:translateY(-2px)}
   .kemajuan-hp-titik{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
   .kemajuan-hp-titik small,.kemajuan-hp-titik a{margin-left:6px;font-size:13px;font-weight:700}
 }
+
+/* ---------- Penilaian: tabel lebih rapi + saring ---------- */
+.tab--atas{margin-bottom:16px}
+.tab--atas a{background:var(--surface)}
+.saring{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.saring-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:700 14px var(--body);cursor:pointer}
+.saring-btn b{min-width:24px;padding:1px 7px;border-radius:99px;background:var(--surface-3);color:var(--ink);font-size:13px;text-align:center}
+.saring-btn[aria-pressed="true"]{background:var(--primary,#1e3a8a);border-color:var(--primary,#1e3a8a);color:#fff}
+.saring-btn[aria-pressed="true"] b{background:rgba(255,255,255,.2);color:#fff}
+.tabel-nilai th.tengah,.tabel-nilai td.tengah{text-align:center}
+.tabel-nilai th.kanan{text-align:right}
+.tabel-nilai td{vertical-align:middle}
+.tabel-nilai .utama-sel b{display:block}
+.tabel-nilai .nis{display:block;margin-top:2px}
+.sel-status{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
+.sel-status small{color:var(--muted);font-size:13px;white-space:nowrap}
+.aksi-tumpuk{display:inline-flex;flex-direction:column;align-items:stretch;gap:6px;min-width:128px}
+.aksi-tumpuk .btn{justify-content:center}
+.tabel tr.perlu-nilai td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+@media (max-width:640px){
+  .tabel-nilai .sel-status{align-items:flex-end}
+  .aksi-tumpuk{flex-direction:row;flex-wrap:wrap;min-width:0;width:100%}
+  .aksi-tumpuk .btn{flex:1 1 140px}
+}
+@media (max-width:640px){.tab--atas{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab--atas a{flex:none;padding:0 14px;min-height:40px}}
+.tab--atas a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}

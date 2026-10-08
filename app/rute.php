@@ -62,6 +62,7 @@ $router->get('/guru/kelas', [GuruController::class, 'kelas'], $g);
 $router->post('/guru/kelas', [GuruController::class, 'buatKelas'], $gp);
 $router->post('/guru/kelas/{id}/kode', [GuruController::class, 'kodeBaru'], $gp);
 $router->post('/guru/kelas/{id}/keluarkan', [GuruController::class, 'keluarkan'], $gp);
+$router->get('/guru/penilaian', [GuruController::class, 'penilaian'], $g);
 $router->get('/guru/penilaian/{id}', [GuruController::class, 'detailPenilaian'], $g);
 $router->post('/guru/penilaian/{id}/nilai', [GuruController::class, 'simpanNilai'], $gp);
 $router->post('/guru/penilaian/{id}/kembalikan', [GuruController::class, 'kembalikan'], $gp);

@@ -221,6 +221,17 @@ final class GuruController extends Kontroler
         Respon::alihkan('/guru/kelas?k=' . $k['id']);
     }
 
+    // ---------- Penilaian ----------
+    public function penilaian(array $p): void
+    {
+        [$daftar, $modul, $kelasPilih, $mPilih] = $this->pilihan();
+        $kelasId = (int) ($kelasPilih['id'] ?? 0);
+        $modulId = (int) ($mPilih['id'] ?? 0);
+        $rekap = $kelasPilih && $modulId ? Lkpd::rekapKelas($kelasId, $modulId) : [];
+        $this->tampil('guru/penilaian', ['daftar' => $daftar, 'modul' => $modul, 'kelasId' => $kelasId, 'modulId' => $modulId, 'rekap' => $rekap, 'kelasPilih' => $kelasPilih,
+            'mPilih' => $mPilih, 'lkpdBuka' => $kelasPilih && $mPilih ? Lembar::terbuka($modulId, $kelasId) : true, 'adaLembar' => $mPilih && Lembar::definisi((int) $mPilih['nomor']) !== null]);
+    }
+
     private function pengumpulan(array $p): array
     {
         $pg = Lkpd::byId($this->id($p));
