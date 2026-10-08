@@ -769,3 +769,13 @@ html.kunci-gulir,html.kunci-gulir body{overflow:hidden}
 .sandi-intip svg{width:20px;height:20px}
 /* Sembunyikan tombol intip bawaan Edge supaya tidak dobel dengan tombol kita */
 input[type="password"]::-ms-reveal,input[type="password"]::-ms-clear{display:none}
+
+/* Catatan: langkah modul boleh dilompati */
+.catatan-urut{display:flex;gap:8px;align-items:flex-start;margin:14px 2px 0}
+.catatan-urut .ic{flex:none;margin-top:2px}
+
+/* LKPD ditutup guru */
+.lkpd-tutup{display:flex;gap:16px;align-items:flex-start}
+.lkpd-tutup h2{margin:0 0 6px}
+.lkpd-tutup p{margin:0 0 14px;color:var(--muted)}
+.lkpd-tutup .ikon-kotak{flex:none}
