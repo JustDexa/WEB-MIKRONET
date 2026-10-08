@@ -176,6 +176,75 @@ final class GuruController extends Kontroler
         Respon::alihkan('/guru/kelas?k=' . $k['id']);
     }
 
+    private function pengumpulan(array $p): array
+    {
+        $pg = Lkpd::byId($this->id($p));
+        if (!$pg || !self::bolehLihatSiswa(Auth::pengguna(), (int) $pg['siswa_id'])) {
+            Respon::galat(404, 'Pengumpulan tidak ditemukan.');
+        }
+        return $pg;
+    }
+
+    public function detailPenilaian(array $p): void
+    {
+        $pg = $this->pengumpulan($p);
+        $m = Modul::byId((int) $pg['modul_id']);
+        $def = Lkpd::definisi((int) $m['nomor']) ?? ['bagian' => []];
+        $siswa = Pengguna::byId((int) $pg['siswa_id']);
+        $berkas = [];
+        foreach (Lkpd::berkas((int) $pg['id']) as $b) {
+            $berkas[$b['butir_id']][] = $b;
+        }
+        $this->tampil('guru/penilaian-detail', [
+            'pg' => $pg, 'm' => $m, 'def' => $def, 'siswa' => $siswa, 'berkas' => $berkas,
+            'rubrikSkor' => $pg['rubrik_skor'] ? json_decode($pg['rubrik_skor'], true) : [],
+            'kelas' => Kelas::dariSiswa((int) $siswa['id']),
+            'refleksi' => Modul::refleksi(Modul::progres((int) $m['id'], (int) $siswa['id'])), 'tujuan' => Modul::tujuanDaftar($m),
+        ]);
+    }
+
+    public function simpanNilai(array $p): void
+    {
+        $pg = $this->pengumpulan($p);
+        $m = Modul::byId((int) $pg['modul_id']);
+        $def = Lkpd::definisi((int) $m['nomor']);
+        $rubrik = $def['rubrik'] ?? [];
+        if ($pg['status'] !== 'dikumpulkan') {
+            flash('galat', 'LKPD ini belum dikumpulkan siswa.');
+            Respon::alihkan('/guru/penilaian/' . $pg['id']);
+        }
+        // Rubrik skala 1-4 (default) atau berbobot: 'maks' per kriteria, skor 0..maks.
+        $skor = [];
+        $maksTotal = 0;
+        foreach ($rubrik as $i => $r) {
+            $maks = isset($r['maks']) ? max(1, (int) $r['maks']) : 4;
+            $mentah = $_POST['r'][$i] ?? '';
+            $v = is_string($mentah) && preg_match('/^\d{1,3}$/', $mentah) ? (int) $mentah : -1;
+            $min = isset($r['maks']) ? 0 : 1;
+            if ($v < $min || $v > $maks) {
+                flash('galat', isset($r['maks']) ? 'Isi skor tiap kriteria sesuai skor maksimumnya (0 sampai maksimum).' : 'Pilih skor 1–4 untuk semua kriteria rubrik.');
+                Respon::alihkan('/guru/penilaian/' . $pg['id']);
+            }
+            $skor[] = $v;
+            $maksTotal += $maks;
+        }
+        if (!$skor) {
+            flash('galat', 'Rubrik untuk modul ini belum ada.');
+            Respon::alihkan('/guru/penilaian/' . $pg['id']);
+        }
+        $nilai = Lkpd::nilai((int) $pg['id'], $skor, $maksTotal, $this->teks('catatan', 1000));
+        flash('sukses', 'Nilai tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
+        Respon::alihkan('/guru/penilaian/' . $pg['id']);
+    }
+
+    public function kembalikan(array $p): void
+    {
+        $pg = $this->pengumpulan($p);
+        Lkpd::kembalikan((int) $pg['id']);
+        flash('sukses', 'LKPD dikembalikan ke siswa untuk diperbaiki.');
+        Respon::alihkan('/guru/penilaian/' . $pg['id']);
+    }
+
     public function praktikum(array $p): void
     {
         $this->tampil('guru/praktikum');

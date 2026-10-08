@@ -58,6 +58,9 @@ $router->get('/guru/kelas', [GuruController::class, 'kelas'], $g);
 $router->post('/guru/kelas', [GuruController::class, 'buatKelas'], $gp);
 $router->post('/guru/kelas/{id}/kode', [GuruController::class, 'kodeBaru'], $gp);
 $router->post('/guru/kelas/{id}/keluarkan', [GuruController::class, 'keluarkan'], $gp);
+$router->get('/guru/penilaian/{id}', [GuruController::class, 'detailPenilaian'], $g);
+$router->post('/guru/penilaian/{id}/nilai', [GuruController::class, 'simpanNilai'], $gp);
+$router->post('/guru/penilaian/{id}/kembalikan', [GuruController::class, 'kembalikan'], $gp);
 $router->get('/guru/praktikum', [GuruController::class, 'praktikum'], $g);
 
 // Kelola pretest dan post-test (guru dan admin). Alamat tetap ("soal/baru") harus di atas alamat berparameter ("soal/{id}").
