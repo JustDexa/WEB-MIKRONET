@@ -79,6 +79,8 @@ $router->post('/kelola/kuis/soal/{id}/hapus', [KelolaKuisController::class, 'soa
 $router->post('/kelola/kuis/hapus-contoh', [KelolaKuisController::class, 'hapusContoh'], $gp);
 $router->get('/kelola/kuis/impor', [KelolaKuisController::class, 'impor'], $g);
 $router->post('/kelola/kuis/impor', [KelolaKuisController::class, 'imporSimpan'], $gp);
+$router->get('/kelola/kuis/hasil', [KelolaKuisController::class, 'hasil'], $g);
+$router->get('/kelola/kuis/hasil.csv', [KelolaKuisController::class, 'csv'], $g);
 $router->post('/kelola/kuis/percobaan/{id}/reset', [KelolaKuisController::class, 'reset'], $gp);
 
 // --- Admin ---
