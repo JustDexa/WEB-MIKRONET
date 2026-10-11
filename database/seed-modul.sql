@@ -10,7 +10,13 @@ Mengonfigurasi VLAN dan inter-VLAN routing (router-on-a-stick).
 Mengonfigurasi DHCP server di router.
 Menentukan pembagian subnet dengan VLSM sesuai kebutuhan host.
 Mengonfigurasi static route dan menguji koneksi antar-jaringan.', '2026-10-12', 'terbit', 'network', 'simulasi-p2', '2026-10-08 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (3, 'Segera hadir', NULL, NULL, NULL, 'terkunci', NULL, NULL, '2026-09-30 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (3, 'MikroTik dan Winbox', 'Mengonfigurasi router MikroTik dengan Winbox: IP address, gateway, uji koneksi antar-PC, akses internet (DHCP Client, DNS, NAT), dan firewall filter.', 'Memahami konfigurasi jaringan menggunakan router MikroTik dan aplikasi Winbox.
+Mengatur IP address pada interface router.
+Mengatur IP address dan gateway pada PC1 dan PC2.
+Menghubungkan jaringan lokal dengan internet melalui DHCP Client.
+Mengonfigurasi DNS dan NAT masquerade.
+Mengonfigurasi firewall filter sederhana.
+Melakukan pengujian konektivitas jaringan.', '2026-10-12', 'terbit', 'router', 'simulasi-p3', '2026-10-11 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (4, 'Segera hadir', NULL, NULL, NULL, 'terkunci', NULL, NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (6, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
