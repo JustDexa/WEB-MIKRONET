@@ -193,16 +193,19 @@ final class Modul
     public const KET_SIMULASI = [
         1 => '3 misi: IP address, subnetting, susun topologi & uji ping',
         2 => '3 misi: VLAN & trunk, router-on-a-stick & DHCP, VLSM & static route',
+        3 => '3 misi: kenali Winbox, pasang IP & uji ping, internet & firewall',
     ];
 
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
     public const KET_PRAKTIKUM = [
         1 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
         2 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
+        3 => 'Panduan langkah demi langkah konfigurasi MikroTik dengan Winbox',
     ];
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
         2 => 'Unggah file .pkt dan screenshot hasil praktik',
+        3 => 'Unggah screenshot bukti ping, internet, dan firewall',
     ];
 
     /** Pertanyaan refleksi (sama untuk semua modul). Skala paham 1-5. */
