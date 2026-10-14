@@ -23,6 +23,35 @@
   --cepat:.18s; --sedang:.45s; --lunak:cubic-bezier(.2,.7,.2,1);
   color-scheme:light;
 }
+/* ---- Token: gelap (ikut sistem kecuali pengguna memilih terang) ---- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1733; --surface:#13254D; --surface-2:#1A3062; --surface-3:#22397A;
+    --ink:#E6EEFB; --muted:#5D6F91; --line:#243E75; --line-strong:#5D78AE;
+    --primary:#7FB0F5; --primary-hover:#9CC2F7; --on-primary:#0B1733;
+    --link:#7FB0F5; --focus:#9CC2F7; --blue:#7FB0F5; --accent-soft:#33290F;
+    --hero:linear-gradient(115deg,#0A1530 0%,#12295F 50%,#1A3F82 100%); --hero-node:#12295F;
+    --bar:#0A1530;
+    --ok:#86D3A5; --ok-bg:#15302A; --warn:#F3C54D; --warn-bg:#33290F;
+    --grey:#B3C2DE; --grey-bg:#1E2F55; --info:#A9C5F7; --info-bg:#1B2E5A;
+    --danger:#F4A197; --danger-bg:#3A1D1F;
+    --shadow-kartu:0 12px 28px -18px rgba(0,0,0,.7); --shadow-angkat:0 20px 34px -18px rgba(0,0,0,.8); --shadow-melayang:0 18px 40px -12px rgba(0,0,0,.75);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1733; --surface:#13254D; --surface-2:#1A3062; --surface-3:#22397A;
+  --ink:#E6EEFB; --muted:#9FB2D6; --line:#243E75; --line-strong:#5D78AE;
+  --primary:#7FB0F5; --primary-hover:#9CC2F7; --on-primary:#0B1733;
+  --link:#7FB0F5; --focus:#9CC2F7; --blue:#7FB0F5; --accent-soft:#33290F;
+  --hero:linear-gradient(115deg,#0A1530 0%,#12295F 50%,#1A3F82 100%); --hero-node:#12295F;
+  --bar:#0A1530;
+  --ok:#86D3A5; --ok-bg:#15302A; --warn:#F3C54D; --warn-bg:#33290F;
+  --grey:#B3C2DE; --grey-bg:#1E2F55; --info:#A9C5F7; --info-bg:#1B2E5A;
+  --danger:#F4A197; --danger-bg:#3A1D1F;
+  --shadow-kartu:0 12px 28px -18px rgba(0,0,0,.7); --shadow-angkat:0 20px 34px -18px rgba(0,0,0,.8); --shadow-melayang:0 18px 40px -12px rgba(0,0,0,.75);
+  color-scheme:dark;
+}
 
 /* ---- Dasar ---- */
 *,*::before,*::after{box-sizing:border-box}
