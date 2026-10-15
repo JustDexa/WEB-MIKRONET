@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 3: Menyetel Link P2P — Mikronet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="link">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 3 dari 3</span>
+    <h1 class="hero-title">Menyetel Link P2P</h1>
+    <p class="hero-desc">Dua laptop, dua wajan, satu lapangan. Atur jarak, arah, polarisasi, dan halangan, lalu tekan <b>Ukur</b> untuk melihat hasil seperti <span class="mono">netsh wlan show interfaces</span> dan <span class="mono">ping</span> di laptop penerima.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Lapangan uji</h2>
+    <canvas class="kanvas" id="kv-link" width="900" height="300" aria-label="Animasi link antara wajan pemancar dan penerima"></canvas>
+    <div class="link-kontrol">
+      <div class="field"><label class="field-label" for="ln-jarak">Jarak</label>
+        <select class="input" id="ln-jarak"><option value="10">10 m</option><option value="30">30 m</option><option value="50">50 m</option><option value="80">80 m</option></select></div>
+      <div class="field"><label class="field-label" for="ln-wajan">Antena</label>
+        <select class="input" id="ln-wajan"><option value="0">Tanpa wajan (adapter saja)</option><option value="1">Dengan wajan</option></select></div>
+      <div class="field"><label class="field-label" for="ln-polar">Arah adapter penerima</label>
+        <select class="input" id="ln-polar"><option value="0">Sama dengan pemancar</option><option value="1">Diputar 90°</option></select></div>
+      <div class="field"><label class="field-label" for="ln-halang">Di antara wajan</label>
+        <select class="input" id="ln-halang"><option value="">Kosong</option><option value="orang">Orang berdiri</option><option value="pohon">Pohon rimbun</option></select></div>
+      <div class="field geser-field"><label class="field-label" for="ln-tx">Arah wajan pemancar: <b id="lbl-tx">0°</b></label><input type="range" id="ln-tx" min="-30" max="30" step="1" value="0"></div>
+      <div class="field geser-field"><label class="field-label" for="ln-rx">Arah wajan penerima: <b id="lbl-rx">0°</b></label><input type="range" id="ln-rx" min="-30" max="30" step="1" value="0"></div>
+    </div>
+    <div class="toolbar-baris"><button class="btn btn-amber" id="btn-ukur" type="button">Ukur</button></div>
+    <pre class="terminal" id="terminal">Atur lapangan, lalu tekan Ukur.</pre>
+    <ul class="cek-list" id="cek-ukur" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian A: Buktikan wajan membantu</h2>
+    <p class="section-note">Ukur pada kondisi standar (arah 0°, adapter sama arah, tanpa halangan). Tabel terisi otomatis setiap kali kamu menekan <b>Ukur</b>.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_data">Isi keempat baris tabel: 10 m dan 30 m, tanpa wajan dan dengan wajan.</li></ul></div>
+    <div class="tabel-gulir"><table class="kelas-table" id="tbl-data"></table></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Setel arah di jarak 50 m</h2>
+    <p class="section-note">Berkas sinyal wajan <b>sempit</b>. Arah yang meleset beberapa derajat saja sudah menurunkan sinyal.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_arah">Tekan <b>Mulai tantangan</b>, lalu setel kedua wajan sampai Signal minimal <b>80%</b> pada jarak 50 m.</li></ul></div>
+    <div class="toolbar-baris"><button class="btn btn-ghost" id="btn-tantangan" type="button">Mulai tantangan</button></div>
+    <p class="hasil-uji" id="hasil-arah" aria-live="polite"></p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Uji polarisasi</h2>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_polar">Dengan wajan dan arah lurus, ukur saat adapter penerima <b>diputar 90°</b>, lalu ukur lagi setelah dikembalikan <b>sama arah</b>.</li></ul></div>
+    <p class="hasil-uji" id="hasil-polar" aria-live="polite"></p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Kasus troubleshooting</h2>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_kasus">Tentukan penyebab paling mungkin untuk ketiga kasus.</li></ul></div>
+    <div class="kasus" id="kasus"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-kasus" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-kasus" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Bagian E: Kuis 5 soal</h2><span class="score-pill" id="m3-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m3-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m3-selesai" type="button" disabled>Selesai, lihat hasil</button>
+  </div>
+  <p class="syarat" id="syarat-m3" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
