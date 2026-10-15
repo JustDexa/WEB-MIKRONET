@@ -77,6 +77,25 @@ $r = $tamu->get('/daftar/cek-kode?kode=TKJ1-7K2Q'); $j = json_decode($r['isi'], 
 cek('cek kode kelas benar', ($j['ok'] ?? false) && $j['kelas'] === 'XI TKJ 1');
 cek('cek kode kelas salah', !(json_decode($tamu->get('/daftar/cek-kode?kode=SALAH-0000')['isi'], true)['ok'] ?? true));
 
+echo "== Daftar siswa ==\n";
+$s1 = new Klien($base);
+$s1->tokenTerakhir = $s1->token('/daftar');
+$post = fn(array $d) => $s1->req('POST', '/daftar', ['post' => http_build_query($d + ['_csrf' => $s1->tokenTerakhir])], );
+$dasar = ['nama' => 'Budi Santoso', 'nis' => '2025101', 'email' => 'budi@contoh.id', 'password' => 'rahasia123', 'password2' => 'rahasia123', 'kode' => 'TKJ1-7K2Q'];
+$r = $post(['kode' => 'SALAH-1234'] + $dasar);
+cek('daftar dengan kode salah ditolak', str_ends_with($r['lokasi'], '/daftar'));
+$r = $post(['password2' => 'beda'] + $dasar);
+cek('daftar dengan konfirmasi password beda ditolak', str_ends_with($r['lokasi'], '/daftar'));
+$r = $post(['password' => 'pendek', 'password2' => 'pendek'] + $dasar);
+cek('daftar dengan password pendek ditolak', str_ends_with($r['lokasi'], '/daftar'));
+$r = $post(['email' => 'siswa1@mikronet.test'] + $dasar);
+cek('daftar dengan email yang sudah ada ditolak', str_ends_with($r['lokasi'], '/daftar'));
+$r = $post($dasar);
+cek('daftar berhasil -> alih ke /siswa', str_ends_with($r['lokasi'], '/siswa'), $r['lokasi']);
+$r = $s1->get('/siswa');
+cek('beranda siswa tampil untuk akun baru', $r['kode'] === 200 && str_contains($r['isi'], 'Halo, Budi'));
+cek('daftar lagi saat sudah login -> dialihkan', $s1->get('/daftar')['kode'] === 302);
+
 echo "== Login, throttling, keluar ==\n";
 $x = new Klien($base);
 $r = $x->masuk('siswa1@mikronet.test', 'salah'); cek('login salah kembali ke /masuk', str_ends_with($r['lokasi'], '/masuk'));
@@ -509,6 +528,79 @@ $g->req('POST', '/kelola/kuis/hapus-contoh', ['post' => http_build_query(['_csrf
 $r = $g->get('/kelola/kuis'); cek('hapus contoh: tanpa soal contoh, soal asli tidak ikut terhapus', $r['kode'] === 200 && preg_match('/Bank soal \((\d+)\)/', $r['isi'], $mb) && (int) $mb[1] >= 30);
 $r = $ad->get('/kelola/kuis/soal/baru'); cek('form soal baru 200', $r['kode'] === 200 && str_contains($r['isi'], 'name="opsi[]"'));
 cek('rute /kelola/kuis/soal/baru tidak tertelan rute {id}', str_contains($r['isi'], 'Soal baru'));
+
+echo "== Ruang guru: beranda, kemajuan, refleksi ==\n";
+$r = $g->get('/guru'); cek('beranda guru tampil kelas dan pintasan', $r['kode'] === 200 && str_contains($r['isi'], 'Kelasmu') && str_contains($r['isi'], 'XI TKJ 1') && str_contains($r['isi'], 'Pintasan'));
+$r = $g->get('/guru/kemajuan?k=1&m=1'); cek('kemajuan: tabel 6 langkah per siswa', $r['kode'] === 200 && str_contains($r['isi'], 'Ahmad Fauzi') && substr_count($r['isi'], 'titik-status--selesai') >= 6);
+$r = $g->get('/guru/refleksi?k=1&m=1'); cek('refleksi kelas: jawaban siswa tampil', $r['kode'] === 200 && str_contains($r['isi'], 'Ahmad Fauzi') && str_contains($r['isi'], 'Paham'));
+$r = $a->get('/guru'); cek('siswa tidak bisa membuka beranda guru (403)', $r['kode'] === 403);
+
+echo "== Guru pendamping (satu kelas, dua guru) ==\n";
+$r = $gb->get('/guru/kemajuan?k=1&m=1'); cek('sebelum ditambahkan: guru lain tidak melihat siswa XI TKJ 1', $r['kode'] === 200 && !str_contains($r['isi'], 'Ahmad Fauzi'));
+cek('sebelum ditambahkan: kelas orang lain 404', $gb->get('/guru/kelas?k=1')['kode'] === 200 && !str_contains($gb->get('/guru/kelas?k=1')['isi'], 'TKJ1-7K2Q'));
+$r = $g->get('/guru/kelas?k=1'); preg_match('/<option value="(\d+)">Guru Baru \(guru\.baru@contoh\.id\)/', $r['isi'], $mg); $idGb = (int) ($mg[1] ?? 0);
+cek('pilihan "Tambah guru pengajar" berisi guru lain', $idGb > 0);
+$g->segarkan('/guru/kelas?k=1'); $g->req('POST', '/guru/kelas/1/guru', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir, 'guru_id' => $idGb])]);
+$r = $g->get('/guru/kelas?k=1'); cek('guru pendamping tercatat di kelas', str_contains($r['isi'], 'Guru pengajar ·') && str_contains($r['isi'], 'guru.baru@contoh.id'));
+$r = $gb->get('/guru/kelas?k=1'); cek('guru pendamping melihat kode dan anggota kelas', str_contains($r['isi'], 'TKJ1-7K2Q') && str_contains($r['isi'], 'Ahmad Fauzi'));
+$r = $gb->get('/guru/kemajuan?k=1&m=1'); cek('guru pendamping melihat kemajuan siswa', str_contains($r['isi'], 'Ahmad Fauzi'));
+preg_match('#/guru/lkpd/(\d+)#', $g->get('/guru/penilaian?k=1&m=1')['isi'], $ml);
+cek('guru pendamping bisa membuka LKPD siswa', isset($ml[1]) && $gb->get('/guru/lkpd/' . $ml[1])['kode'] === 200);
+$gb->segarkan('/guru/kelas?k=1'); $gb->req('POST', '/guru/kelas/1/guru/hapus', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'guru_id' => 2])]);
+$r = $g->get('/guru/kelas?k=1'); cek('guru pendamping tidak bisa menghapus pembuat kelas', str_contains($r['isi'], 'Pembuat kelas') && $g->get('/guru/kemajuan?k=1&m=1')['kode'] === 200 && str_contains($g->get('/guru/kemajuan?k=1&m=1')['isi'], 'Ahmad Fauzi'));
+$r = $ad->get('/admin/kelas'); cek('admin melihat kedua guru di daftar kelas', str_contains($r['isi'], 'Guru Pengajar 1, Guru Baru') || str_contains($r['isi'], 'Guru Baru, Guru Pengajar 1'));
+
+echo "== Langkah bebas + buka/tutup LKPD ==\n";
+$envF = dirname(__DIR__) . '/.env'; $envAsli = (string) @file_get_contents($envF);
+register_shutdown_function(fn() => file_put_contents($envF, $envAsli));
+file_put_contents($envF, preg_replace('/^LANGKAH_URUT=.*$/m', '', $envAsli) . "\nLANGKAH_URUT=0\n");
+$kz = new Klien($base); $kz->tokenTerakhir = $kz->token('/daftar');
+$r = $kz->req('POST', '/daftar', ['post' => http_build_query(['_csrf' => $kz->tokenTerakhir, 'nama' => 'Fajar Nugroho', 'nis' => '31', 'email' => 'fajar@contoh.id', 'password' => 'rahasia123', 'password2' => 'rahasia123', 'kode' => 'TKJ1-7K2Q'])]);
+cek('siswa baru (nomor absen 31) terdaftar di XI TKJ 1', str_ends_with($r['lokasi'], '/siswa'), $r['lokasi']);
+$kx = $kz;
+$r = $kx->get('/modul/2'); cek('mode bebas: Modul 2 tanpa langkah terkunci', $r['kode'] === 200 && !str_contains($r['isi'], 'lk--terkunci') && str_contains($r['isi'], 'boleh langsung ke langkah'));
+cek('Modul 2: halaman simulasi memuat game simulasi-p2', str_contains($kx->get('/modul/2/simulasi')['isi'], '/games/simulasi-p2/index.html'));
+cek('Modul 2: praktikum 200 dengan perintah CLI', ($rp = $kx->get('/modul/2/praktikum'))['kode'] === 200 && str_contains($rp['isi'], 'switchport mode trunk'));
+cek('Modul 2: pengumpulan 200', $kx->get('/modul/2/lkpd')['kode'] === 200);
+cek('Modul 2: LKPD 200 dengan 7 PG dan 3 uraian', ($rl = $kx->get('/modul/2/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 28 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
+cek('Modul 2: refleksi memuat pertanyaan khusus modul', str_contains($kx->get('/modul/2/refleksi')['isi'], 'Apa perbedaan jaringan biasa dengan jaringan yang memakai VLAN?'));
+cek('Modul 2: materi slide P2 dilayani', ($rm = $kx->get('/modul/2/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 50000, $rm['tipe']);
+echo "== Modul 3 ==\n";
+$r = $kx->get('/modul/3'); cek('Modul 3 terbit dan bisa dibuka', $r['kode'] === 200 && str_contains($r['isi'], 'MikroTik dan Winbox') && str_contains($r['isi'], 'kenali Winbox'));
+cek('Modul 3: halaman simulasi memuat game simulasi-p3', str_contains($kx->get('/modul/3/simulasi')['isi'], '/games/simulasi-p3/index.html'));
+$rp = $kx->get('/modul/3/praktikum');
+cek('Modul 3: praktikum 30 langkah, Fase 1 & 2, label perintah sesuai', $rp['kode'] === 200 && substr_count($rp['isi'], 'class="pk-langkah card"') === 30 && str_contains($rp['isi'], 'Fase 2 · Tahap H · Firewall filter') && str_contains($rp['isi'], 'Command Prompt (administrator)') && !str_contains($rp['isi'], 'Packet Tracer'), (string) substr_count($rp['isi'], 'class="pk-langkah card"'));
+preg_match_all('#/assets/praktikum/p3/(p3-\d+\.png)#', $rp['isi'], $mg);
+cek('Modul 3: semua gambar praktikum ada', count($mg[1]) > 15 && !array_filter(array_unique($mg[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p3/' . $f)), (string) count($mg[1]));
+$r = $kx->get('/modul/3/lkpd'); cek('Modul 3: pengumpulan 200, Fase 2 tanpa tanda wajib', $r['kode'] === 200 && str_contains($r['isi'], 'Fase 2: internet dan firewall (opsional)') && !preg_match('#Status DHCP Client ether1 <span class="wajib"#', $r['isi']));
+$kx->kirim('/modul/3/lkpd/kumpul', ['j' => ['kelompok' => 'Kelompok 1', 'anggota' => 'Fajar (PC1)', 'ping12' => 'Berhasil (4 dari 4 Reply)', 'ping21' => 'Berhasil (4 dari 4 Reply)']], '/modul/3/lkpd');
+$r = $kx->get('/modul/3/lkpd', ['ikuti' => false]); cek('Modul 3: kumpul tanpa bukti ping ditolak, butir opsional tidak diminta', str_contains($r['isi'], 'Bukti PC1 ping PC2') && str_contains($r['isi'], 'Masih ada yang belum diisi') && !preg_match('/Masih ada[^<]*Status DHCP/s', $r['isi']));
+$u = unggah($kx, 'f_ping12', 'pc1.png', $png, 'image/png', 3); $u2 = unggah($kx, 'f_ping21', 'pc2.png', $png, 'image/png', 3);
+cek('Modul 3: unggah bukti ping diterima', ($u['j']['ok'] ?? false) && ($u2['j']['ok'] ?? false), (string) $u['mentah']);
+$kx->kirim('/modul/3/lkpd/kumpul', ['j' => []], '/modul/3/lkpd');
+cek('Modul 3: kumpul hanya dengan butir wajib berhasil', str_contains($kx->get('/modul/3/lkpd')['isi'], 'sudah dikumpulkan'));
+cek('Modul 3: LKPD 7 PG dan 3 uraian', ($rl = $kx->get('/modul/3/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 28 && substr_count($rl['isi'], '<textarea') === 3);
+cek('Modul 3: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/3/refleksi')['isi'], 'Mengapa ping ke 8.8.8.8 bisa gagal walaupun ping antar-PC berhasil?'));
+cek('Modul 3: materi slide P3 dilayani', ($rm = $kx->get('/modul/3/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 100000, $rm['tipe']);
+$r = $g->get('/guru/penilaian?k=1&m=3'); cek('guru: penilaian Modul 3 menampilkan pengumpulan Fajar', $r['kode'] === 200 && str_contains($r['isi'], 'Fajar Nugroho'));
+
+echo "== NIS unik per kelas ==\n";
+preg_match('/id="kode-kelas">([A-Z0-9-]+)</', $g->get('/guru/kelas?k=2')['isi'], $mk); $kode2 = $mk[1] ?? '';
+cek('kode XI TKJ 2 terbaca', $kode2 !== '');
+$daftarBaru = function (array $d) use ($base): array { $c = new Klien($base); $c->tokenTerakhir = $c->token('/daftar'); return $c->req('POST', '/daftar', ['post' => http_build_query($d + ['_csrf' => $c->tokenTerakhir, 'password' => 'rahasia123', 'password2' => 'rahasia123'])]); };
+$r = $daftarBaru(['nama' => 'Citra Lestari', 'nis' => '2025001', 'email' => 'citra@contoh.id', 'kode' => $kode2]);
+cek('NIS sama dengan siswa kelas lain diterima', str_ends_with($r['lokasi'], '/siswa'), $r['lokasi']);
+$r = $daftarBaru(['nama' => 'Dewi Anggraini', 'nis' => '2025001', 'email' => 'dewi@contoh.id', 'kode' => 'TKJ1-7K2Q']);
+cek('NIS sama di kelas yang sama ditolak', str_ends_with($r['lokasi'], '/daftar'), $r['lokasi']);
+$r = $daftarBaru(['nama' => 'Eko Prasetyo', 'nis' => '7', 'email' => 'eko@contoh.id', 'kode' => $kode2]);
+cek('nomor absen satu digit diterima sebagai NIS', str_ends_with($r['lokasi'], '/siswa'), $r['lokasi']);
+$r = $ad->get('/admin/pengguna?peran=siswa&q=budi'); preg_match('#/admin/pengguna/(\d+)/siswa#', $r['isi'], $mb2); $idBudi = (int) ($mb2[1] ?? 0);
+cek('admin melihat tombol ubah nama/NIS siswa', $idBudi > 0 && str_contains($r['isi'], 'Ubah nama/NIS'));
+$ad->segarkan('/admin/pengguna');
+$ad->req('POST', "/admin/pengguna/$idBudi/siswa", ['post' => http_build_query(['_csrf' => $ad->tokenTerakhir, 'nama' => 'Budi Santoso', 'nis' => '2025001'])]);
+cek('admin: NIS bentrok di kelas yang sama ditolak', str_contains($ad->get('/admin/pengguna?peran=siswa&q=budi')['isi'], '2025101'));
+$ad->req('POST', "/admin/pengguna/$idBudi/siswa", ['post' => http_build_query(['_csrf' => $ad->tokenTerakhir, 'nama' => 'Budi Santoso P.', 'nis' => '12'])]);
+$r = $ad->get('/admin/pengguna?peran=siswa&q=12'); cek('admin mengubah nama dan NIS siswa', str_contains($r['isi'], 'Budi Santoso P.') && str_contains($r['isi'], '>12<'));
 
 echo "== Berkas internal tidak bocor ==\n";
 foreach (['/.env', '/app/rute.php', '/database/schema.sql', '/storage/logs/app.log', '/public/index.php'] as $p) {
