@@ -231,6 +231,19 @@ final class Modul
         return (int) round($selesai / max(1, count($langkah)) * 100);
     }
 
+    public static function simpan(int $id, array $d): void
+    {
+        DB::jalankan(
+            'UPDATE modul SET judul = ?, ringkasan = ?, tujuan = ?, tanggal = ?, status = ?, game_folder = ?, video_url = ?, diperbarui_pada = ? WHERE id = ?',
+            [$d['judul'], $d['ringkasan'], $d['tujuan'], $d['tanggal'], $d['status'], $d['game_folder'], $d['video_url'] ?? null, sekarang(), $id]
+        );
+    }
+
+    public static function setMateri(int $id, string $nama): void
+    {
+        DB::jalankan('UPDATE modul SET materi_berkas = ?, diperbarui_pada = ? WHERE id = ?', [$nama, sekarang(), $id]);
+    }
+
     /** Lokasi PDF materi: unggahan admin, lalu slide bawaan modul, lalu PDF contoh (ditandai sebagai konten contoh). */
     public static function berkasMateri(array $modul): array
     {
@@ -247,5 +260,19 @@ final class Modul
         }
         $contoh = ROOT . '/database/content/contoh-materi.pdf';
         return ['jalan' => is_file($contoh) ? $contoh : '', 'contoh' => true];
+    }
+
+    /** Tambah modul baru di urutan berikutnya. Statusnya "terkunci" sampai guru/admin menerbitkannya. */
+    public static function tambah(string $judul): int
+    {
+        // Nomor yang punya isi bawaan (slide, praktikum, video) tidak dipakai ulang agar modul baru tidak mewarisi isi lama.
+        $nomor = (int) DB::nilai('SELECT MAX(nomor) FROM modul') + 1;
+        while (Konten::adaBawaan($nomor)) {
+            $nomor++;
+        }
+        return DB::sisip(
+            "INSERT INTO modul (nomor, judul, status, ikon, diperbarui_pada) VALUES (?, ?, 'terkunci', 'book', ?)",
+            [$nomor, $judul, sekarang()]
+        );
     }
 }

@@ -92,6 +92,92 @@ final class AdminController extends Kontroler
         Respon::alihkan('/admin/pengguna');
     }
 
+    public function modul(array $p): void
+    {
+        $this->tampil('admin/modul', ['daftar' => Modul::semua()]);
+    }
+
+    public function formModul(array $p): void
+    {
+        $m = Modul::byId($this->id($p));
+        if (!$m) {
+            Respon::galat(404);
+        }
+        $games = [];
+        foreach (glob(ROOT . '/public/games/*', GLOB_ONLYDIR) ?: [] as $d) {
+            if (is_file($d . '/index.html')) {
+                $games[] = basename($d);
+            }
+        }
+        $this->tampil('admin/modul-form', ['m' => $m, 'games' => $games, 'materi' => Modul::berkasMateri($m), 'lkpd' => Lkpd::definisi((int) $m['nomor'])]);
+    }
+
+    public function simpanModul(array $p): void
+    {
+        $m = Modul::byId($this->id($p));
+        if (!$m) {
+            Respon::galat(404);
+        }
+        $tgl = $this->teks('tanggal', 10);
+        $status = $this->teks('status', 10);
+        $game = $this->teks('game_folder', 100);
+        $video = trim((string) ($_POST['video_url'] ?? ''));
+        if (!Modul::videoUrlValid($video)) {
+            flash('galat', 'Link video harus diawali https:// (misalnya link YouTube).');
+            Respon::alihkan('/kelola/modul/' . $m['id']);
+        }
+        if (!in_array($status, ['terbit', 'segera', 'terkunci'], true)) {
+            $status = 'segera';
+        }
+        if ($game !== '' && !preg_match('/^[a-z0-9_-]+$/i', $game)) {
+            $game = '';
+        }
+        if ($judul = $this->teks('judul', 200)) {
+            Modul::simpan((int) $m['id'], [
+                'judul' => $judul, 'ringkasan' => $this->teks('ringkasan', 300) ?: null,
+                'tujuan' => mb_substr(trim((string) ($_POST['tujuan'] ?? '')), 0, 2000) ?: null,
+                'tanggal' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl) ? $tgl : null,
+                'status' => $status, 'game_folder' => $game ?: null, 'video_url' => $video ?: null,
+            ]);
+            flash('sukses', 'Modul ' . $m['nomor'] . ' disimpan.');
+        } else {
+            flash('galat', 'Judul modul tidak boleh kosong.');
+        }
+        Respon::alihkan('/kelola/modul/' . $m['id']);
+    }
+
+    public function unggahMateri(array $p): void
+    {
+        $m = Modul::byId($this->id($p));
+        if (!$m) {
+            Respon::galat(404);
+        }
+        $f = $_FILES['materi'] ?? null;
+        $balik = '/kelola/modul/' . $m['id'];
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+            flash('galat', 'Unggahan gagal. Pastikan ukuran PDF tidak melebihi batas server (maks. 25 MB).');
+            Respon::alihkan($balik);
+        }
+        if ($f['size'] > 25 * 1024 * 1024 || strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'pdf'
+            || (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) !== 'application/pdf') {
+            flash('galat', 'Berkas harus PDF dan maksimal 25 MB.');
+            Respon::alihkan($balik);
+        }
+        $dir = ROOT . '/storage/uploads/materi';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        $nama = 'modul' . $m['nomor'] . '-' . bin2hex(random_bytes(6)) . '.pdf';
+        move_uploaded_file($f['tmp_name'], $dir . '/' . $nama);
+        if ($m['materi_berkas']) {
+            @unlink($dir . '/' . basename($m['materi_berkas']));
+        }
+        Modul::setMateri((int) $m['id'], $nama);
+        // Jumlah halaman dihitung ulang otomatis saat siswa membuka materi.
+        flash('sukses', 'PDF materi Modul ' . $m['nomor'] . ' diunggah.');
+        Respon::alihkan($balik);
+    }
+
     public function kelas(array $p): void
     {
         $this->tampil('admin/kelas', ['daftar' => Kelas::semua()]);
