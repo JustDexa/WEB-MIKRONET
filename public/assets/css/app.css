@@ -27,7 +27,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0B1733; --surface:#13254D; --surface-2:#1A3062; --surface-3:#22397A;
-    --ink:#E6EEFB; --muted:#5D6F91; --line:#243E75; --line-strong:#5D78AE;
+    --ink:#E6EEFB; --muted:#9FB2D6; --line:#243E75; --line-strong:#5D78AE;
     --primary:#7FB0F5; --primary-hover:#9CC2F7; --on-primary:#0B1733;
     --link:#7FB0F5; --focus:#9CC2F7; --blue:#7FB0F5; --accent-soft:#33290F;
     --hero:linear-gradient(115deg,#0A1530 0%,#12295F 50%,#1A3F82 100%); --hero-node:#12295F;
