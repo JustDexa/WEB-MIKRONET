@@ -194,6 +194,7 @@ final class Modul
         1 => '3 misi: IP address, subnetting, susun topologi & uji ping',
         2 => '3 misi: VLAN & trunk, router-on-a-stick & DHCP, VLSM & static route',
         3 => '3 misi: kenali Winbox, pasang IP & uji ping, internet & firewall',
+        4 => '3 misi: sifat sinyal, hotspot & koneksi, channel & interferensi',
     ];
 
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
@@ -201,11 +202,13 @@ final class Modul
         1 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
         2 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
         3 => 'Panduan langkah demi langkah konfigurasi MikroTik dengan Winbox',
+        4 => 'Panduan merakit wajanbolic dan menyambungkan dua laptop lewat hotspot',
     ];
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
         2 => 'Unggah file .pkt dan screenshot hasil praktik',
         3 => 'Unggah screenshot bukti ping, internet, dan firewall',
+        4 => 'Unggah foto wajanbolic dan foto layar hotspot laptop pemancar',
     ];
 
     /** Pertanyaan refleksi (sama untuk semua modul). Skala paham 1-5. */
@@ -228,6 +231,52 @@ final class Modul
         return (int) round($selesai / max(1, count($langkah)) * 100);
     }
 
+    public static function simpan(int $id, array $d): void
+    {
+        DB::jalankan(
+            'UPDATE modul SET judul = ?, ringkasan = ?, tujuan = ?, tanggal = ?, status = ?, game_folder = ?, video_url = ?, diperbarui_pada = ? WHERE id = ?',
+            [$d['judul'], $d['ringkasan'], $d['tujuan'], $d['tanggal'], $d['status'], $d['game_folder'], $d['video_url'] ?? null, sekarang(), $id]
+        );
+    }
+
+    /**
+     * Video penjelasan untuk langkah Materi.
+     * - berkas: video bawaan di public/assets/video/materi-p{nomor}.mp4 (opsional, ikut paket konten)
+     * - youtube: id video bila guru menempel link YouTube di Kelola modul
+     * - tautan: link https lain (ditampilkan sebagai tautan)
+     */
+    public static function video(array $modul): array
+    {
+        $n = (int) $modul['nomor'];
+        $hasil = ['berkas' => null, 'poster' => null, 'youtube' => null, 'tautan' => null];
+        if (is_file(ROOT . '/public/assets/video/materi-p' . $n . '.mp4')) {
+            $hasil['berkas'] = 'video/materi-p' . $n . '.mp4';
+            if (is_file(ROOT . '/public/assets/video/materi-p' . $n . '.jpg')) {
+                $hasil['poster'] = 'video/materi-p' . $n . '.jpg';
+            }
+        }
+        $u = trim((string) ($modul['video_url'] ?? ''));
+        if ($u !== '') {
+            if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $u, $m)) {
+                $hasil['youtube'] = $m[1];
+            } elseif (preg_match('~^https://~i', $u)) {
+                $hasil['tautan'] = $u;
+            }
+        }
+        return $hasil;
+    }
+
+    /** Validasi link video dari form guru: kosong, atau https maksimal 500 karakter. */
+    public static function videoUrlValid(string $u): bool
+    {
+        return $u === '' || (strlen($u) <= 500 && (bool) preg_match('~^https://[^\s<>"]+$~i', $u));
+    }
+
+    public static function setMateri(int $id, string $nama): void
+    {
+        DB::jalankan('UPDATE modul SET materi_berkas = ?, diperbarui_pada = ? WHERE id = ?', [$nama, sekarang(), $id]);
+    }
+
     /** Lokasi PDF materi: unggahan admin, lalu slide bawaan modul, lalu PDF contoh (ditandai sebagai konten contoh). */
     public static function berkasMateri(array $modul): array
     {
@@ -244,5 +293,19 @@ final class Modul
         }
         $contoh = ROOT . '/database/content/contoh-materi.pdf';
         return ['jalan' => is_file($contoh) ? $contoh : '', 'contoh' => true];
+    }
+
+    /** Tambah modul baru di urutan berikutnya. Statusnya "terkunci" sampai guru/admin menerbitkannya. */
+    public static function tambah(string $judul): int
+    {
+        // Nomor yang punya isi bawaan (slide, praktikum, video) tidak dipakai ulang agar modul baru tidak mewarisi isi lama.
+        $nomor = (int) DB::nilai('SELECT MAX(nomor) FROM modul') + 1;
+        while (Konten::adaBawaan($nomor)) {
+            $nomor++;
+        }
+        return DB::sisip(
+            "INSERT INTO modul (nomor, judul, status, ikon, diperbarui_pada) VALUES (?, ?, 'terkunci', 'book', ?)",
+            [$nomor, $judul, sekarang()]
+        );
     }
 }

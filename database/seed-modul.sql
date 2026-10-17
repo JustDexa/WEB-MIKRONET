@@ -17,7 +17,13 @@ Menghubungkan jaringan lokal dengan internet melalui DHCP Client.
 Mengonfigurasi DNS dan NAT masquerade.
 Mengonfigurasi firewall filter sederhana.
 Melakukan pengujian konektivitas jaringan.', '2026-10-12', 'terbit', 'router', 'simulasi-p3', '2026-10-11 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (4, 'Segera hadir', NULL, NULL, NULL, 'terkunci', NULL, NULL, '2026-09-30 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (4, 'Wajanbolic dan link wireless Point-to-Point', 'Merakit antena wajanbolic, membangun link nirkabel Point-to-Point antara dua laptop, lalu membuktikan dengan data bahwa wajan memperkuat sinyal.', 'Menjelaskan konsep komunikasi wireless Point-to-Point dan perbedaannya dengan access point biasa.
+Menjelaskan prinsip kerja antena wajanbolic, frekuensi 2,4 GHz, polarisasi, dan line of sight.
+Mengukur diameter dan kedalaman wajan, lalu menghitung panjang feeder F = D² / (16 × d).
+Merakit antena wajanbolic sesuai perhitungan dan prosedur keselamatan kerja.
+Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien.
+Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
+Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (6, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (7, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');

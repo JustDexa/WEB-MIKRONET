@@ -68,6 +68,12 @@ $router->post('/guru/penilaian/{id}/nilai', [GuruController::class, 'simpanNilai
 $router->post('/guru/penilaian/{id}/kembalikan', [GuruController::class, 'kembalikan'], $gp);
 $router->get('/guru/praktikum', [GuruController::class, 'praktikum'], $g);
 
+// Kelola modul (guru dan admin)
+$router->get('/kelola/modul', [AdminController::class, 'modul'], $g);
+$router->get('/kelola/modul/{id}', [AdminController::class, 'formModul'], $g);
+$router->post('/kelola/modul/{id}', [AdminController::class, 'simpanModul'], $gp);
+$router->post('/kelola/modul/{id}/materi', [AdminController::class, 'unggahMateri'], $gp);
+
 // Kelola pretest dan post-test (guru dan admin). Alamat tetap ("soal/baru") harus di atas alamat berparameter ("soal/{id}").
 $router->get('/kelola/kuis', [KelolaKuisController::class, 'indeks'], $g);
 $router->post('/kelola/kuis/{id}/atur', [KelolaKuisController::class, 'atur'], $gp);
