@@ -62,6 +62,7 @@ CREATE TABLE modul (
   materi_berkas VARCHAR(255) NULL,                  -- nama berkas PDF di storage/uploads/materi
   pretest_url VARCHAR(500) NULL,                    -- tidak dipakai lagi (pretest kini ada di menu Kuis); dibiarkan agar database lama tetap cocok
   game_folder VARCHAR(100) NULL,                    -- nama folder di public/games
+  video_url VARCHAR(500) NULL,                      -- link video tambahan dari guru (YouTube atau https), tampil di langkah Materi
   diperbarui_pada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_modul_nomor ON modul (nomor);

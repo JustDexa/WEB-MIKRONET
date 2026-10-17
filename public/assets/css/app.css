@@ -955,3 +955,11 @@ a.stat--tautan:hover{transform:translateY(-2px)}
 }
 @media (max-width:640px){.tab--atas{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab--atas a{flex:none;padding:0 14px;min-height:40px}}
 .tab--atas a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* Video penjelasan di langkah Materi */
+.video-materi{margin-bottom:18px}
+.video-materi h2{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.video-bingkai{display:block;width:100%;max-width:860px;max-height:62vh;margin:0 auto;border-radius:var(--r);background:#0b1220}
+.video-yt{position:relative;aspect-ratio:16/9;max-width:860px;margin-left:auto;margin-right:auto;border-radius:var(--r);overflow:hidden;background:#0b1220;margin-top:12px}
+.video-yt:first-child{margin-top:0}
+.video-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

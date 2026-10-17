@@ -239,6 +239,39 @@ final class Modul
         );
     }
 
+    /**
+     * Video penjelasan untuk langkah Materi.
+     * - berkas: video bawaan di public/assets/video/materi-p{nomor}.mp4 (opsional, ikut paket konten)
+     * - youtube: id video bila guru menempel link YouTube di Kelola modul
+     * - tautan: link https lain (ditampilkan sebagai tautan)
+     */
+    public static function video(array $modul): array
+    {
+        $n = (int) $modul['nomor'];
+        $hasil = ['berkas' => null, 'poster' => null, 'youtube' => null, 'tautan' => null];
+        if (is_file(ROOT . '/public/assets/video/materi-p' . $n . '.mp4')) {
+            $hasil['berkas'] = 'video/materi-p' . $n . '.mp4';
+            if (is_file(ROOT . '/public/assets/video/materi-p' . $n . '.jpg')) {
+                $hasil['poster'] = 'video/materi-p' . $n . '.jpg';
+            }
+        }
+        $u = trim((string) ($modul['video_url'] ?? ''));
+        if ($u !== '') {
+            if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $u, $m)) {
+                $hasil['youtube'] = $m[1];
+            } elseif (preg_match('~^https://~i', $u)) {
+                $hasil['tautan'] = $u;
+            }
+        }
+        return $hasil;
+    }
+
+    /** Validasi link video dari form guru: kosong, atau https maksimal 500 karakter. */
+    public static function videoUrlValid(string $u): bool
+    {
+        return $u === '' || (strlen($u) <= 500 && (bool) preg_match('~^https://[^\s<>"]+$~i', $u));
+    }
+
     public static function setMateri(int $id, string $nama): void
     {
         DB::jalankan('UPDATE modul SET materi_berkas = ?, diperbarui_pada = ? WHERE id = ?', [$nama, sekarang(), $id]);
