@@ -963,3 +963,56 @@ a.stat--tautan:hover{transform:translateY(-2px)}
 .video-yt{position:relative;aspect-ratio:16/9;max-width:860px;margin-left:auto;margin-right:auto;border-radius:var(--r);overflow:hidden;background:#0b1220;margin-top:12px}
 .video-yt:first-child{margin-top:0}
 .video-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ===== Kelola isi modul (editor guru) ===== */
+.daftar-isi{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.daftar-isi li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.daftar-isi li > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.zona-bahaya{border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.zona-bahaya h2{color:var(--danger)}
+.editor-info{margin-bottom:18px}
+.editor{display:flex;flex-direction:column;gap:18px}
+.editor-kartu h2{margin-bottom:6px}
+.editor-kartu > .mini{margin-top:0}
+.editor-grup{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px 4px;margin:0 0 16px}
+.editor-grup legend{font-weight:700;font-size:14.5px;padding:0 6px;color:var(--ink)}
+.editor-daftar h3{font-size:16px;margin:8px 0}
+.daftar-item{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.item > summary{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;cursor:pointer;list-style:none;min-height:52px}
+.item > summary::-webkit-details-marker{display:none}
+.item > summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.item[open] > summary::before{transform:rotate(90deg)}
+.item[open] > summary{border-bottom:1px solid var(--line)}
+.item > div{padding:12px 14px 4px}
+.item--kunci{background:var(--surface-2)}
+.item-judul{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.item-aksi{display:flex;gap:6px;flex:none}
+.item-aksi .btn{min-height:34px;padding:0 10px}
+.tombol-tambah{margin-top:10px}
+.lanjutan{margin:4px 0 14px;border:1px dashed var(--line-strong);border-radius:var(--r);padding:8px 12px}
+.lanjutan > summary{cursor:pointer;font-weight:600;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.lanjutan[open] > summary{margin-bottom:8px}
+.editor-gambar .label{display:block;font-weight:600;margin-bottom:6px}
+.gambar-deret{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.gambar-kecil{margin:0;width:160px;border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.gambar-kecil img{width:100%;height:96px;object-fit:contain;background:var(--surface-2);border-radius:6px}
+.gambar-kecil figcaption{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gambar-aksi{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gambar-aksi select{max-width:280px;min-height:38px}
+.opsi-baris{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.opsi-baris input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--ok)}
+.opsi-baris b{width:16px;flex:none}
+.field--centang{display:flex;align-items:center;gap:10px}
+.field--centang input{width:20px;height:20px}
+.input--angka{max-width:140px}
+.total-skor{font-weight:600}
+.editor-simpan{position:sticky;bottom:calc(var(--nav-bawah) + 10px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:12px 16px;border-radius:var(--r2);background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(14,31,69,.14)}
+#editor-status.kotor{color:var(--warn);font-weight:600}
+#editor-status.ok{color:var(--ok);font-weight:600}
+#editor-galat ul{margin:6px 0 0;padding-left:20px}
+.kolom-dua{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.kolom-dua{grid-template-columns:1fr}.item-aksi .btn{padding:0 8px}.gambar-kecil{width:calc(50% - 5px)}}
+.daftar-riwayat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.daftar-riwayat li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.tabel-simulasi td{vertical-align:middle}

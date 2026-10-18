@@ -73,6 +73,14 @@ $router->get('/kelola/modul', [AdminController::class, 'modul'], $g);
 $router->get('/kelola/modul/{id}', [AdminController::class, 'formModul'], $g);
 $router->post('/kelola/modul/{id}', [AdminController::class, 'simpanModul'], $gp);
 $router->post('/kelola/modul/{id}/materi', [AdminController::class, 'unggahMateri'], $gp);
+$router->post('/kelola/modul', [AdminController::class, 'tambahModul'], $gp);
+$router->post('/kelola/modul/{id}/hapus', [KontenController::class, 'hapusModul'], $gp);
+$router->post('/kelola/modul/{id}/gambar', [KontenController::class, 'unggahGambar'], $gp);
+// Editor isi modul: praktikum, lkpd (pengumpulan), lembar (LKPD), refleksi, remidi, pengayaan
+$router->get('/kelola/modul/{id}/isi/{jenis}', [KontenController::class, 'editor'], $g);
+$router->post('/kelola/modul/{id}/isi/{jenis}', [KontenController::class, 'simpan'], $gp);
+$router->post('/kelola/modul/{id}/isi/{jenis}/kosongkan', [KontenController::class, 'kosongkan'], $gp);
+$router->post('/kelola/modul/{id}/isi/{jenis}/pulihkan/{rid}', [KontenController::class, 'pulihkan'], $gp);
 
 // Kelola pretest dan post-test (guru dan admin). Alamat tetap ("soal/baru") harus di atas alamat berparameter ("soal/{id}").
 $router->get('/kelola/kuis', [KelolaKuisController::class, 'indeks'], $g);

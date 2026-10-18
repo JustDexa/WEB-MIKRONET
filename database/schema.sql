@@ -67,6 +67,32 @@ CREATE TABLE modul (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_modul_nomor ON modul (nomor);
 
+-- Isi modul yang diedit guru (praktikum, lkpd, lembar, refleksi, remidi, pengayaan) dalam format JSON.
+-- Bila belum ada baris, isi dibaca dari berkas bawaan database/content/{jenis}-p{nomor}.json.
+CREATE TABLE modul_konten (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  modul_id INT UNSIGNED NOT NULL,
+  jenis VARCHAR(20) NOT NULL,
+  isi MEDIUMTEXT NOT NULL,
+  diubah_oleh INT UNSIGNED NULL,
+  diubah_pada DATETIME NOT NULL,
+  FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE,
+  FOREIGN KEY (diubah_oleh) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_modul_konten ON modul_konten (modul_id, jenis);
+
+CREATE TABLE modul_konten_riwayat (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  modul_id INT UNSIGNED NOT NULL,
+  jenis VARCHAR(20) NOT NULL,
+  isi MEDIUMTEXT NOT NULL,
+  diubah_oleh INT UNSIGNED NULL,
+  diubah_pada DATETIME NOT NULL,
+  FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE,
+  FOREIGN KEY (diubah_oleh) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE INDEX ix_modul_konten_riwayat ON modul_konten_riwayat (modul_id, jenis);
+
 CREATE TABLE modul_siswa (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   modul_id INT UNSIGNED NOT NULL,
