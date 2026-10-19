@@ -81,6 +81,7 @@ $router->get('/kelola/modul/{id}/isi/{jenis}', [KontenController::class, 'editor
 $router->post('/kelola/modul/{id}/isi/{jenis}', [KontenController::class, 'simpan'], $gp);
 $router->post('/kelola/modul/{id}/isi/{jenis}/kosongkan', [KontenController::class, 'kosongkan'], $gp);
 $router->post('/kelola/modul/{id}/isi/{jenis}/pulihkan/{rid}', [KontenController::class, 'pulihkan'], $gp);
+$router->get('/kelola/simulasi', [KontenController::class, 'simulasi'], $g);
 
 // Kelola pretest dan post-test (guru dan admin). Alamat tetap ("soal/baru") harus di atas alamat berparameter ("soal/{id}").
 $router->get('/kelola/kuis', [KelolaKuisController::class, 'indeks'], $g);
@@ -107,3 +108,5 @@ $router->post('/admin/pengguna/{id}/reset', [AdminController::class, 'resetSandi
 $router->post('/admin/pengguna/{id}/aktif', [AdminController::class, 'ubahAktif'], $ap);
 $router->post('/admin/pengguna/{id}/siswa', [AdminController::class, 'ubahSiswa'], $ap);
 $router->get('/admin/kelas', [AdminController::class, 'kelas'], $a);
+$router->post('/kelola/simulasi', [KontenController::class, 'unggahSimulasi'], $ap);
+$router->post('/kelola/simulasi/{folder}/hapus', [KontenController::class, 'hapusSimulasi'], $ap);
