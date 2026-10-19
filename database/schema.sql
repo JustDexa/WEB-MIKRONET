@@ -24,6 +24,10 @@ CREATE TABLE kelas (
   guru_id INT UNSIGNED NOT NULL,
   aktif TINYINT NOT NULL DEFAULT 1,
   dibuat_pada DATETIME NOT NULL,
+  kkm INT NOT NULL DEFAULT 75,                      -- kriteria ketuntasan minimal kelas ini
+  bobot_praktik INT NOT NULL DEFAULT 40,            -- bobot nilai akhir modul (persen): pengumpulan praktik
+  bobot_lkpd INT NOT NULL DEFAULT 40,               -- LKPD (PG + uraian)
+  bobot_simulasi INT NOT NULL DEFAULT 20,           -- skor simulasi
   FOREIGN KEY (guru_id) REFERENCES users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_kelas_kode ON kelas (kode);
@@ -66,6 +70,27 @@ CREATE TABLE modul (
   diperbarui_pada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_modul_nomor ON modul (nomor);
+
+-- Remidi dan pengayaan: jawaban siswa atas soal tindak lanjut per modul.
+CREATE TABLE tindak_lanjut (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  modul_id INT UNSIGNED NOT NULL,
+  siswa_id INT UNSIGNED NOT NULL,
+  jenis VARCHAR(12) NOT NULL,                       -- remidi | pengayaan
+  jawaban TEXT NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'draf',       -- draf | dikumpulkan
+  skor_pg INT NULL,
+  skor_uraian TEXT NULL,
+  nilai INT NULL,
+  catatan TEXT NULL,
+  dikumpulkan_pada DATETIME NULL,
+  dinilai_pada DATETIME NULL,
+  dibuat_pada DATETIME NOT NULL,
+  diperbarui_pada DATETIME NOT NULL,
+  FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE,
+  FOREIGN KEY (siswa_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_tindak_lanjut ON tindak_lanjut (modul_id, siswa_id, jenis);
 
 CREATE TABLE modul_siswa (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

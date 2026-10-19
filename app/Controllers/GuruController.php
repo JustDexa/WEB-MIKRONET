@@ -305,4 +305,108 @@ final class GuruController extends Kontroler
     {
         $this->tampil('guru/praktikum');
     }
+
+    // ---------- LKPD (lembar kerja) ----------
+    private function lembarKonteks(array $p): array
+    {
+        $lb = Lembar::byId($this->id($p));
+        if (!$lb || !self::bolehLihatSiswa(Auth::pengguna(), (int) $lb['siswa_id'])) {
+            Respon::galat(404, 'LKPD tidak ditemukan.');
+        }
+        $m = Modul::byId((int) $lb['modul_id']);
+        $def = Lembar::definisi((int) $m['nomor']);
+        if (!$def) {
+            Respon::galat(404, 'Soal LKPD untuk modul ini tidak ada.');
+        }
+        return [$lb, $m, $def];
+    }
+
+    public function lembar(array $p): void
+    {
+        [$lb, $m, $def] = $this->lembarKonteks($p);
+        $siswa = Pengguna::byId((int) $lb['siswa_id']);
+        $this->tampil('guru/lembar', ['lb' => $lb, 'm' => $m, 'def' => $def, 'siswa' => $siswa, 'kelas' => Kelas::dariSiswa((int) $siswa['id'])]);
+    }
+
+    public function nilaiLembar(array $p): void
+    {
+        [$lb, $m, $def] = $this->lembarKonteks($p);
+        $ke = '/guru/lkpd/' . $lb['id'];
+        if ($lb['status'] !== 'dikumpulkan') {
+            flash('galat', 'LKPD ini belum dikumpulkan siswa.');
+            Respon::alihkan($ke);
+        }
+        $skor = Lembar::skorUraian($def, $lb['jawaban_arr'], is_array($_POST['u'] ?? null) ? $_POST['u'] : []);
+        if ($skor === null) {
+            flash('galat', 'Isi skor setiap soal uraian (0 sampai skor maksimalnya).');
+            Respon::alihkan($ke);
+        }
+        $nilai = Lembar::nilaiUraian($lb, $def, $skor, $this->teks('catatan', 1000));
+        flash('sukses', 'Nilai LKPD tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
+        Respon::alihkan($ke);
+    }
+
+    public function kembalikanLembar(array $p): void
+    {
+        [$lb] = $this->lembarKonteks($p);
+        Lembar::kembalikan((int) $lb['id']);
+        flash('sukses', 'LKPD dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
+        Respon::alihkan('/guru/lkpd/' . $lb['id']);
+    }
+
+    private function tindakKonteks(array $p): array
+    {
+        $t = Tindak::byId($this->id($p));
+        if (!$t || !self::bolehLihatSiswa(Auth::pengguna(), (int) $t['siswa_id'])) {
+            Respon::galat(404, 'Jawaban tidak ditemukan.');
+        }
+        $m = Modul::byId((int) $t['modul_id']);
+        $def = Tindak::definisi((int) $m['nomor'], (string) $t['jenis']);
+        if (!$def) {
+            Respon::galat(404, 'Soal untuk jawaban ini tidak ada.');
+        }
+        return [$t, $m, $def];
+    }
+
+    public function tindak(array $p): void
+    {
+        [$t, $m, $def] = $this->tindakKonteks($p);
+        $siswa = Pengguna::byId((int) $t['siswa_id']);
+        $kelas = Kelas::dariSiswa((int) $siswa['id']);
+        $this->tampil('guru/lembar', ['lb' => $t, 'm' => $m, 'def' => $def, 'siswa' => $siswa, 'kelas' => $kelas,
+            'label' => Tindak::JENIS[$t['jenis']], 'dasar' => '/guru/tindak/' . $t['id'],
+            'kembali' => ['/guru/analisis?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Analisis nilai']]);
+    }
+
+    public function nilaiTindak(array $p): void
+    {
+        [$t, $m, $def] = $this->tindakKonteks($p);
+        $ke = '/guru/tindak/' . $t['id'];
+        if ($t['status'] !== 'dikumpulkan') {
+            flash('galat', 'Belum dikumpulkan siswa.');
+            Respon::alihkan($ke);
+        }
+        $skor = Lembar::skorUraian($def, $t['jawaban_arr'], is_array($_POST['u'] ?? null) ? $_POST['u'] : []);
+        if ($skor === null) {
+            flash('galat', 'Isi skor setiap soal uraian (0 sampai skor maksimalnya).');
+            Respon::alihkan($ke);
+        }
+        $nilai = Tindak::nilaiUraian($t, $def, $skor, $this->teks('catatan', 1000));
+        $ket = '';
+        if ($t['jenis'] === 'remidi') {
+            $aturan = Nilai::aturanSiswa((int) $t['siswa_id']);
+            $n = Nilai::modul($m, (int) $t['siswa_id'], $aturan);
+            $ket = ' Nilai akhir modul: ' . $n['akhir'] . ' (' . Nilai::STATUS[$n['status']][0] . ', nilai remidi dihitung maks. KKM ' . $aturan['kkm'] . ').';
+        }
+        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dinilai: ' . $nilai . '.' . $ket);
+        Respon::alihkan($ke);
+    }
+
+    public function kembalikanTindak(array $p): void
+    {
+        [$t] = $this->tindakKonteks($p);
+        Tindak::kembalikan((int) $t['id']);
+        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
+        Respon::alihkan('/guru/tindak/' . $t['id']);
+    }
 }
