@@ -92,6 +92,18 @@ final class AdminController extends Kontroler
         Respon::alihkan('/admin/pengguna');
     }
 
+    public function tambahModul(array $p): void
+    {
+        $judul = $this->teks('judul', 200);
+        if (mb_strlen($judul) < 3) {
+            flash('galat', 'Judul modul minimal 3 huruf.');
+            Respon::alihkan('/kelola/modul');
+        }
+        $id = Modul::tambah($judul);
+        flash('sukses', 'Modul baru dibuat (status Terkunci). Lengkapi isinya lalu ubah status menjadi Terbit.');
+        Respon::alihkan('/kelola/modul/' . $id);
+    }
+
     public function modul(array $p): void
     {
         $this->tampil('admin/modul', ['daftar' => Modul::semua()]);
