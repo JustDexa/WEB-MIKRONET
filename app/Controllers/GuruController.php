@@ -354,6 +354,67 @@ final class GuruController extends Kontroler
         Respon::alihkan('/guru/lkpd/' . $lb['id']);
     }
 
+    // ---------- Analisis nilai, ketuntasan, remidi & pengayaan ----------
+    public function analisis(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $this->tampil('guru/analisis', [
+            'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m,
+            'a' => $kelas && $m ? Nilai::analisisKelas($kelas, $m) : null,
+            'menunggu' => $kelas && $m ? Tindak::menungguKelas((int) $kelas['id'], (int) $m['id']) : [],
+        ]);
+    }
+
+    public function analisisCsv(array $p): void
+    {
+        [, , $kelas, $m] = $this->pilihan();
+        if (!$kelas || !$m) {
+            Respon::galat(404, 'Pilih kelas dan modul dulu.');
+        }
+        $a = Nilai::analisisKelas($kelas, $m);
+        $aman = fn($v) => is_string($v) && $v !== '' && strpbrk($v[0], '=+-@') !== false ? "'" . $v : $v;
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="nilai-modul-' . (int) $m['nomor'] . '-' . preg_replace('/[^a-z0-9]+/i', '-', $kelas['nama']) . '.csv"');
+        header('X-Content-Type-Options: nosniff');
+        $o = fopen('php://output', 'w');
+        fwrite($o, "\xEF\xBB\xBF");
+        fputcsv($o, ['Nama', 'NIS', 'Praktik', 'LKPD', 'Simulasi', 'Nilai awal', 'Nilai remidi', 'Nilai akhir', 'KKM', 'Status', 'Tindak lanjut', 'Nilai pengayaan', 'Perlu diperkuat']);
+        foreach ($a['baris'] as $b) {
+            $n = $b['nilai'];
+            $k = $n['komponen'];
+            fputcsv($o, [$aman($b['siswa']['nama']), $aman((string) $b['siswa']['nis']),
+                $k['praktik']['nilai'] ?? '', $k['lkpd']['nilai'] ?? '', $k['simulasi']['nilai'] ?? '',
+                $n['awal'] ?? '', $n['remidi']['nilai'] ?? '', $n['akhir'] ?? '', $n['kkm'], Nilai::STATUS[$n['status']][0],
+                $n['rekomendasi'] === 'remidi' ? 'Perbaikan (remidi)' : ($n['rekomendasi'] === 'pengayaan' ? 'Pengayaan' : ''),
+                $n['pengayaan']['nilai'] ?? '', $aman(implode('; ', array_map(fn($x) => $x['label'] . ' (' . $x['persen'] . '%)', $b['kelemahan']['lemah'])))]);
+        }
+        fclose($o);
+        exit;
+    }
+
+    /** Simpan KKM dan bobot nilai satu kelas. Bobot harus berjumlah 100. */
+    public function aturNilai(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        $ke = '/guru/analisis?k=' . $k['id'];
+        $ambil = function (string $n, int $min, int $maks): ?int {
+            $v = (string) ($_POST[$n] ?? '');
+            return preg_match('/^\d{1,3}$/', $v) && (int) $v >= $min && (int) $v <= $maks ? (int) $v : null;
+        };
+        $a = ['kkm' => $ambil('kkm', 1, 100), 'praktik' => $ambil('bobot_praktik', 0, 100), 'lkpd' => $ambil('bobot_lkpd', 0, 100), 'simulasi' => $ambil('bobot_simulasi', 0, 100)];
+        if (in_array(null, $a, true)) {
+            flash('galat', 'Isi KKM 1–100 dan setiap bobot 0–100.');
+            Respon::alihkan($ke);
+        }
+        if ($a['praktik'] + $a['lkpd'] + $a['simulasi'] !== 100) {
+            flash('galat', 'Jumlah bobot harus 100% (sekarang ' . ($a['praktik'] + $a['lkpd'] + $a['simulasi']) . '%).');
+            Respon::alihkan($ke);
+        }
+        Nilai::simpanAturan((int) $k['id'], $a);
+        flash('sukses', 'Aturan nilai ' . $k['nama'] . ' disimpan: KKM ' . $a['kkm'] . ', praktik ' . $a['praktik'] . '%, LKPD ' . $a['lkpd'] . '%, simulasi ' . $a['simulasi'] . '%.');
+        Respon::alihkan($ke);
+    }
+
     private function tindakKonteks(array $p): array
     {
         $t = Tindak::byId($this->id($p));

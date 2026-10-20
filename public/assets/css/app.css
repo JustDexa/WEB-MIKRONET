@@ -963,3 +963,59 @@ a.stat--tautan:hover{transform:translateY(-2px)}
 .video-yt{position:relative;aspect-ratio:16/9;max-width:860px;margin-left:auto;margin-right:auto;border-radius:var(--r);overflow:hidden;background:#0b1220;margin-top:12px}
 .video-yt:first-child{margin-top:0}
 .video-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ---- Analisis nilai, remidi & pengayaan (v11) ---- */
+.lencana--bahaya{background:var(--danger-bg);color:var(--danger)}
+.ikon-kotak--merah{background:var(--danger-bg);color:var(--danger)}
+.stat--bahaya{border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.stat b .stat-dari{display:inline;font-size:16px;color:var(--muted);font-weight:700}
+.nilai-angka--kurang{color:var(--danger)}
+.aturan-nilai{padding:0}
+.aturan-nilai summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;list-style:none}
+.aturan-nilai summary::-webkit-details-marker{display:none}
+.aturan-nilai summary > span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.aturan-nilai[open] summary .btn{visibility:hidden}
+.aturan-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;padding:0 20px 20px;align-items:end}
+.aturan-form .field{margin:0}
+.aturan-ket{grid-column:1 / -1;margin:0}
+.aturan-ket--salah{color:var(--danger);font-weight:700}
+.aturan-form .btn{justify-self:start}
+.daftar-tugas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.daftar-tugas li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.daftar-tugas li:first-child{border-top:0;padding-top:0}
+.chip-daftar{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;line-height:1.35;background:var(--surface-2);color:var(--ink)}
+.chip--lemah{background:var(--danger-bg);color:var(--danger)}
+.lemah-lain{margin-top:6px}
+.lemah-lain summary{cursor:pointer}
+.lemah-lain .chip-daftar{margin-top:6px}
+.tabel-analisis td{vertical-align:top}
+.tabel-analisis td .lencana{margin-bottom:4px}
+.analisis-kelas{margin-top:22px}
+.daftar-persen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.daftar-persen .baris,.soal-sulit .baris{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:6px;font-size:14.5px}
+.daftar-persen .mini{display:block;margin-top:4px}
+.bar--rendah i{background:var(--danger)}
+.bar--sedang i{background:linear-gradient(90deg,var(--warn),var(--accent))}
+.soal-sulit{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.soal-sulit li{border-top:1px solid var(--line);padding-top:14px}
+.soal-sulit li:first-child{border-top:0;padding-top:0}
+.soal-sulit p{margin:0 0 6px}
+.tindak-kartu{margin-top:18px;display:flex;gap:16px;align-items:flex-start}
+.tindak-kartu .ikon-kotak{flex:none}
+.tindak-kartu h2{margin:0 0 4px}
+.tindak-kartu p{margin:0 0 12px}
+.nilai-komponen{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+.nilai-komponen b{font-family:var(--mono)}
+@media (min-width:1101px){.statistik--4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1440px) and (min-width:821px){.nav-atas a{padding:0 10px;font-size:14.5px;gap:6px}.bilah-dalam{gap:20px}}
+@media (max-width:1180px) and (min-width:821px){.nav-atas a{padding:0 7px;font-size:13.5px}.nav-atas a .ic{display:none}}
+@media (max-width:1024px) and (min-width:821px){.akun-nama{display:none}.akun-tombol{padding:0 4px;border-radius:50%}.merek > span{display:none}}
+@media (max-width:820px){
+  .aturan-form{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 16px 16px}
+  .aturan-nilai summary{padding:14px 16px}
+  .nav-bawah:has(a:nth-child(7)){grid-auto-columns:minmax(68px,1fr);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .nav-bawah:has(a:nth-child(7))::-webkit-scrollbar{display:none}
+  .nav-bawah:has(a:nth-child(7)) a{font-size:11.5px}
+  .tindak-kartu{flex-direction:column}
+}
