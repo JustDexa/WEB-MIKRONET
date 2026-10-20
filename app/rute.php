@@ -47,6 +47,13 @@ $router->get('/kuis/{jenis}/kerjakan', [KuisController::class, 'kerjakan'], $s);
 $router->post('/kuis/{jenis}/jawab', [KuisController::class, 'jawab'], $sp);
 $router->post('/kuis/{jenis}/selesai', [KuisController::class, 'selesai'], $sp);
 $router->get('/kuis/{jenis}/hasil', [KuisController::class, 'hasil'], $s);
+$router->get('/nilai', [SiswaController::class, 'nilai'], $s);
+$router->get('/modul/{id}/remidi', [TindakController::class, 'remidi'], $s);
+$router->post('/modul/{id}/remidi/simpan', [TindakController::class, 'simpanRemidi'], $sp);
+$router->post('/modul/{id}/remidi/kumpul', [TindakController::class, 'kumpulRemidi'], $sp);
+$router->get('/modul/{id}/pengayaan', [TindakController::class, 'pengayaan'], $s);
+$router->post('/modul/{id}/pengayaan/simpan', [TindakController::class, 'simpanPengayaan'], $sp);
+$router->post('/modul/{id}/pengayaan/kumpul', [TindakController::class, 'kumpulPengayaan'], $sp);
 $router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 
 // --- Guru ---
@@ -66,7 +73,16 @@ $router->get('/guru/penilaian', [GuruController::class, 'penilaian'], $g);
 $router->get('/guru/penilaian/{id}', [GuruController::class, 'detailPenilaian'], $g);
 $router->post('/guru/penilaian/{id}/nilai', [GuruController::class, 'simpanNilai'], $gp);
 $router->post('/guru/penilaian/{id}/kembalikan', [GuruController::class, 'kembalikan'], $gp);
+$router->get('/guru/lkpd/{id}', [GuruController::class, 'lembar'], $g);
+$router->post('/guru/lkpd/{id}/nilai', [GuruController::class, 'nilaiLembar'], $gp);
+$router->post('/guru/lkpd/{id}/kembalikan', [GuruController::class, 'kembalikanLembar'], $gp);
 $router->get('/guru/praktikum', [GuruController::class, 'praktikum'], $g);
+$router->get('/guru/analisis', [GuruController::class, 'analisis'], $g);
+$router->get('/guru/analisis/unduh', [GuruController::class, 'analisisCsv'], $g);
+$router->post('/guru/kelas/{id}/nilai', [GuruController::class, 'aturNilai'], $gp);
+$router->get('/guru/tindak/{id}', [GuruController::class, 'tindak'], $g);
+$router->post('/guru/tindak/{id}/nilai', [GuruController::class, 'nilaiTindak'], $gp);
+$router->post('/guru/tindak/{id}/kembalikan', [GuruController::class, 'kembalikanTindak'], $gp);
 
 // Kelola modul (guru dan admin)
 $router->get('/kelola/modul', [AdminController::class, 'modul'], $g);

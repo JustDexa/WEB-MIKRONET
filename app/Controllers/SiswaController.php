@@ -277,6 +277,29 @@ final class SiswaController extends Kontroler
         Respon::alihkan('/modul/' . $m['id']);
     }
 
+    // ---------- Nilai & alat ----------
+    public function nilai(array $p): void
+    {
+        $uid = Auth::id();
+        $baris = [];
+        foreach (Modul::semua() as $m) {
+            if ($m['status'] !== 'terbit') {
+                continue;
+            }
+            $pr = Modul::progres((int) $m['id'], $uid);
+            $lk = Lkpd::ambil((int) $m['id'], $uid);
+            $aturan ??= Nilai::aturanSiswa($uid);
+            $baris[] = ['m' => $m, 'progres' => $pr, 'lkpd' => $lk, 'lembar' => Lembar::ambil((int) $m['id'], $uid), 'nilai' => Nilai::modul($m, $uid, $aturan)];
+        }
+        $hasil = Kuis::hasilSiswa($uid);
+        $pre = $hasil['pretest']['skor'] ?? null;
+        $post = $hasil['posttest']['skor'] ?? null;
+        $this->tampil('siswa/nilai', [
+            'baris' => $baris, 'kuis' => Kuis::ringkasanSiswa($uid),
+            'ngain' => Kuis::ngain($pre !== null ? (int) $pre : null, $post !== null ? (int) $post : null),
+        ]);
+    }
+
     public function alatSubnet(array $p): void
     {
         $this->tampil('siswa/subnet');

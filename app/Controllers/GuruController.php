@@ -305,4 +305,169 @@ final class GuruController extends Kontroler
     {
         $this->tampil('guru/praktikum');
     }
+
+    // ---------- LKPD (lembar kerja) ----------
+    private function lembarKonteks(array $p): array
+    {
+        $lb = Lembar::byId($this->id($p));
+        if (!$lb || !self::bolehLihatSiswa(Auth::pengguna(), (int) $lb['siswa_id'])) {
+            Respon::galat(404, 'LKPD tidak ditemukan.');
+        }
+        $m = Modul::byId((int) $lb['modul_id']);
+        $def = Lembar::definisi((int) $m['nomor']);
+        if (!$def) {
+            Respon::galat(404, 'Soal LKPD untuk modul ini tidak ada.');
+        }
+        return [$lb, $m, $def];
+    }
+
+    public function lembar(array $p): void
+    {
+        [$lb, $m, $def] = $this->lembarKonteks($p);
+        $siswa = Pengguna::byId((int) $lb['siswa_id']);
+        $this->tampil('guru/lembar', ['lb' => $lb, 'm' => $m, 'def' => $def, 'siswa' => $siswa, 'kelas' => Kelas::dariSiswa((int) $siswa['id'])]);
+    }
+
+    public function nilaiLembar(array $p): void
+    {
+        [$lb, $m, $def] = $this->lembarKonteks($p);
+        $ke = '/guru/lkpd/' . $lb['id'];
+        if ($lb['status'] !== 'dikumpulkan') {
+            flash('galat', 'LKPD ini belum dikumpulkan siswa.');
+            Respon::alihkan($ke);
+        }
+        $skor = Lembar::skorUraian($def, $lb['jawaban_arr'], is_array($_POST['u'] ?? null) ? $_POST['u'] : []);
+        if ($skor === null) {
+            flash('galat', 'Isi skor setiap soal uraian (0 sampai skor maksimalnya).');
+            Respon::alihkan($ke);
+        }
+        $nilai = Lembar::nilaiUraian($lb, $def, $skor, $this->teks('catatan', 1000));
+        flash('sukses', 'Nilai LKPD tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
+        Respon::alihkan($ke);
+    }
+
+    public function kembalikanLembar(array $p): void
+    {
+        [$lb] = $this->lembarKonteks($p);
+        Lembar::kembalikan((int) $lb['id']);
+        flash('sukses', 'LKPD dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
+        Respon::alihkan('/guru/lkpd/' . $lb['id']);
+    }
+
+    // ---------- Analisis nilai, ketuntasan, remidi & pengayaan ----------
+    public function analisis(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $this->tampil('guru/analisis', [
+            'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m,
+            'a' => $kelas && $m ? Nilai::analisisKelas($kelas, $m) : null,
+            'menunggu' => $kelas && $m ? Tindak::menungguKelas((int) $kelas['id'], (int) $m['id']) : [],
+        ]);
+    }
+
+    public function analisisCsv(array $p): void
+    {
+        [, , $kelas, $m] = $this->pilihan();
+        if (!$kelas || !$m) {
+            Respon::galat(404, 'Pilih kelas dan modul dulu.');
+        }
+        $a = Nilai::analisisKelas($kelas, $m);
+        $aman = fn($v) => is_string($v) && $v !== '' && strpbrk($v[0], '=+-@') !== false ? "'" . $v : $v;
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="nilai-modul-' . (int) $m['nomor'] . '-' . preg_replace('/[^a-z0-9]+/i', '-', $kelas['nama']) . '.csv"');
+        header('X-Content-Type-Options: nosniff');
+        $o = fopen('php://output', 'w');
+        fwrite($o, "\xEF\xBB\xBF");
+        fputcsv($o, ['Nama', 'NIS', 'Praktik', 'LKPD', 'Simulasi', 'Nilai awal', 'Nilai remidi', 'Nilai akhir', 'KKM', 'Status', 'Tindak lanjut', 'Nilai pengayaan', 'Perlu diperkuat']);
+        foreach ($a['baris'] as $b) {
+            $n = $b['nilai'];
+            $k = $n['komponen'];
+            fputcsv($o, [$aman($b['siswa']['nama']), $aman((string) $b['siswa']['nis']),
+                $k['praktik']['nilai'] ?? '', $k['lkpd']['nilai'] ?? '', $k['simulasi']['nilai'] ?? '',
+                $n['awal'] ?? '', $n['remidi']['nilai'] ?? '', $n['akhir'] ?? '', $n['kkm'], Nilai::STATUS[$n['status']][0],
+                $n['rekomendasi'] === 'remidi' ? 'Perbaikan (remidi)' : ($n['rekomendasi'] === 'pengayaan' ? 'Pengayaan' : ''),
+                $n['pengayaan']['nilai'] ?? '', $aman(implode('; ', array_map(fn($x) => $x['label'] . ' (' . $x['persen'] . '%)', $b['kelemahan']['lemah'])))]);
+        }
+        fclose($o);
+        exit;
+    }
+
+    /** Simpan KKM dan bobot nilai satu kelas. Bobot harus berjumlah 100. */
+    public function aturNilai(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        $ke = '/guru/analisis?k=' . $k['id'];
+        $ambil = function (string $n, int $min, int $maks): ?int {
+            $v = (string) ($_POST[$n] ?? '');
+            return preg_match('/^\d{1,3}$/', $v) && (int) $v >= $min && (int) $v <= $maks ? (int) $v : null;
+        };
+        $a = ['kkm' => $ambil('kkm', 1, 100), 'praktik' => $ambil('bobot_praktik', 0, 100), 'lkpd' => $ambil('bobot_lkpd', 0, 100), 'simulasi' => $ambil('bobot_simulasi', 0, 100)];
+        if (in_array(null, $a, true)) {
+            flash('galat', 'Isi KKM 1–100 dan setiap bobot 0–100.');
+            Respon::alihkan($ke);
+        }
+        if ($a['praktik'] + $a['lkpd'] + $a['simulasi'] !== 100) {
+            flash('galat', 'Jumlah bobot harus 100% (sekarang ' . ($a['praktik'] + $a['lkpd'] + $a['simulasi']) . '%).');
+            Respon::alihkan($ke);
+        }
+        Nilai::simpanAturan((int) $k['id'], $a);
+        flash('sukses', 'Aturan nilai ' . $k['nama'] . ' disimpan: KKM ' . $a['kkm'] . ', praktik ' . $a['praktik'] . '%, LKPD ' . $a['lkpd'] . '%, simulasi ' . $a['simulasi'] . '%.');
+        Respon::alihkan($ke);
+    }
+
+    private function tindakKonteks(array $p): array
+    {
+        $t = Tindak::byId($this->id($p));
+        if (!$t || !self::bolehLihatSiswa(Auth::pengguna(), (int) $t['siswa_id'])) {
+            Respon::galat(404, 'Jawaban tidak ditemukan.');
+        }
+        $m = Modul::byId((int) $t['modul_id']);
+        $def = Tindak::definisi((int) $m['nomor'], (string) $t['jenis']);
+        if (!$def) {
+            Respon::galat(404, 'Soal untuk jawaban ini tidak ada.');
+        }
+        return [$t, $m, $def];
+    }
+
+    public function tindak(array $p): void
+    {
+        [$t, $m, $def] = $this->tindakKonteks($p);
+        $siswa = Pengguna::byId((int) $t['siswa_id']);
+        $kelas = Kelas::dariSiswa((int) $siswa['id']);
+        $this->tampil('guru/lembar', ['lb' => $t, 'm' => $m, 'def' => $def, 'siswa' => $siswa, 'kelas' => $kelas,
+            'label' => Tindak::JENIS[$t['jenis']], 'dasar' => '/guru/tindak/' . $t['id'],
+            'kembali' => ['/guru/analisis?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Analisis nilai']]);
+    }
+
+    public function nilaiTindak(array $p): void
+    {
+        [$t, $m, $def] = $this->tindakKonteks($p);
+        $ke = '/guru/tindak/' . $t['id'];
+        if ($t['status'] !== 'dikumpulkan') {
+            flash('galat', 'Belum dikumpulkan siswa.');
+            Respon::alihkan($ke);
+        }
+        $skor = Lembar::skorUraian($def, $t['jawaban_arr'], is_array($_POST['u'] ?? null) ? $_POST['u'] : []);
+        if ($skor === null) {
+            flash('galat', 'Isi skor setiap soal uraian (0 sampai skor maksimalnya).');
+            Respon::alihkan($ke);
+        }
+        $nilai = Tindak::nilaiUraian($t, $def, $skor, $this->teks('catatan', 1000));
+        $ket = '';
+        if ($t['jenis'] === 'remidi') {
+            $aturan = Nilai::aturanSiswa((int) $t['siswa_id']);
+            $n = Nilai::modul($m, (int) $t['siswa_id'], $aturan);
+            $ket = ' Nilai akhir modul: ' . $n['akhir'] . ' (' . Nilai::STATUS[$n['status']][0] . ', nilai remidi dihitung maks. KKM ' . $aturan['kkm'] . ').';
+        }
+        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dinilai: ' . $nilai . '.' . $ket);
+        Respon::alihkan($ke);
+    }
+
+    public function kembalikanTindak(array $p): void
+    {
+        [$t] = $this->tindakKonteks($p);
+        Tindak::kembalikan((int) $t['id']);
+        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
+        Respon::alihkan('/guru/tindak/' . $t['id']);
+    }
 }
