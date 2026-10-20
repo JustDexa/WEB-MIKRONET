@@ -56,6 +56,20 @@ $router->post('/modul/{id}/pengayaan/simpan', [TindakController::class, 'simpanP
 $router->post('/modul/{id}/pengayaan/kumpul', [TindakController::class, 'kumpulPengayaan'], $sp);
 $router->get('/alat/subnet', [SiswaController::class, 'alatSubnet'], $s);
 
+// --- Diskusi (semua pengguna yang masuk) ---
+$l = ['login'];
+$lp = ['login', 'csrf'];
+$router->get('/diskusi', [DiskusiController::class, 'daftar'], $l);
+$router->post('/diskusi', [DiskusiController::class, 'buat'], $lp);
+$router->get('/diskusi/{id}', [DiskusiController::class, 'lihat'], $l);
+$router->post('/diskusi/{id}/balas', [DiskusiController::class, 'balas'], $lp);
+$router->post('/diskusi/{id}/ikut', [DiskusiController::class, 'ikut'], $lp);
+$router->post('/diskusi/{id}/selesai', [DiskusiController::class, 'selesai'], $lp);
+$router->post('/diskusi/{id}/sematkan', [DiskusiController::class, 'sematkan'], $lp);
+$router->post('/diskusi/{id}/hapus', [DiskusiController::class, 'hapus'], $lp);
+$router->post('/diskusi/balasan/{id}/hapus', [DiskusiController::class, 'hapusBalasan'], $lp);
+$router->post('/diskusi/balasan/{id}/pilih', [DiskusiController::class, 'pilihJawaban'], $lp);
+
 // --- Guru ---
 $g = ['login', 'peran:guru,admin'];
 $gp = ['login', 'peran:guru,admin', 'csrf'];
