@@ -1134,3 +1134,10 @@ a.stat--tautan:hover{transform:translateY(-2px)}
   .pesan{padding:16px}
 }
 @media (max-width:1440px) and (min-width:821px){.nav-atas:has(a:nth-child(8)) a{padding:0 9px}.nav-atas:has(a:nth-child(8)) a .ic{display:none}}
+
+/* ---- Dokumen modul (v13) ---- */
+.bacaan-kartu{display:flex;gap:16px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.bacaan-kartu > div:nth-child(2){flex:1 1 260px;min-width:0}
+.bacaan-kartu h2{margin:0 0 2px}
+.bacaan-kartu p{margin:0}
+.bacaan-kartu .tombol-baris,.dokumen-kartu .tombol-baris{display:flex;gap:8px;flex-wrap:wrap}

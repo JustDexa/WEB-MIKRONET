@@ -100,6 +100,17 @@ final class SiswaController extends Kontroler
         Respon::berkas($b['jalan'], 'materi-' . $m['nomor'] . '.pdf', 'application/pdf');
     }
 
+    /** Bahan bacaan PDF untuk siswa (bukan modul ajar guru). */
+    public function bacaan(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $d = Modul::dokumen($m, 'bacaan');
+        if ($d['jalan'] === '') {
+            Respon::galat(404, 'Bahan bacaan untuk modul ini belum tersedia.');
+        }
+        Respon::berkas($d['jalan'], 'Bahan-Bacaan-Pertemuan-' . $m['nomor'] . '.pdf', 'application/pdf', isset($_GET['unduh']));
+    }
+
     public function materiProgres(array $p): void
     {
         $m = $this->modulTerbuka($p);
