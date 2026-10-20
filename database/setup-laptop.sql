@@ -100,6 +100,8 @@ CREATE TABLE modul (
   pretest_url VARCHAR(500) NULL,                    -- tidak dipakai lagi (pretest kini ada di menu Kuis); dibiarkan agar database lama tetap cocok
   game_folder VARCHAR(100) NULL,                    -- nama folder di public/games
   video_url VARCHAR(500) NULL,                      -- link video tambahan dari guru (YouTube atau https), tampil di langkah Materi
+  modul_ajar_berkas VARCHAR(255) NULL,              -- modul ajar (PDF, khusus guru) unggahan; kosong = database/content/modul-ajar-pN.pdf
+  bacaan_berkas VARCHAR(255) NULL,                  -- bahan bacaan siswa (PDF) unggahan; kosong = database/content/bacaan-pN.pdf
   diperbarui_pada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_modul_nomor ON modul (nomor);

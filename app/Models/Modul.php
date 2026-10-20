@@ -295,6 +295,33 @@ final class Modul
         return ['jalan' => is_file($contoh) ? $contoh : '', 'contoh' => true];
     }
 
+    /** Dokumen PDF per modul: 'ajar' (modul ajar, khusus guru) dan 'bacaan' (bahan bacaan siswa). */
+    public const DOKUMEN = [
+        'ajar' => ['kolom' => 'modul_ajar_berkas', 'bawaan' => 'modul-ajar-p', 'nama' => 'Modul ajar', 'unduh' => 'Modul-Ajar-Pertemuan-'],
+        'bacaan' => ['kolom' => 'bacaan_berkas', 'bawaan' => 'bacaan-p', 'nama' => 'Bahan bacaan', 'unduh' => 'Bahan-Bacaan-Pertemuan-'],
+    ];
+
+    /** Lokasi dokumen: unggahan guru lebih dulu, lalu berkas bawaan. sumber: 'unggah' | 'bawaan' | null. */
+    public static function dokumen(array $modul, string $jenis): array
+    {
+        $d = self::DOKUMEN[$jenis];
+        $nama = (string) ($modul[$d['kolom']] ?? '');
+        if ($nama !== '') {
+            $jalan = ROOT . '/storage/uploads/dokumen/' . basename($nama);
+            if (is_file($jalan)) {
+                return ['jalan' => $jalan, 'sumber' => 'unggah', 'ukuran' => filesize($jalan)];
+            }
+        }
+        $bawaan = ROOT . '/database/content/' . $d['bawaan'] . (int) $modul['nomor'] . '.pdf';
+        return is_file($bawaan) ? ['jalan' => $bawaan, 'sumber' => 'bawaan', 'ukuran' => filesize($bawaan)] : ['jalan' => '', 'sumber' => null, 'ukuran' => 0];
+    }
+
+    public static function setDokumen(int $id, string $jenis, ?string $nama): void
+    {
+        $kolom = self::DOKUMEN[$jenis]['kolom'];
+        DB::jalankan("UPDATE modul SET $kolom = ?, diperbarui_pada = ? WHERE id = ?", [$nama, sekarang(), $id]);
+    }
+
     /** Tambah modul baru di urutan berikutnya. Statusnya "terkunci" sampai guru/admin menerbitkannya. */
     public static function tambah(string $judul): int
     {

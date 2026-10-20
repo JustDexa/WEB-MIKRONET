@@ -175,6 +175,72 @@ final class KontenController extends Kontroler
         Respon::alihkan('/kelola/modul');
     }
 
+    // ---------- dokumen PDF: modul ajar (guru) dan bahan bacaan (siswa) ----------
+    private function jenisDokumen(array $p): string
+    {
+        $j = (string) ($p['jenis'] ?? '');
+        if (!isset(Modul::DOKUMEN[$j])) {
+            Respon::galat(404, 'Dokumen tidak dikenal.');
+        }
+        return $j;
+    }
+
+    public function dokumen(array $p): void
+    {
+        $m = $this->modul($p);
+        $j = $this->jenisDokumen($p);
+        $d = Modul::dokumen($m, $j);
+        if ($d['jalan'] === '') {
+            Respon::galat(404, Modul::DOKUMEN[$j]['nama'] . ' untuk modul ini belum ada.');
+        }
+        Respon::berkas($d['jalan'], Modul::DOKUMEN[$j]['unduh'] . $m['nomor'] . '.pdf', 'application/pdf', isset($_GET['unduh']));
+    }
+
+    public function unggahDokumen(array $p): void
+    {
+        $m = $this->modul($p);
+        $j = $this->jenisDokumen($p);
+        $nama = Modul::DOKUMEN[$j]['nama'];
+        $balik = '/kelola/modul/' . $m['id'];
+        $f = $_FILES['berkas'] ?? null;
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+            flash('galat', 'Unggahan gagal. Pastikan ukuran PDF tidak melebihi batas server (maks. 25 MB).');
+            Respon::alihkan($balik);
+        }
+        if ($f['size'] > 25 * 1024 * 1024 || strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'pdf'
+            || (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) !== 'application/pdf') {
+            flash('galat', 'Berkas harus PDF dan maksimal 25 MB. Dokumen Word disimpan sebagai PDF dulu.');
+            Respon::alihkan($balik);
+        }
+        $dir = ROOT . '/storage/uploads/dokumen';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        $baru = $j . '-p' . $m['nomor'] . '-' . bin2hex(random_bytes(6)) . '.pdf';
+        move_uploaded_file($f['tmp_name'], $dir . '/' . $baru);
+        $lama = (string) ($m[Modul::DOKUMEN[$j]['kolom']] ?? '');
+        if ($lama !== '') {
+            @unlink($dir . '/' . basename($lama));
+        }
+        Modul::setDokumen((int) $m['id'], $j, $baru);
+        flash('sukses', $nama . ' Modul ' . $m['nomor'] . ' diunggah.');
+        Respon::alihkan($balik);
+    }
+
+    public function hapusDokumen(array $p): void
+    {
+        $m = $this->modul($p);
+        $j = $this->jenisDokumen($p);
+        $lama = (string) ($m[Modul::DOKUMEN[$j]['kolom']] ?? '');
+        if ($lama !== '') {
+            @unlink(ROOT . '/storage/uploads/dokumen/' . basename($lama));
+        }
+        Modul::setDokumen((int) $m['id'], $j, null);
+        $sisa = Modul::dokumen(Modul::byId((int) $m['id']), $j);
+        flash('sukses', 'Unggahan dihapus. ' . ($sisa['sumber'] === 'bawaan' ? 'Sekarang memakai ' . mb_strtolower(Modul::DOKUMEN[$j]['nama']) . ' bawaan.' : 'Modul ini belum punya ' . mb_strtolower(Modul::DOKUMEN[$j]['nama']) . '.'));
+        Respon::alihkan('/kelola/modul/' . $m['id']);
+    }
+
     // ---------- simulasi ----------
     private const EKS_SIMULASI = ['html', 'htm', 'css', 'js', 'mjs', 'json', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'mp3', 'wav', 'ogg', 'mp4', 'webm', 'woff', 'woff2', 'ttf', 'otf', 'txt', 'md', 'wasm', 'pck', 'csv'];
 
