@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
-define('ASSET_VERSION', '1');
+define('ASSET_VERSION', '16');
 
 require ROOT . '/app/Core/Env.php';
 require ROOT . '/app/Core/DB.php';
