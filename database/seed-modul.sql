@@ -24,9 +24,14 @@ Merakit antena wajanbolic sesuai perhitungan dan prosedur keselamatan kerja.
 Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien.
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (6, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (7, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (8, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Konfigurasi dan pengujian VLAN pada MikroTik', 'Memisahkan jaringan guru dan siswa dengan VLAN pada satu router MikroTik (bridge VLAN filtering), menghubungkannya lagi lewat inter-VLAN routing dan DHCP per VLAN, lalu menguji dan memperbaiki gangguan sesuai SOP.', 'Menjelaskan konsep VLAN, broadcast domain, tag IEEE 802.1Q, serta perbedaan port access dan trunk.
+Merancang pembagian VLAN dan pengalamatan IP untuk kebutuhan jaringan sekolah.
+Mengonfigurasi bridge VLAN filtering dengan port access dan trunk pada MikroTik.
+Mengonfigurasi interface VLAN, IP gateway, dan DHCP server untuk setiap VLAN (inter-VLAN routing).
+Menguji pemisahan dan konektivitas antar-VLAN serta menganalisis hasilnya.
+Menganalisis dan memperbaiki gangguan konfigurasi VLAN sesuai SOP.', '2026-11-02', 'terbit', 'layers', 'simulasi-p5', '2026-10-31 00:00:00');
