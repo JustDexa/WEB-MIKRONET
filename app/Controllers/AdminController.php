@@ -158,6 +158,24 @@ final class AdminController extends Kontroler
         Respon::alihkan('/kelola/modul/' . $m['id']);
     }
 
+    /** Slide materi untuk guru: PDF yang dilihat siswa, atau PPT bawaan (database/content/materi-pN.pptx) untuk dibawakan di kelas. */
+    public function slide(array $p): void
+    {
+        $m = Modul::byId($this->id($p));
+        if (!$m) {
+            Respon::galat(404);
+        }
+        if (($p['bentuk'] ?? '') === 'pptx') {
+            Respon::berkas(ROOT . '/database/content/materi-p' . (int) $m['nomor'] . '.pptx', 'Slide-Pertemuan-' . $m['nomor'] . '.pptx',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation', true);
+        }
+        $b = Modul::berkasMateri($m);
+        if ($b['jalan'] === '' || $b['contoh']) {
+            Respon::galat(404);
+        }
+        Respon::berkas($b['jalan'], 'Slide-Pertemuan-' . $m['nomor'] . '.pdf', 'application/pdf', isset($_GET['unduh']));
+    }
+
     public function unggahMateri(array $p): void
     {
         $m = Modul::byId($this->id($p));

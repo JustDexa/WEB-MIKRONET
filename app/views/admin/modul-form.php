@@ -1,5 +1,6 @@
 <?php meta('judul', 'Edit Modul ' . $m['nomor']);
 $bawaanPdf = is_file(ROOT . '/database/content/materi-p' . (int) $m['nomor'] . '.pdf');
+$adaPpt = is_file(ROOT . '/database/content/materi-p' . (int) $m['nomor'] . '.pptx');
 $adaVideo = is_file(ROOT . '/public/assets/video/materi-p' . (int) $m['nomor'] . '.mp4');
 $adaData = KontenController::adaDataSiswa((int) $m['id']); ?>
 <?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin · Modul ' . $m['nomor'], 'judul' => $m['judul'], 'kembali' => ['/kelola/modul', 'Semua modul']]) ?>
@@ -35,6 +36,7 @@ $adaData = KontenController::adaDataSiswa((int) $m['id']); ?>
   <div>
     <section class="card"><h2>Slide materi (PDF)</h2>
       <p class="mini"><?= $m['materi_berkas'] ? 'Memakai PDF yang diunggah: ' . e($m['materi_berkas']) : ($bawaanPdf ? 'Memakai slide bawaan modul ini.' : 'Belum ada slide; siswa melihat PDF contoh.') ?></p>
+      <?php if ($m['materi_berkas'] || $bawaanPdf || $adaPpt): ?><div class="tombol-baris" style="margin-bottom:12px"><?php if ($m['materi_berkas'] || $bawaanPdf): ?><a class="btn btn--garis btn--kecil" href="<?= e(url('/kelola/modul/' . $m['id'] . '/slide/pdf')) ?>" target="_blank" rel="noopener">Lihat slide<span class="sr"> (tab baru)</span></a><?php endif; ?><?php if ($adaPpt): ?><a class="btn btn--garis btn--kecil" href="<?= e(url('/kelola/modul/' . $m['id'] . '/slide/pptx')) ?>">Unduh PPT</a><?php endif; ?></div><?php endif; ?>
       <form method="post" action="<?= e(url('/kelola/modul/' . $m['id'] . '/materi')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
         <div class="field"><label class="sr" for="materi">Berkas PDF materi</label><input class="input" id="materi" type="file" name="materi" accept="application/pdf,.pdf" required></div>
         <button class="btn btn--utama btn--penuh" type="submit">Unggah PDF</button>
