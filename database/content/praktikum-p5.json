@@ -1,0 +1,371 @@
+{
+ "judul": "Praktikum Pertemuan 5 · Konfigurasi dan Pengujian VLAN pada MikroTik",
+ "sub": "Pisahkan jaringan guru (VLAN 10) dan siswa (VLAN 20) di router kelompok dengan bridge VLAN filtering, hubungkan lagi lewat inter-VLAN routing, lalu uji trunk dengan kelompok tetangga. Peran bergilir: Operator Winbox, Konfigurator PC, Penguji, Pencatat.",
+ "durasi": "± 100 menit",
+ "tanpa_gambar": "Kerjakan langsung di Winbox router kelompok dan di PC.",
+ "tujuan": [
+  "Mengonfigurasi bridge VLAN filtering dengan port access dan trunk pada MikroTik.",
+  "Membuat interface VLAN, IP gateway, dan DHCP server untuk setiap VLAN (inter-VLAN routing).",
+  "Menguji pemisahan dan konektivitas antar-VLAN, lalu mencatat hasilnya apa adanya.",
+  "Menganalisis dan memperbaiki gangguan VLAN mengikuti SOP troubleshooting."
+ ],
+ "alat": [
+  "1 router MikroTik per kelompok (RouterOS v7) dan 1 router R-ISP milik guru",
+  "2 PC atau laptop (PC1 Guru, PC2 Siswa) dengan Winbox versi terbaru",
+  "3–4 kabel UTP straight",
+  "Kartu Panduan A (bergambar) atau B (ringkas), dan LKPD Pertemuan 5"
+ ],
+ "teori": [
+  {
+   "istilah": "VLAN",
+   "arti": "jaringan logis di atas perangkat fisik yang sama; setiap VLAN adalah broadcast domain sendiri."
+  },
+  {
+   "istilah": "Port access",
+   "arti": "port untuk satu VLAN; frame keluar tanpa tag. Dipakai untuk PC, printer, dan access point."
+  },
+  {
+   "istilah": "Port trunk",
+   "arti": "port yang membawa banyak VLAN sekaligus; frame diberi tag 802.1Q."
+  },
+  {
+   "istilah": "PVID",
+   "arti": "VLAN yang diberikan pada frame tanpa tag yang masuk ke sebuah port."
+  },
+  {
+   "istilah": "Bridge VLAN filtering",
+   "arti": "fitur bridge MikroTik yang menerapkan aturan tagged, untagged, dan PVID di setiap port."
+  },
+  {
+   "istilah": "Inter-VLAN routing",
+   "arti": "router meneruskan paket antar-VLAN lewat interface VLAN yang diberi IP gateway."
+  }
+ ],
+ "topologi": {
+  "gambar": "p5-01.png",
+  "alt": "Router kelompok terhubung ke R-ISP lewat ether1, PC1 Guru di ether2 (VLAN 10), PC2 Siswa di ether3 (VLAN 20), dan ether4 trunk ke router kelompok tetangga",
+  "kolom": [
+   "Interface",
+   "Peran",
+   "VLAN",
+   "Alamat IP"
+  ],
+  "baris": [
+   [
+    "ether1",
+    "WAN ke R-ISP",
+    "—",
+    "DHCP client"
+   ],
+   [
+    "ether2",
+    "port access PC1 Guru",
+    "10 (untagged)",
+    "—"
+   ],
+   [
+    "ether3",
+    "port access PC2 Siswa",
+    "20 (untagged)",
+    "—"
+   ],
+   [
+    "ether4",
+    "port trunk ke kelompok tetangga",
+    "10, 20 (tagged)",
+    "—"
+   ],
+   [
+    "vlan10-guru",
+    "gateway VLAN 10",
+    "10",
+    "192.168.10.1/24"
+   ],
+   [
+    "vlan20-siswa",
+    "gateway VLAN 20",
+    "20",
+    "192.168.20.1/24"
+   ]
+  ],
+  "catatan": "Aktifkan VLAN Filtering paling akhir dan selalu nyalakan Safe Mode di Winbox. Kalau akses ke router hilang, Safe Mode membatalkan perubahan otomatis."
+ },
+ "tahap": [
+  {
+   "judul": "Tahap A · Persiapan (10 menit)",
+   "langkah": [
+    {
+     "judul": "Reset router tanpa konfigurasi bawaan",
+     "isi": "Login Winbox lewat MAC address, lalu reset router tanpa konfigurasi default supaya tidak ada bridge atau DHCP bawaan yang mengganggu.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/system reset-configuration no-defaults=yes"
+    },
+    {
+     "judul": "Sambungkan kabel sesuai topologi",
+     "isi": "ether1 ke R-ISP, PC1 Guru ke ether2, PC2 Siswa ke ether3. ether4 dibiarkan dulu, dipakai di Tahap F untuk uji trunk.",
+     "gambar": [
+      "p5-01.png"
+     ],
+     "cek": [
+      "Lampu port ether1, ether2, dan ether3 menyala.",
+      "Semua anggota tahu perannya di putaran ini."
+     ]
+    },
+    {
+     "judul": "Login ulang dan nyalakan Safe Mode",
+     "isi": "Setelah router menyala, login lagi lewat MAC address. Klik tombol Safe Mode di kiri atas Winbox sampai berwarna. Biarkan menyala selama konfigurasi.",
+     "gambar": []
+    },
+    {
+     "judul": "Siapkan internet dari R-ISP",
+     "isi": "Router kelompok meminta IP dari R-ISP lewat ether1 dan membuat NAT supaya PC di belakangnya bisa ke internet.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip dhcp-client add interface=ether1\n/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade",
+     "cek": [
+      "IP > DHCP Client: ether1 berstatus bound dan mendapat IP."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap B · Uji awal tanpa VLAN (10 menit)",
+   "langkah": [
+    {
+     "judul": "Buat bridge biasa",
+     "isi": "Buat bridge1 tanpa VLAN, lalu masukkan ether2 dan ether3 ke dalamnya. Ini kondisi jaringan sekolah sebelum dipisah.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface bridge add name=bridge1 vlan-filtering=no\n/interface bridge port\nadd bridge=bridge1 interface=ether2\nadd bridge=bridge1 interface=ether3"
+    },
+    {
+     "judul": "Buktikan kedua PC saling terlihat",
+     "isi": "Isi IP statis PC1 = 192.168.50.11/24 dan PC2 = 192.168.50.12/24, lalu ping dari PC1 ke PC2. Catat hasilnya di LKPD bagian B kolom \"Sebelum VLAN\".",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping 192.168.50.12",
+     "cek": [
+      "Ping PC1 ke PC2 berhasil (Reply).",
+      "Hasil sudah dicatat di LKPD."
+     ]
+    },
+    {
+     "judul": "Kembalikan PC ke DHCP",
+     "isi": "Ubah IP kedua PC kembali ke Obtain an IP address automatically. Mulai tahap berikutnya, IP diberikan DHCP server tiap VLAN.",
+     "gambar": []
+    }
+   ]
+  },
+  {
+   "judul": "Tahap C · Praktik 1: Bridge VLAN filtering (30 menit)",
+   "langkah": [
+    {
+     "judul": "Atur port access dan trunk",
+     "isi": "Di Bridge > Ports, ubah ether2 menjadi PVID 10 dan ether3 menjadi PVID 20 dengan frame types hanya untagged. Tambahkan ether4 sebagai trunk yang hanya menerima frame bertag.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface bridge port\nset [find interface=ether2] pvid=10 frame-types=admit-only-untagged-and-priority-tagged\nset [find interface=ether3] pvid=20 frame-types=admit-only-untagged-and-priority-tagged\nadd bridge=bridge1 interface=ether4 frame-types=admit-only-vlan-tagged"
+    },
+    {
+     "judul": "Isi tabel Bridge VLAN",
+     "isi": "Di Bridge > VLANs, buat satu baris per VLAN. bridge1 dan ether4 menjadi tagged, port PC menjadi untagged.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface bridge vlan\nadd bridge=bridge1 vlan-ids=10 tagged=bridge1,ether4 untagged=ether2\nadd bridge=bridge1 vlan-ids=20 tagged=bridge1,ether4 untagged=ether3",
+     "tabel": {
+      "kolom": [
+       "VLAN ID",
+       "Tagged",
+       "Untagged"
+      ],
+      "baris": [
+       [
+        "10",
+        "bridge1, ether4",
+        "ether2"
+       ],
+       [
+        "20",
+        "bridge1, ether4",
+        "ether3"
+       ]
+      ]
+     },
+     "catatan": "bridge1 wajib ikut tagged. Tanpa itu, router tidak bisa menjadi gateway VLAN tersebut."
+    },
+    {
+     "judul": "Periksa sebelum lanjut",
+     "isi": "Tampilkan tabel VLAN dan port, lalu cocokkan dengan rancangan di LKPD bagian A. VLAN Filtering BELUM diaktifkan.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface bridge vlan print\n/interface bridge port print",
+     "cek": [
+      "PVID ether2 = 10 dan ether3 = 20.",
+      "bridge1 tercantum tagged di VLAN 10 dan 20."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap D · Praktik 2: Inter-VLAN routing (25 menit)",
+   "langkah": [
+    {
+     "judul": "Buat interface VLAN dan IP gateway",
+     "isi": "Interface VLAN dibuat di atas bridge1. IP di interface inilah yang menjadi gateway tiap VLAN.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface vlan\nadd name=vlan10-guru interface=bridge1 vlan-id=10\nadd name=vlan20-siswa interface=bridge1 vlan-id=20\n/ip address\nadd address=192.168.10.1/24 interface=vlan10-guru\nadd address=192.168.20.1/24 interface=vlan20-siswa"
+    },
+    {
+     "judul": "Buat DHCP server per VLAN",
+     "isi": "Satu pool dan satu DHCP server untuk setiap interface VLAN. Bisa juga lewat IP > DHCP Server > DHCP Setup.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip pool\nadd name=pool-guru ranges=192.168.10.11-192.168.10.100\nadd name=pool-siswa ranges=192.168.20.11-192.168.20.200\n/ip dhcp-server\nadd name=dhcp-guru interface=vlan10-guru address-pool=pool-guru\nadd name=dhcp-siswa interface=vlan20-siswa address-pool=pool-siswa\n/ip dhcp-server network\nadd address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8\nadd address=192.168.20.0/24 gateway=192.168.20.1 dns-server=8.8.8.8"
+    },
+    {
+     "judul": "Aktifkan VLAN Filtering (langkah terakhir)",
+     "isi": "Pastikan Safe Mode masih menyala, lalu aktifkan VLAN Filtering di bridge1. Kalau Winbox putus dan tidak bisa masuk lagi, tunggu Safe Mode membatalkan perubahan, lalu periksa ulang tabel VLAN.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface bridge set bridge1 vlan-filtering=yes"
+    },
+    {
+     "judul": "Uji dan catat hasil",
+     "isi": "Di kedua PC jalankan ipconfig /renew, lalu lakukan pengujian berikut dan catat di LKPD bagian B. Kalau semua sesuai, matikan Safe Mode supaya konfigurasi tersimpan.",
+     "gambar": [],
+     "kode_label": "CMD",
+     "kode": "ipconfig /renew\nipconfig\nping 192.168.10.1\nping 192.168.20.11\nping 8.8.8.8\ntracert 192.168.10.11",
+     "tabel": {
+      "kolom": [
+       "Pengujian",
+       "Hasil yang diharapkan"
+      ],
+      "baris": [
+       [
+        "IP PC1",
+        "192.168.10.x, gateway 192.168.10.1"
+       ],
+       [
+        "IP PC2",
+        "192.168.20.x, gateway 192.168.20.1"
+       ],
+       [
+        "Ping PC1 ke PC2",
+        "berhasil lewat router"
+       ],
+       [
+        "Ping PC2 ke 8.8.8.8",
+        "berhasil (NAT)"
+       ],
+       [
+        "Hop pertama tracert PC2 ke PC1",
+        "192.168.20.1"
+       ]
+      ]
+     },
+     "cek": [
+      "PC1 dan PC2 menerima IP dari VLAN masing-masing.",
+      "Ping antar-VLAN dan ke internet berhasil.",
+      "Screenshot Bridge > VLANs dan ipconfig kedua PC sudah diambil."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap E · Troubleshooting sesuai SOP (15 menit)",
+   "langkah": [
+    {
+     "judul": "Terima gangguan dari guru",
+     "isi": "Guru menyisipkan satu gangguan di router kelompokmu. Jangan langsung menebak: catat gejalanya dulu.",
+     "gambar": []
+    },
+    {
+     "judul": "Telusuri dari lapisan bawah",
+     "isi": "Periksa berurutan: kabel dan link, port bridge dan PVID, tabel Bridge VLAN, interface VLAN dan IP, DHCP server, lalu NAT dan firewall. Ubah satu hal setiap kali, lalu uji ulang.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface bridge port print\n/interface bridge vlan print\n/ip address print\n/ip dhcp-server print\n/ip firewall nat print"
+    },
+    {
+     "judul": "Dokumentasikan",
+     "isi": "Tulis gejala, penyebab, dan langkah perbaikan di LKPD bagian C nomor 3.",
+     "gambar": [],
+     "cek": [
+      "Gangguan ditemukan dan diperbaiki.",
+      "Gejala, penyebab, dan solusi tercatat."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap F · Uji trunk antarkelompok (10 menit)",
+   "langkah": [
+    {
+     "judul": "Sambungkan ether4 dua kelompok",
+     "isi": "Dua kelompok bertetangga menyambungkan ether4 masing-masing dengan satu kabel. Kelompok A menonaktifkan DHCP server VLAN 10 miliknya.",
+     "gambar": [],
+     "kode_label": "Terminal kelompok A",
+     "kode": "/ip dhcp-server disable dhcp-guru"
+    },
+    {
+     "judul": "Buktikan VLAN lewat trunk",
+     "isi": "PC1 kelompok A menjalankan ipconfig /renew. Kalau trunk benar, PC1 kelompok A menerima IP 192.168.10.x dari DHCP kelompok B. PC VLAN 20 tidak boleh ikut menerima IP VLAN 10.",
+     "gambar": [],
+     "kode_label": "CMD PC1 kelompok A",
+     "kode": "ipconfig /renew\nipconfig",
+     "cek": [
+      "PC1 kelompok A mendapat IP dari kelompok B.",
+      "Hasil dicatat di LKPD bagian B.2.",
+      "DHCP kelompok A diaktifkan lagi, kabel trunk dilepas."
+     ]
+    },
+    {
+     "judul": "Ekspor konfigurasi lalu rapikan",
+     "isi": "Simpan konfigurasi untuk diunggah di langkah Pengumpulan, lalu download berkasnya dari menu Files. Setelah semua bukti tersimpan, reset router dan rapikan kabel.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/export file=kelompokX"
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Isolasi VLAN siswa dari VLAN guru dengan firewall filter, tetapi tetap izinkan akses ke satu server (misalnya 192.168.10.5). Ingat urutan: accept established/related, accept server, lalu drop sisanya.",
+  "Tambahkan VLAN 30 untuk WiFi tamu (192.168.30.0/24) yang hanya boleh ke internet, tidak boleh ke VLAN 10 dan 20.",
+  "Rancang VLAN untuk seluruh gedung sekolah dalam satu halaman: ruangan, jumlah host, VLAN ID, subnet, dan gateway."
+ ],
+ "masalah": [
+  [
+   "PC menerima IP dari VLAN yang salah",
+   "PVID port salah",
+   "Bridge > Ports: periksa PVID, sesuaikan dengan rancangan"
+  ],
+  [
+   "PC mendapat 169.254.x.x",
+   "bridge1 tidak tagged; DHCP server di interface yang salah; kabel di port yang salah",
+   "Periksa tabel Bridge VLAN, interface DHCP server, dan port fisik"
+  ],
+  [
+   "Winbox putus setelah VLAN Filtering aktif",
+   "Port yang dipakai Winbox keluar dari VLAN yang benar",
+   "Pakai Safe Mode; masuk lewat ether1 atau MAC; periksa PVID"
+  ],
+  [
+   "Ping antar-VLAN gagal",
+   "Interface VLAN belum punya IP; gateway PC salah; firewall memblokir",
+   "Periksa IP > Addresses, ipconfig PC, dan firewall chain forward"
+  ],
+  [
+   "VLAN tidak sampai ke kelompok lain",
+   "VLAN belum tagged di ether4 pada salah satu router",
+   "Periksa tabel Bridge VLAN kedua router"
+  ],
+  [
+   "Antar-VLAN bisa, internet tidak",
+   "NAT masquerade atau DHCP client ether1 bermasalah",
+   "Periksa IP > DHCP Client dan Firewall > NAT"
+  ]
+ ]
+}
