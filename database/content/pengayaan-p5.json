@@ -1,0 +1,88 @@
+{
+ "judul": "Pengayaan Pertemuan 5 · Mengamankan dan Mengembangkan VLAN",
+ "petunjuk": "Soal tantangan untuk kamu yang sudah tuntas. Boleh membuka catatan dan materi. Pilihan ganda dinilai otomatis; uraian dinilai gurumu.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Aturan firewall forward dibaca dari atas ke bawah. Mengapa aturan accept established,related diletakkan paling atas?",
+   "opsi": [
+    "Supaya NAT aktif",
+    "Supaya balasan koneksi yang sah tidak ikut terblokir oleh aturan drop di bawahnya",
+    "Supaya DHCP berjalan",
+    "Supaya VLAN ID tidak bentrok"
+   ],
+   "kunci": 1,
+   "bahas": "Balasan dari koneksi yang sudah diizinkan harus lolos sebelum aturan drop.",
+   "topik": "Firewall"
+  },
+  {
+   "id": "pg2",
+   "soal": "VLAN tamu hanya boleh ke internet. Aturan yang paling tepat adalah …",
+   "opsi": [
+    "Drop in-interface=vlan30-tamu out-interface=ether1",
+    "Drop in-interface=vlan30-tamu dst-address=192.168.0.0/16",
+    "Accept semua dari vlan30-tamu",
+    "Hapus NAT"
+   ],
+   "kunci": 1,
+   "bahas": "Blokir tujuan jaringan lokal, biarkan tujuan lain (internet) lewat NAT.",
+   "topik": "VLAN tamu"
+  },
+  {
+   "id": "pg3",
+   "soal": "Jumlah VLAN ID yang dapat dipakai menurut 802.1Q adalah sekitar …",
+   "opsi": [
+    "16",
+    "256",
+    "4094",
+    "65535"
+   ],
+   "kunci": 2,
+   "bahas": "VLAN ID 12 bit: 1–4094 bisa dipakai (0 dan 4095 dicadangkan).",
+   "topik": "Tag 802.1Q"
+  },
+  {
+   "id": "pg4",
+   "soal": "Lab siswa butuh 36 host. Prefix paling hemat untuk VLAN lab adalah …",
+   "opsi": [
+    "/27",
+    "/26",
+    "/24",
+    "/28"
+   ],
+   "kunci": 1,
+   "bahas": "/27 hanya 30 host; /26 memberi 62 host.",
+   "topik": "Pengalamatan VLAN"
+  },
+  {
+   "id": "pg5",
+   "soal": "Mengapa VLAN manajemen (khusus akses router/switch) dianjurkan?",
+   "opsi": [
+    "Mempercepat internet",
+    "Supaya hanya admin di VLAN itu yang bisa mengakses perangkat jaringan",
+    "Supaya DHCP lebih cepat",
+    "Supaya tidak perlu trunk"
+   ],
+   "kunci": 1,
+   "bahas": "Memisahkan akses manajemen mengurangi risiko perangkat diubah dari VLAN siswa.",
+   "topik": "Keamanan VLAN"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tulis aturan firewall filter (RouterOS) untuk: VLAN siswa tidak boleh ke VLAN guru, kecuali ke server e-learning 192.168.10.5 port 80 dan 443. Jelaskan urutannya.",
+   "kunci": "add chain=forward connection-state=established,related action=accept; add chain=forward in-interface=vlan20-siswa dst-address=192.168.10.5 protocol=tcp dst-port=80,443 action=accept; add chain=forward in-interface=vlan20-siswa out-interface=vlan10-guru action=drop. Urutan: izinkan balasan, izinkan layanan khusus, blokir sisanya.",
+   "maks": 25,
+   "topik": "Firewall"
+  },
+  {
+   "id": "u2",
+   "soal": "Rancang VLAN untuk seluruh sekolah (minimal 5 ruangan) lengkap dengan VLAN ID, jumlah host, network/prefix, dan gateway. Jelaskan VLAN mana yang perlu diisolasi.",
+   "kunci": "Contoh: 10 guru /26, 20 lab1 /26, 21 lab2 /26, 30 tamu /24, 40 CCTV /27, 99 manajemen /28. Isolasi tamu, CCTV, dan manajemen dari siswa.",
+   "maks": 25,
+   "topik": "Rancangan VLAN"
+  }
+ ]
+}
