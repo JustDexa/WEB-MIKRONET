@@ -1,0 +1,114 @@
+{
+ "judul": "Remidi Pertemuan 5 · VLAN pada MikroTik",
+ "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Dalam analogi gedung bertingkat, VLAN diibaratkan sebagai …",
+   "opsi": [
+    "Lift barang",
+    "Lantai gedung",
+    "Resepsionis",
+    "Kabel listrik"
+   ],
+   "kunci": 1,
+   "bahas": "Setiap lantai terpisah seperti VLAN; lift = trunk; resepsionis = router.",
+   "topik": "Konsep VLAN"
+  },
+  {
+   "id": "pg2",
+   "soal": "PC1 Guru disambung ke ether2. Jenis port ether2 seharusnya …",
+   "opsi": [
+    "Trunk",
+    "Access VLAN 10",
+    "Access VLAN 20",
+    "WAN"
+   ],
+   "kunci": 1,
+   "bahas": "PC hanya butuh satu VLAN, jadi port-nya access dengan PVID 10.",
+   "topik": "Access dan trunk"
+  },
+  {
+   "id": "pg3",
+   "soal": "Kabel dari router kelompok A ke router kelompok B membawa VLAN 10 dan 20. Port ether4 harus …",
+   "opsi": [
+    "Access VLAN 10",
+    "Trunk dengan VLAN 10 dan 20 tagged",
+    "Dimatikan",
+    "Diberi IP 192.168.10.1"
+   ],
+   "kunci": 1,
+   "bahas": "Satu kabel membawa banyak VLAN, berarti trunk dengan tag.",
+   "topik": "Access dan trunk"
+  },
+  {
+   "id": "pg4",
+   "soal": "PC dengan IP 192.168.20.35/24 kemungkinan berada di VLAN …",
+   "opsi": [
+    "10",
+    "20",
+    "30",
+    "1"
+   ],
+   "kunci": 1,
+   "bahas": "Rancangan praktik: VLAN 20 memakai 192.168.20.0/24.",
+   "topik": "Pengalamatan VLAN"
+  },
+  {
+   "id": "pg5",
+   "soal": "Gateway yang benar untuk PC di VLAN 10 adalah …",
+   "opsi": [
+    "192.168.20.1",
+    "192.168.10.1",
+    "8.8.8.8",
+    "192.168.10.255"
+   ],
+   "kunci": 1,
+   "bahas": "Gateway VLAN 10 adalah IP interface vlan10-guru.",
+   "topik": "Inter-VLAN routing"
+  },
+  {
+   "id": "pg6",
+   "soal": "Di Winbox, tagged dan untagged tiap VLAN diatur di …",
+   "opsi": [
+    "IP > Addresses",
+    "Bridge > VLANs",
+    "IP > Routes",
+    "System > Identity"
+   ],
+   "kunci": 1,
+   "bahas": "Tabel Bridge VLAN menentukan port tagged dan untagged per VLAN ID.",
+   "topik": "Bridge VLAN filtering"
+  },
+  {
+   "id": "pg7",
+   "soal": "PC2 menerima IP 192.168.10.x padahal seharusnya VLAN 20. Penyebab paling mungkin adalah …",
+   "opsi": [
+    "NAT terhapus",
+    "PVID ether3 salah diisi 10",
+    "DNS salah",
+    "Kabel ether1 lepas"
+   ],
+   "kunci": 1,
+   "bahas": "Frame tanpa tag dari PC2 masuk ke VLAN sesuai PVID port.",
+   "topik": "Troubleshooting"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tuliskan urutan langkah membuat dua VLAN dengan bridge VLAN filtering di MikroTik, dari membuat bridge sampai mengaktifkan vlan-filtering. Jelaskan mengapa vlan-filtering diaktifkan paling akhir.",
+   "kunci": "Bridge → port + PVID → tabel Bridge VLAN (bridge1 tagged) → interface VLAN + IP → DHCP → vlan-filtering=yes. Terakhir karena langsung menerapkan aturan dan bisa memutus akses Winbox; pakai Safe Mode.",
+   "maks": 15,
+   "topik": "Bridge VLAN filtering"
+  },
+  {
+   "id": "u2",
+   "soal": "Ping PC1 (VLAN 10) ke PC2 (VLAN 20) gagal, padahal keduanya sudah mendapat IP yang benar. Sebutkan dua hal yang kamu periksa dan alasannya.",
+   "kunci": "Gateway di ipconfig kedua PC (harus .1 VLAN masing-masing) dan IP di interface vlan10-guru/vlan20-siswa; juga firewall chain forward yang mungkin memblokir.",
+   "maks": 15,
+   "topik": "Inter-VLAN routing"
+  }
+ ]
+}

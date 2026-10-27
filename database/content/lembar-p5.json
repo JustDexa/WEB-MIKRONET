@@ -1,0 +1,175 @@
+{
+ "judul": "LKPD Pertemuan 5 · VLAN pada MikroTik",
+ "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "tujuan": [
+  "Menjelaskan konsep VLAN, broadcast domain, tag 802.1Q, port access dan trunk.",
+  "Menganalisis konfigurasi bridge VLAN filtering dan inter-VLAN routing.",
+  "Menganalisis gangguan VLAN dan keamanan antar-VLAN."
+ ],
+ "poin_pg": 4,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Tujuan utama VLAN adalah …",
+   "opsi": [
+    "Menambah kecepatan internet",
+    "Membagi satu switch fisik menjadi beberapa broadcast domain logis",
+    "Mengganti fungsi router",
+    "Memperpanjang jarak kabel UTP",
+    "Menghemat listrik"
+   ],
+   "kunci": 1,
+   "bahas": "VLAN memecah broadcast domain sehingga satu perangkat fisik bisa dipakai untuk beberapa jaringan logis.",
+   "topik": "Konsep VLAN"
+  },
+  {
+   "id": "pg2",
+   "soal": "Port yang menghubungkan PC ke satu VLAN disebut …",
+   "opsi": [
+    "Trunk",
+    "Uplink",
+    "Port mirror",
+    "Port access",
+    "Port console"
+   ],
+   "kunci": 3,
+   "bahas": "Port access hanya anggota satu VLAN dan mengirim frame tanpa tag.",
+   "topik": "Access dan trunk"
+  },
+  {
+   "id": "pg3",
+   "soal": "Port yang membawa beberapa VLAN sekaligus dalam satu kabel disebut …",
+   "opsi": [
+    "Trunk",
+    "Access",
+    "Bridge",
+    "Loopback",
+    "WAN"
+   ],
+   "kunci": 0,
+   "bahas": "Trunk membawa banyak VLAN dengan tag 802.1Q.",
+   "topik": "Access dan trunk"
+  },
+  {
+   "id": "pg4",
+   "soal": "Standar pemberian tag VLAN pada frame Ethernet adalah …",
+   "opsi": [
+    "IEEE 802.3",
+    "IEEE 802.11",
+    "IEEE 802.1Q",
+    "IEEE 802.1X",
+    "IEEE 802.15"
+   ],
+   "kunci": 2,
+   "bahas": "IEEE 802.1Q menyisipkan tag 4 byte berisi VLAN ID.",
+   "topik": "Tag 802.1Q"
+  },
+  {
+   "id": "pg5",
+   "soal": "PVID pada port bridge MikroTik berfungsi untuk …",
+   "opsi": [
+    "Membatasi bandwidth",
+    "Memberi IP ke PC",
+    "Mengaktifkan PoE",
+    "Menyimpan konfigurasi",
+    "Menentukan VLAN bagi frame tanpa tag yang masuk ke port"
+   ],
+   "kunci": 4,
+   "bahas": "Frame tanpa tag dari PC dimasukkan ke VLAN sesuai PVID port.",
+   "topik": "PVID"
+  },
+  {
+   "id": "pg6",
+   "soal": "Agar router dapat menjadi gateway VLAN pada bridge VLAN filtering, bridge1 harus …",
+   "opsi": [
+    "Dimatikan",
+    "Dimasukkan sebagai tagged pada setiap VLAN",
+    "Diberi PVID 1",
+    "Dijadikan DHCP client",
+    "Dihapus"
+   ],
+   "kunci": 1,
+   "bahas": "bridge1 yang tagged membuat interface VLAN di atas bridge menerima frame VLAN tersebut.",
+   "topik": "Bridge VLAN filtering"
+  },
+  {
+   "id": "pg7",
+   "soal": "PC di VLAN 10 dan VLAN 20 tidak bisa saling ping sebelum inter-VLAN routing dibuat karena …",
+   "opsi": [
+    "Kabelnya rusak",
+    "DNS belum diisi",
+    "Keduanya berada di jaringan dan broadcast domain yang berbeda",
+    "Firewall default memblokir",
+    "PC belum di-restart"
+   ],
+   "kunci": 2,
+   "bahas": "Beda VLAN berarti beda jaringan; perlu router (gateway) untuk menyeberang.",
+   "topik": "Inter-VLAN routing"
+  },
+  {
+   "id": "pg8",
+   "soal": "Langkah yang sebaiknya dilakukan paling akhir agar akses ke router tidak hilang adalah …",
+   "opsi": [
+    "Membuat IP address",
+    "Membuat DHCP server",
+    "Membuat NAT",
+    "Mengaktifkan vlan-filtering",
+    "Membuat bridge"
+   ],
+   "kunci": 3,
+   "bahas": "vlan-filtering langsung menerapkan aturan VLAN; aktifkan terakhir dengan Safe Mode.",
+   "topik": "Bridge VLAN filtering"
+  },
+  {
+   "id": "pg9",
+   "soal": "Sebuah PC mendapat IP 169.254.10.5. Artinya …",
+   "opsi": [
+    "PC terhubung ke VLAN guru",
+    "PC tidak menerima IP dari DHCP server",
+    "Internet berjalan normal",
+    "PC berada di VLAN 20",
+    "PC menjadi gateway"
+   ],
+   "kunci": 1,
+   "bahas": "169.254.x.x (APIPA) muncul bila DHCP server tidak membalas.",
+   "topik": "Troubleshooting"
+  },
+  {
+   "id": "pg10",
+   "soal": "Setelah inter-VLAN routing aktif, cara membatasi siswa agar tidak dapat mengakses VLAN guru adalah …",
+   "opsi": [
+    "Mematikan DHCP",
+    "Mengganti kabel",
+    "Menambahkan aturan firewall filter pada chain forward",
+    "Mengganti VLAN ID",
+    "Menghapus NAT"
+   ],
+   "kunci": 2,
+   "bahas": "Paket antar-VLAN lewat chain forward, jadi dibatasi dengan firewall filter.",
+   "topik": "Keamanan VLAN"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Sekolah memiliki ruang guru (20 PC), lab siswa (36 PC), dan WiFi tamu. Rancang tabel VLAN (ID, nama, network, gateway) dan jelaskan port mana yang menjadi access dan trunk bila ruang guru dan lab terhubung ke dua switch yang berbeda.",
+   "kunci": "VLAN 10 GURU 192.168.10.0/24 gw .1; VLAN 20 SISWA 192.168.20.0/24 gw .1; VLAN 30 TAMU 192.168.30.0/24 gw .1. Port ke PC dan AP = access; kabel antar-switch dan switch ke router = trunk membawa VLAN 10, 20, 30. Skor: tabel 10, access/trunk 6, alasan 4.",
+   "maks": 20,
+   "topik": "Rancangan VLAN"
+  },
+  {
+   "id": "u2",
+   "soal": "Setelah vlan-filtering diaktifkan, PC2 di VLAN 20 mendapat IP 169.254.x.x. Analisis dua kemungkinan penyebab dan langkah perbaikannya sesuai SOP.",
+   "kunci": "Penyebab: bridge1 tidak tagged di VLAN 20; DHCP server di interface yang salah; atau PVID ether3 bukan 20. Perbaikan berurutan: port fisik, PVID, tabel Bridge VLAN, interface DHCP, ipconfig /renew, dokumentasi. Skor: dua penyebab 8, langkah runtut 8, dokumentasi 4.",
+   "maks": 20,
+   "topik": "Troubleshooting"
+  },
+  {
+   "id": "u3",
+   "soal": "Jelaskan perbedaan VLAN yang hanya dipisah dengan VLAN yang dipisah lalu di-routing. Apa dampaknya terhadap keamanan, dan apa yang perlu ditambahkan agar data guru tetap aman?",
+   "kunci": "Hanya dipisah: tidak bisa saling berkomunikasi. Setelah di-routing: semua VLAN bisa saling terhubung, sehingga perlu firewall filter (accept established/related, izinkan layanan tertentu, drop sisanya). Skor: perbedaan 8, dampak 6, solusi firewall 6.",
+   "maks": 20,
+   "topik": "Keamanan VLAN"
+  }
+ ]
+}
