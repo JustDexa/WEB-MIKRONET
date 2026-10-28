@@ -296,3 +296,17 @@ CREATE TABLE lembar_akses (
   FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_lembar_akses ON lembar_akses (kelas_id, modul_id);
+
+-- Kuis diagnostik di awal pertemuan: 5 soal PG per modul, sekali kerja, langsung dinilai.
+CREATE TABLE diagnostik_jawaban (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  modul_id INT UNSIGNED NOT NULL,
+  siswa_id INT UNSIGNED NOT NULL,
+  jawaban TEXT NOT NULL,                            -- JSON: {"d1": "2", "d2": "0", ...}
+  benar INT NOT NULL DEFAULT 0,
+  jumlah_soal INT NOT NULL DEFAULT 5,
+  dibuat_pada DATETIME NOT NULL,
+  FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE,
+  FOREIGN KEY (siswa_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_diagnostik_modul_siswa ON diagnostik_jawaban (modul_id, siswa_id);
