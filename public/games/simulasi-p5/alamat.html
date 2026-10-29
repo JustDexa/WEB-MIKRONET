@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 2: Alamat dan Inter-VLAN Routing — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="alamat">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 2 dari 3</span>
+    <h1 class="hero-title">Alamat dan Inter-VLAN Routing</h1>
+    <p class="hero-desc">Setiap VLAN adalah jaringan sendiri dengan network, gateway, dan DHCP sendiri. Supaya VLAN bisa saling berkomunikasi, router meneruskan paket lewat <b>interface VLAN</b> yang diberi IP gateway.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Tebak VLAN dari alamat IP</h2>
+    <p class="section-note">VLAN 10 memakai 192.168.10.0/24 dan VLAN 20 memakai 192.168.20.0/24. Seret setiap alamat ke kotak yang tepat.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_ip">Kelompokkan kedelapan alamat IP.</li></ul></div>
+    <div class="sortir" id="srt-ip"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-ip" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-ip" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Gateway dan rentang DHCP</h2>
+    <p class="section-note">Isi rancangan untuk ruang guru (20 perangkat) dan lab siswa (36 PC). Gateway tidak boleh ikut dibagikan DHCP.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_gw">Isi gateway dan rentang DHCP yang benar untuk kedua VLAN.</li></ul></div>
+    <div class="tabel-gulir"><table class="tabel-isi">
+      <thead><tr><th>VLAN</th><th>Network</th><th>Gateway</th><th>Awal DHCP</th><th>Akhir DHCP</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="vlan-titik v10"></span>10 · GURU</th><td class="mono" data-label="Network">192.168.10.0/24</td>
+          <td data-label="Gateway"><label class="sr-only" for="gw-10">Gateway VLAN 10</label><input class="input mono" id="gw-10" inputmode="decimal" autocomplete="off" placeholder="192.168.10.?"></td>
+          <td data-label="Awal DHCP"><label class="sr-only" for="awal-10">Awal DHCP VLAN 10</label><input class="input mono" id="awal-10" inputmode="decimal" autocomplete="off"></td>
+          <td data-label="Akhir DHCP"><label class="sr-only" for="akhir-10">Akhir DHCP VLAN 10</label><input class="input mono" id="akhir-10" inputmode="decimal" autocomplete="off"></td></tr>
+        <tr><th scope="row"><span class="vlan-titik v20"></span>20 · SISWA</th><td class="mono" data-label="Network">192.168.20.0/24</td>
+          <td data-label="Gateway"><label class="sr-only" for="gw-20">Gateway VLAN 20</label><input class="input mono" id="gw-20" inputmode="decimal" autocomplete="off" placeholder="192.168.20.?"></td>
+          <td data-label="Awal DHCP"><label class="sr-only" for="awal-20">Awal DHCP VLAN 20</label><input class="input mono" id="awal-20" inputmode="decimal" autocomplete="off"></td>
+          <td data-label="Akhir DHCP"><label class="sr-only" for="akhir-20">Akhir DHCP VLAN 20</label><input class="input mono" id="akhir-20" inputmode="decimal" autocomplete="off"></td></tr>
+      </tbody></table></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-gw" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-gw" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Ping antar-VLAN berhasil atau gagal?</h2>
+    <p class="section-note">Pilih skenario lalu jalankan animasinya untuk melihat ke mana paket pergi. Setelah itu tentukan hasil setiap skenario.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_ping">Tentukan hasil ping untuk keempat skenario.</li></ul></div>
+    <div class="toolbar-baris">
+      <label class="sr-only" for="ping-skenario">Skenario</label>
+      <select class="input input-pendek" id="ping-skenario"><option value="1">Skenario 1</option><option value="2">Skenario 2</option><option value="3">Skenario 3</option><option value="4">Skenario 4</option></select>
+      <button class="btn btn-ghost" id="btn-ping-jalan" type="button">Jalankan ping</button>
+    </div>
+    <div class="panggung" id="pg-ping" aria-hidden="true"></div>
+    <p class="section-note" id="ping-info" aria-live="polite"></p>
+    <div id="ping-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-ping" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-ping" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Isian singkat</h2>
+    <p class="section-note">Ketik jawaban singkatnya. Huruf besar/kecil tidak berpengaruh.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_isian">Jawab keempat isian dengan benar.</li></ul></div>
+    <div id="isian-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-isian" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-isian" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m2-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m2-selesai" type="button" disabled>Selesai, lanjut ke Misi 3</button>
+  </div>
+  <p class="syarat" id="syarat-m2" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
