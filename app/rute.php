@@ -21,6 +21,8 @@ $sp = ['login', 'peran:siswa', 'csrf'];
 $router->get('/siswa', [SiswaController::class, 'beranda'], $s);
 $router->get('/modul', [SiswaController::class, 'daftarModul'], $s);
 $router->get('/modul/{id}', [SiswaController::class, 'detailModul'], $s);
+$router->get('/modul/{id}/diagnostik', [DiagnostikController::class, 'halaman'], $s);
+$router->post('/modul/{id}/diagnostik', [DiagnostikController::class, 'kumpul'], $sp);
 $router->get('/modul/{id}/materi', [SiswaController::class, 'materi'], $s);
 $router->get('/modul/{id}/materi/pdf', [SiswaController::class, 'materiPdf'], $s);
 $router->get('/modul/{id}/bacaan', [SiswaController::class, 'bacaan'], $s);
