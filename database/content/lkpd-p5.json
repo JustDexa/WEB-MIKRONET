@@ -1,0 +1,119 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 5",
+ "petunjuk": "Isi rancangan VLAN dan unggah bukti praktik kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas kelompok",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok",
+     "petunjuk": "Contoh: Kelompok 4"
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota dan peran",
+     "petunjuk": "Operator Winbox, Konfigurator PC, Penguji, Pencatat"
+    }
+   ]
+  },
+  {
+   "judul": "B. Rancangan VLAN",
+   "butir": [
+    {
+     "id": "rancangan",
+     "jenis": "paragraf",
+     "label": "Tabel rancangan VLAN kelompokmu",
+     "petunjuk": "Tulis per baris: VLAN ID, nama, port, jenis port, network, gateway, rentang DHCP. Contoh: 10 · GURU · ether2 · access · 192.168.10.0/24 · 192.168.10.1 · .11–.100"
+    }
+   ]
+  },
+  {
+   "judul": "C. Bukti praktik",
+   "butir": [
+    {
+     "id": "s_vlan",
+     "jenis": "berkas",
+     "label": "Screenshot Bridge > VLANs dan Bridge > Ports",
+     "petunjuk": "Terlihat PVID ether2 dan ether3 serta baris VLAN 10 dan 20 dengan bridge1 dan ether4 sebagai tagged.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "s_ipconfig",
+     "jenis": "berkas",
+     "label": "Screenshot ipconfig PC1 dan PC2",
+     "petunjuk": "PC1 mendapat 192.168.10.x dan PC2 mendapat 192.168.20.x.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "antar_vlan",
+     "jenis": "pilihan",
+     "label": "Hasil ping PC1 ke PC2 setelah inter-VLAN routing",
+     "opsi": [
+      "Berhasil",
+      "Gagal",
+      "Belum sempat diuji"
+     ]
+    },
+    {
+     "id": "s_ping",
+     "jenis": "berkas",
+     "label": "Screenshot ping antar-VLAN dan ping 8.8.8.8 dari PC2",
+     "maks_berkas": 2
+    },
+    {
+     "id": "trunk",
+     "jenis": "pilihan",
+     "label": "Uji trunk antarkelompok",
+     "opsi": [
+      "Berhasil, PC VLAN 10 mendapat IP dari kelompok pasangan",
+      "Gagal",
+      "Tidak dilakukan"
+     ]
+    },
+    {
+     "id": "f_export",
+     "jenis": "berkas",
+     "label": "Berkas .rsc hasil /export konfigurasi router",
+     "petunjuk": "Dari menu Files di Winbox, seret berkas kelompokX.rsc ke laptop lalu unggah di sini.",
+     "maks_berkas": 1,
+     "wajib": false
+    }
+   ]
+  },
+  {
+   "judul": "D. Troubleshooting",
+   "butir": [
+    {
+     "id": "gangguan",
+     "jenis": "paragraf",
+     "label": "Gangguan dari guru: gejala, penyebab, dan cara memperbaikinya"
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Rancangan VLAN lengkap dan benar (VLAN ID, port access/trunk, network, gateway, DHCP)",
+   "maks": 15
+  },
+  {
+   "kriteria": "Bridge VLAN filtering benar: PVID, tagged/untagged, bridge1 tagged, filtering aktif",
+   "maks": 25
+  },
+  {
+   "kriteria": "Inter-VLAN routing berjalan: IP per VLAN dari DHCP, ping antar-VLAN dan internet berhasil",
+   "maks": 25
+  },
+  {
+   "kriteria": "Troubleshooting sesuai SOP dan terdokumentasi",
+   "maks": 20
+  },
+  {
+   "kriteria": "Uji trunk, kelengkapan bukti, dan kerja sama kelompok",
+   "maks": 15
+  }
+ ]
+}

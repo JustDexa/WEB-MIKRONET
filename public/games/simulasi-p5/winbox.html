@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 3: Bridge VLAN di Winbox — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="winbox">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 3 dari 3</span>
+    <h1 class="hero-title">Bridge VLAN di Winbox</h1>
+    <p class="hero-desc">Di MikroTik, ether2, ether3, dan ether4 sudah dimasukkan ke <b>bridge1</b>. Sekarang atur PVID, isi tabel Bridge VLAN, lalu aktifkan VLAN filtering paling akhir dengan <b>Safe Mode</b> menyala.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Bridge › Ports</h2>
+    <p class="section-note">PC1 Guru di ether2 (VLAN 10), PC2 Siswa di ether3 (VLAN 20), dan ether4 menjadi trunk ke kelompok lain.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_port">Atur PVID dan Frame Types ketiga port.</li></ul></div>
+    <div class="wb-win"><div class="wb-title"><span>Bridge › Ports</span><span>▢ ✕</span></div>
+      <div class="wb-body"><div class="tabel-gulir"><table class="wb-tabel" id="wb-ports"></table></div>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-wb-port" type="button">Apply</button></div></div></div>
+    <ul class="cek-list" id="cek-wb-port" aria-live="polite" style="margin-top:12px"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Bridge › VLANs</h2>
+    <p class="section-note">Satu baris untuk setiap VLAN. Centang port yang <b>tagged</b> (membawa tag) dan yang <b>untagged</b> (port PC).</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_vlan">Isi tabel Bridge VLAN untuk VLAN 10 dan 20.</li></ul></div>
+    <div class="wb-win"><div class="wb-title"><span>Bridge › VLANs</span><span>▢ ✕</span></div>
+      <div class="wb-body"><div class="tabel-gulir"><table class="wb-tabel" id="wb-vlans"></table></div>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-wb-vlan" type="button">Apply</button></div></div></div>
+    <ul class="cek-list" id="cek-wb-vlan" aria-live="polite" style="margin-top:12px"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Safe Mode, lalu VLAN filtering</h2>
+    <p class="section-note">Aturan VLAN baru berlaku setelah VLAN filtering aktif. Kalau konfigurasi salah, akses ke router bisa hilang.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_filter">Aktifkan VLAN filtering dengan aman.</li></ul></div>
+    <div class="wb-win wb-kecil"><div class="wb-title"><span>Interface &lt;bridge1&gt;</span><span>▢ ✕</span></div>
+      <div class="wb-toolbar"><button class="wb-btn" id="btn-safe" type="button" aria-pressed="false">Safe Mode</button><span class="lampu mati" id="safe-lampu">Safe Mode mati</span></div>
+      <div class="wb-body">
+        <div class="wb-form"><label>Name</label><input class="wb-input" value="bridge1" readonly aria-label="Name">
+          <span></span><label class="wb-cek-satu" for="cb-filter"><input type="checkbox" id="cb-filter"> VLAN Filtering</label></div>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-filter" type="button">Apply</button></div>
+        <p class="wb-status" id="wb-status"></p></div></div>
+    <ul class="cek-list" id="cek-filter" aria-live="polite" style="margin-top:12px"></ul>
+    <div id="uji-hasil" hidden></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Kasus troubleshooting</h2>
+    <p class="section-note">Guru menyisipkan gangguan di router kelompok. Tentukan penyebab yang paling mungkin.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_kasus">Pecahkan keempat kasus.</li></ul></div>
+    <div id="kasus"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-kasus" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-kasus" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m3-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m3-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m3-selesai" type="button" disabled>Selesai, lihat hasil</button>
+  </div>
+  <p class="syarat" id="syarat-m3" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>

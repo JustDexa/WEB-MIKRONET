@@ -1,0 +1,7 @@
+{
+ "pertanyaan": [
+  "Mengapa PC di VLAN berbeda tidak dapat saling ping sebelum interface VLAN dibuat?",
+  "Kapan sebuah port harus dijadikan access, dan kapan dijadikan trunk? Beri contoh dari praktikmu.",
+  "Bagaimana VLAN dapat membantu menjaga keamanan data di sekolah kita, dan apa yang masih perlu ditambahkan?"
+ ]
+}

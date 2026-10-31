@@ -104,6 +104,7 @@ $router->get('/kelola/modul', [AdminController::class, 'modul'], $g);
 $router->get('/kelola/modul/{id}', [AdminController::class, 'formModul'], $g);
 $router->post('/kelola/modul/{id}', [AdminController::class, 'simpanModul'], $gp);
 $router->post('/kelola/modul/{id}/materi', [AdminController::class, 'unggahMateri'], $gp);
+$router->get('/kelola/modul/{id}/slide/{bentuk}', [AdminController::class, 'slide'], $g);
 $router->get('/kelola/modul/{id}/dokumen/{jenis}', [KontenController::class, 'dokumen'], $g);
 $router->post('/kelola/modul/{id}/dokumen/{jenis}', [KontenController::class, 'unggahDokumen'], $gp);
 $router->post('/kelola/modul/{id}/dokumen/{jenis}/hapus', [KontenController::class, 'hapusDokumen'], $gp);
