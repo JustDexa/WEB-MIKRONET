@@ -1,0 +1,59 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 3",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Router MikroTik memakai IP 192.168.88.1/24 di port LAN. Gateway yang diisi di PC klien adalah …",
+      "opsi": [
+        "192.168.88.0",
+        "192.168.88.1",
+        "192.168.88.255",
+        "192.168.1.1"
+      ],
+      "kunci": 1,
+      "bahas": "Gateway PC adalah IP router di network yang sama dengan PC.",
+      "topik": "Fungsi gateway"
+    },
+    {
+      "id": "d2",
+      "soal": "Network dengan prefix /24 punya berapa alamat host yang bisa dipakai?",
+      "opsi": [
+        "24",
+        "128",
+        "254",
+        "256"
+      ],
+      "kunci": 2,
+      "bahas": "/24 menyisakan 8 bit host: 2⁸ = 256 alamat, dikurangi network dan broadcast = 254.",
+      "topik": "Prefix dan jumlah host"
+    },
+    {
+      "id": "d3",
+      "soal": "Fungsi utama router adalah …",
+      "opsi": [
+        "Meneruskan paket antarnetwork yang berbeda",
+        "Menyimpan berkas bersama",
+        "Menguatkan sinyal kabel",
+        "Membagi colokan listrik"
+      ],
+      "kunci": 0,
+      "bahas": "Router memilih jalur dan meneruskan paket dari satu network ke network lain.",
+      "topik": "Fungsi router"
+    },
+    {
+      "id": "d4",
+      "soal": "Arti \"Request timed out\" pada hasil ping adalah …",
+      "opsi": [
+        "Ping berhasil, tetapi koneksinya lambat",
+        "Format alamat IP tujuan salah ketik",
+        "Komputer tujuan sedang mengunduh berkas",
+        "Tidak ada balasan dari tujuan dalam batas waktu, jadi koneksi belum tersambung"
+      ],
+      "kunci": 3,
+      "bahas": "Request timed out berarti paket balasan tidak datang. Cek kabel/link, IP, subnet mask, dan gateway.",
+      "topik": "Membaca hasil ping"
+    }
+  ]
+}

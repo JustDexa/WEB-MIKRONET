@@ -1,0 +1,59 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 4",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Hasil ping \"Reply from 192.168.1.2: bytes=32 time=3ms TTL=128\" artinya …",
+      "opsi": [
+        "Koneksi gagal",
+        "IP tujuan bentrok",
+        "Perangkat tujuan terhubung dan membalas",
+        "Sinyal terlalu lemah"
+      ],
+      "kunci": 2,
+      "bahas": "Reply berarti paket sampai dan tujuan membalas. time menunjukkan lama perjalanan bolak-balik.",
+      "topik": "Membaca hasil ping"
+    },
+    {
+      "id": "d2",
+      "soal": "Dari nilai sinyal berikut, mana yang paling kuat?",
+      "opsi": [
+        "-90 dBm",
+        "-80 dBm",
+        "-70 dBm",
+        "-60 dBm"
+      ],
+      "kunci": 3,
+      "bahas": "Satuan dBm bernilai negatif; makin mendekati nol makin kuat. -60 dBm lebih kuat dari -80 dBm.",
+      "topik": "Kekuatan sinyal (dBm)"
+    },
+    {
+      "id": "d3",
+      "soal": "Fungsi DHCP server adalah …",
+      "opsi": [
+        "Memberi alamat IP secara otomatis ke klien",
+        "Mengubah nama domain menjadi IP",
+        "Memblokir situs tertentu",
+        "Menguatkan sinyal Wi-Fi"
+      ],
+      "kunci": 0,
+      "bahas": "DHCP membagikan IP, subnet mask, gateway, dan DNS otomatis sehingga klien tidak perlu diisi manual.",
+      "topik": "Fungsi DHCP"
+    },
+    {
+      "id": "d4",
+      "soal": "Pada link wireless, perangkat yang memancarkan jaringan dan ditunggu sambungannya oleh perangkat lain disebut …",
+      "opsi": [
+        "Klien (station)",
+        "Access point",
+        "Repeater",
+        "Switch"
+      ],
+      "kunci": 1,
+      "bahas": "Access point memancarkan SSID; klien adalah perangkat yang menyambung ke access point.",
+      "topik": "Access point dan klien"
+    }
+  ]
+}
