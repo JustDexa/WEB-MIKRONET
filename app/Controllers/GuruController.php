@@ -127,6 +127,42 @@ final class GuruController extends Kontroler
             'tujuan' => $m ? Modul::tujuanDaftar($m) : [], 'khusus' => $m ? Modul::refleksiKhusus((int) $m['nomor']) : []]);
     }
 
+    /** Rekap kuis diagnostik satu kelas untuk satu modul: siapa perlu kartu bantuan, siapa siap tantangan. */
+    public function diagnostik(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $def = $m ? Diagnostik::definisi((int) $m['nomor']) : null;
+        $baris = [];
+        $topik = [];
+        if ($kelas && $m && $def) {
+            foreach (Kelas::anggota((int) $kelas['id']) as $s) {
+                $h = Diagnostik::ambil((int) $m['id'], (int) $s['id']);
+                $salah = $h ? Diagnostik::topikSalah($def, $h['jawaban_arr']) : [];
+                foreach ($salah as $t) {
+                    $topik[$t] = ($topik[$t] ?? 0) + 1;
+                }
+                $baris[] = ['siswa' => $s, 'hasil' => $h, 'salah' => $salah,
+                    'kategori' => $h ? Diagnostik::kategori((int) $h['benar'], (int) $h['jumlah_soal']) : null];
+            }
+            arsort($topik);
+        }
+        $this->tampil('guru/diagnostik', ['daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'def' => $def, 'baris' => $baris, 'topik' => $topik]);
+    }
+
+    /** Hapus jawaban diagnostik seorang siswa supaya ia bisa mengerjakan ulang. */
+    public function ulangDiagnostik(array $p): void
+    {
+        $h = Diagnostik::byId($this->id($p));
+        if (!$h) {
+            Respon::galat(404, 'Jawaban tidak ditemukan.');
+        }
+        $kelasId = (int) DB::nilai('SELECT kelas_id FROM kelas_anggota WHERE siswa_id = ?', [$h['siswa_id']]);
+        $this->kelasBoleh($kelasId);
+        Diagnostik::hapus((int) $h['id']);
+        flash('sukses', 'Kuis diagnostik dibuka lagi untuk siswa tersebut.');
+        Respon::alihkan('/guru/diagnostik');
+    }
+
     /** Buka/tutup LKPD satu modul untuk satu kelas. */
     public function aturLembar(array $p): void
     {

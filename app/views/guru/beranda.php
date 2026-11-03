@@ -45,6 +45,7 @@ $namaDepan = explode(' ', trim($pengguna['nama']))[0]; ?>
             <a class="btn btn--utama btn--kecil" href="<?= e(url('/guru/kemajuan' . $q)) ?>">Kemajuan</a>
             <a class="btn <?= $c['perluPraktik'] + $c['perluLkpd'] ? 'btn--kuning' : 'btn--garis' ?> btn--kecil" href="<?= e(url('/guru/penilaian' . $q)) ?>">Penilaian</a>
             <a class="btn btn--garis btn--kecil" href="<?= e(url('/guru/analisis' . $q)) ?>">Analisis</a>
+            <a class="btn btn--garis btn--kecil" href="<?= e(url('/guru/diagnostik' . $q)) ?>">Diagnostik</a>
             <a class="btn btn--garis btn--kecil" href="<?= e(url('/guru/refleksi' . $q)) ?>">Refleksi</a>
             <a class="btn btn--garis btn--kecil" href="<?= e(url('/kelola/kuis/hasil?k=' . $k['id'])) ?>">Nilai kuis</a>
           </div>
