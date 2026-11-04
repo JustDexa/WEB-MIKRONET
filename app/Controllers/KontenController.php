@@ -1,5 +1,5 @@
 <?php
-// Editor isi modul untuk guru dan admin: praktikum, pengumpulan, LKPD, refleksi, soal remidi, dan soal pengayaan.
+// Editor isi modul untuk guru dan admin: praktikum, pengumpulan, LKPD, refleksi, soal remidi, soal pengayaan, dan kuis diagnostik.
 // Juga unggah gambar praktikum, hapus modul, dan kelola folder simulasi (unggah ZIP khusus admin).
 final class KontenController extends Kontroler
 {
@@ -32,6 +32,7 @@ final class KontenController extends Kontroler
             ],
             'lembar' => ['terkumpul' => (int) DB::nilai("SELECT COUNT(*) FROM lembar_kerja WHERE modul_id = ? AND status = 'dikumpulkan'", [$id]) > 0],
             'remidi', 'pengayaan' => ['terkumpul' => Tindak::adaJawaban($id, $jenis)],
+            'diagnostik' => ['terkumpul' => Diagnostik::adaJawaban($id)],
             default => [],
         };
     }
@@ -142,7 +143,7 @@ final class KontenController extends Kontroler
     // ---------- hapus modul ----------
     public static function adaDataSiswa(int $modulId): bool
     {
-        foreach (['modul_siswa', 'lkpd_pengumpulan', 'lembar_kerja'] as $t) {
+        foreach (['modul_siswa', 'lkpd_pengumpulan', 'lembar_kerja', 'diagnostik_jawaban'] as $t) {
             if ((int) DB::nilai("SELECT COUNT(*) FROM $t WHERE modul_id = ?", [$modulId]) > 0) {
                 return true;
             }

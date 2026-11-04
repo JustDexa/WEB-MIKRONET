@@ -18,6 +18,7 @@ final class KontenValidasi
             'praktikum' => $v->praktikum($data),
             'lkpd' => $v->lkpd($data),
             'lembar', 'remidi', 'pengayaan' => $v->soal($data, $jenis),
+            'diagnostik' => $v->diagnostik($data),
             'refleksi' => $v->refleksi($data),
         };
         return [$isi, $v->galat];
@@ -326,7 +327,21 @@ final class KontenValidasi
             }
         }
         if ($isi['judul'] === '') {
-            $isi['judul'] = ['lembar' => 'LKPD', 'remidi' => 'Soal remidi', 'pengayaan' => 'Soal pengayaan'][$jenis];
+            $isi['judul'] = ['lembar' => 'LKPD', 'remidi' => 'Soal remidi', 'pengayaan' => 'Soal pengayaan', 'diagnostik' => 'Kuis diagnostik'][$jenis];
+        }
+        return $isi;
+    }
+
+    // ---------- kuis diagnostik: hanya pilihan ganda, 3 sampai 10 soal ----------
+    private function diagnostik(array $d): ?array
+    {
+        $d['uraian'] = [];
+        $isi = $this->soal($d, 'diagnostik');
+        unset($isi['uraian'], $isi['tujuan']);
+        $isi['poin_pg'] = 20;
+        $n = count($isi['pg']);
+        if ($n && ($n < 3 || $n > 10)) {
+            $this->galat[] = 'Kuis diagnostik berisi 3 sampai 10 soal pilihan ganda (sekarang ' . $n . ').';
         }
         return $isi;
     }

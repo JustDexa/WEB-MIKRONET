@@ -1,5 +1,5 @@
 <?php
-// Isi modul yang bisa diedit guru: praktikum, pengumpulan (lkpd), LKPD (lembar), refleksi, remidi, pengayaan.
+// Isi modul yang bisa diedit guru: praktikum, pengumpulan (lkpd), LKPD (lembar), refleksi, remidi, pengayaan, kuis diagnostik.
 // Disimpan di tabel modul_konten (format JSON yang sama dengan berkas database/content/*-p{nomor}.json).
 // Bila belum pernah diedit, isi dibaca dari berkas bawaan. Isi JSON "null" berarti sengaja dikosongkan guru.
 final class Konten
@@ -11,6 +11,7 @@ final class Konten
         'refleksi' => ['berkas' => 'refleksi', 'nama' => 'Refleksi', 'ket' => 'Pertanyaan refleksi khusus modul (pertanyaan umum selalu ada)'],
         'remidi' => ['berkas' => 'remidi', 'nama' => 'Soal remidi', 'ket' => 'Soal perbaikan untuk siswa yang belum tuntas'],
         'pengayaan' => ['berkas' => 'pengayaan', 'nama' => 'Soal pengayaan', 'ket' => 'Soal tantangan untuk siswa yang sudah tuntas'],
+        'diagnostik' => ['berkas' => 'diagnostik', 'nama' => 'Kuis diagnostik', 'ket' => 'Lima soal pilihan ganda di awal pertemuan untuk memetakan kesiapan siswa'],
     ];
 
     private static array $cache = [];

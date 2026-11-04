@@ -1,4 +1,4 @@
-/* MIKRO-NET — editor isi modul (praktikum, pengumpulan, LKPD, refleksi, remidi, pengayaan).
+/* MIKRO-NET — editor isi modul (praktikum, pengumpulan, LKPD, refleksi, remidi, pengayaan, kuis diagnostik).
    Satu mesin form: setiap jenis isi digambarkan dengan "pembangun" yang mengembalikan {el, ambil()}.
    Hasil ambil() berformat JSON yang sama dengan berkas database/content/*.json, lalu dikirim ke server untuk diperiksa. */
 (function () {
@@ -239,8 +239,9 @@
     return function () { return { judul: judul.ambil(), petunjuk: petunjuk.ambil(), bagian: bagian.ambil(), rubrik: rubrik.ambil() }; };
   }
 
-  /* ---------- SOAL: LKPD, remidi, pengayaan ---------- */
+  /* ---------- SOAL: LKPD, remidi, pengayaan, kuis diagnostik (khusus pilihan ganda) ---------- */
   function editorSoal(d) {
+    var hanyaPg = JENIS === 'diagnostik';
     d = d || { pg: [], uraian: [], poin_pg: 5 };
     var asliPg = {}, asliUr = {};
     ((ASLI && ASLI.pg) || []).forEach(function (s) { asliPg[s.id] = s; });
@@ -284,10 +285,10 @@
     var uraian = daftarUlang('', d.uraian, urW, { tambah: 'Tambah soal uraian', awalan: 'Uraian', ringkas: function (x) { return x.soal + ' (' + x.maks + ')'; }, baru: function () { return { id: 'u' + (++maxNo), maks: 10 }; },
       terkunci: function (asal) { return KUNCI.terkumpul && asal && asal.id && asliUr[asal.id]; }, berubah: function () { setTimeout(hitung); } });
     poin.kontrol.addEventListener('input', hitung);
-    function hitung() { var t = pg.jumlah() * (poin.ambil() || 0) + uraian.ambil().reduce(function (a, u) { return a + (u.maks || 0); }, 0); total.textContent = 'Skor maksimal: ' + pg.jumlah() + ' PG × ' + poin.ambil() + ' + uraian = ' + t + (t === 100 ? '' : ' (nilai tetap dihitung menjadi skala 100).'); }
-    akar.appendChild(grup('Informasi', [judul, petunjuk, tujuan, poin, total]));
-    akar.appendChild(grup('Pilihan ganda', [pg], { ket: 'Dinilai otomatis saat siswa mengumpulkan.' }));
-    akar.appendChild(grup('Uraian', [uraian], { ket: 'Dinilai guru di halaman Penilaian.' }));
+    function hitung() { if (hanyaPg) { total.textContent = pg.jumlah() + ' soal. Hasil siswa: di bawah 60% benar = perlu kartu bantuan, semua benar = siap tantangan.'; return; } var t = pg.jumlah() * (poin.ambil() || 0) + uraian.ambil().reduce(function (a, u) { return a + (u.maks || 0); }, 0); total.textContent = 'Skor maksimal: ' + pg.jumlah() + ' PG × ' + poin.ambil() + ' + uraian = ' + t + (t === 100 ? '' : ' (nilai tetap dihitung menjadi skala 100).'); }
+    akar.appendChild(grup('Informasi', hanyaPg ? [judul, petunjuk, total] : [judul, petunjuk, tujuan, poin, total]));
+    akar.appendChild(grup('Pilihan ganda', [pg], { ket: hanyaPg ? 'Isi 3 sampai 10 soal singkat (disarankan 5). Dinilai otomatis.' : 'Dinilai otomatis saat siswa mengumpulkan.' }));
+    if (!hanyaPg) akar.appendChild(grup('Uraian', [uraian], { ket: 'Dinilai guru di halaman Penilaian.' }));
     hitung();
     return function () { return { judul: judul.ambil(), petunjuk: petunjuk.ambil(), tujuan: tujuan.ambil(), poin_pg: poin.ambil(), pg: pg.ambil(), uraian: uraian.ambil() }; };
   }
@@ -308,7 +309,7 @@
   var ambilSemua;
   function bangun(data) {
     akar.innerHTML = '';
-    ambilSemua = ({ praktikum: editorPraktikum, lkpd: editorPengumpulan, lembar: editorSoal, remidi: editorSoal, pengayaan: editorSoal, refleksi: editorRefleksi })[JENIS](data);
+    ambilSemua = ({ praktikum: editorPraktikum, lkpd: editorPengumpulan, lembar: editorSoal, remidi: editorSoal, pengayaan: editorSoal, refleksi: editorRefleksi, diagnostik: editorSoal })[JENIS](data);
   }
   bangun(JSON.parse(document.getElementById('data-isi').textContent || 'null'));
   var tombol = document.getElementById('btn-simpan-isi');
