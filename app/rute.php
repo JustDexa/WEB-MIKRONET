@@ -80,6 +80,7 @@ $router->get('/guru', [GuruController::class, 'beranda'], $g);
 $router->get('/guru/kemajuan', [GuruController::class, 'kemajuan'], $g);
 $router->get('/guru/refleksi', [GuruController::class, 'refleksi'], $g);
 $router->get('/guru/diagnostik', [GuruController::class, 'diagnostik'], $g);
+$router->post('/guru/diagnostik/{id}/ulang', [GuruController::class, 'ulangDiagnostik'], $gp);
 $router->post('/guru/lkpd-akses', [GuruController::class, 'aturLembar'], $gp);
 $router->post('/guru/kelas/{id}/guru', [GuruController::class, 'tambahGuru'], $gp);
 $router->post('/guru/kelas/{id}/guru/hapus', [GuruController::class, 'hapusGuru'], $gp);
