@@ -124,4 +124,95 @@ final class Lkpd
             [$modulId, $modulId, $kelasId]
         );
     }
+
+    /** Jenis berkas yang boleh diunggah ke Pengumpulan (ekstensi => MIME yang disimpan). */
+    public const EKSTENSI = [
+        'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp',
+        'pdf' => 'application/pdf', 'pkt' => 'application/octet-stream', 'zip' => 'application/zip',
+        'rsc' => 'text/plain', // hasil /export konfigurasi MikroTik (teks), selalu diunduh, tidak ditampilkan
+    ];
+    public const MAKS_BYTE = 20 * 1024 * 1024;
+
+    /**
+     * Periksa lalu simpan satu berkas unggahan ($_FILES['...']) untuk butir $butirId (dipakai web dan REST API).
+     * Mengembalikan [kode HTTP, pesan galat atau null, baris berkas baru atau null].
+     */
+    public static function simpanBerkas(array $pg, array $def, string $butirId, ?array $f): array
+    {
+        if ($pg['status'] === 'dikumpulkan') {
+            return [409, 'LKPD sudah dikumpulkan dan dikunci.', null];
+        }
+        $butir = self::butir($def)[$butirId] ?? null;
+        if (!$butir || $butir['jenis'] !== 'berkas') {
+            return [422, 'Butir tidak valid.', null];
+        }
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+            $err = $f['error'] ?? 0;
+            return [422, $err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE ? 'Berkas terlalu besar (maks. 20 MB).' : 'Unggahan gagal. Coba lagi.', null];
+        }
+        if ($f['size'] > self::MAKS_BYTE) {
+            return [422, 'Berkas terlalu besar (maks. 20 MB).', null];
+        }
+        $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
+        if (!isset(self::EKSTENSI[$ext])) {
+            return [422, 'Jenis berkas tidak diizinkan. Boleh: ' . implode(', ', array_keys(self::EKSTENSI)) . '.', null];
+        }
+        // Untuk gambar dan PDF, isi berkas harus benar-benar cocok dengan ekstensinya.
+        $mime = self::EKSTENSI[$ext];
+        if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], true)) {
+            $asli = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+            $cocok = ($ext === 'pdf' && $asli === 'application/pdf') || ($ext !== 'pdf' && $asli === $mime);
+            if (!$cocok) {
+                return [422, 'Isi berkas tidak sesuai dengan jenisnya.', null];
+            }
+        } elseif ($ext === 'rsc' && (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) !== 'text/plain') {
+            return [422, 'Berkas .rsc harus berupa teks hasil /export dari MikroTik.', null];
+        }
+        $maksFile = (int) ($butir['maks_berkas'] ?? 3);
+        $sudah = array_filter(self::berkas((int) $pg['id']), fn($b) => $b['butir_id'] === $butirId);
+        if (count($sudah) >= $maksFile) {
+            return [422, 'Maksimal ' . $maksFile . ' berkas untuk butir ini. Hapus dulu yang lama.', null];
+        }
+        $dir = ROOT . '/storage/uploads/lkpd';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        $nama = bin2hex(random_bytes(16)) . '.' . $ext;
+        if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $nama)) {
+            return [500, 'Berkas tidak bisa disimpan di server.', null];
+        }
+        $asliNama = mb_substr(preg_replace('/[^\p{L}\p{N}._\- ()]/u', '_', basename($f['name'])), 0, 200);
+        $id = DB::sisip(
+            'INSERT INTO lkpd_berkas (pengumpulan_id, butir_id, nama_asli, jalan, mime, ukuran, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$pg['id'], $butirId, $asliNama, $nama, $mime, (int) $f['size'], sekarang()]
+        );
+        return [201, null, self::berkasById($id)];
+    }
+
+    /** Hapus satu berkas unggahan beserta berkas fisiknya. */
+    public static function hapusBerkas(array $b): void
+    {
+        @unlink(ROOT . '/storage/uploads/lkpd/' . basename($b['jalan']));
+        DB::jalankan('DELETE FROM lkpd_berkas WHERE id = ?', [$b['id']]);
+    }
+
+    /** Label butir wajib yang belum diisi/diunggah (kosong = siap dikumpulkan). */
+    public static function kekurangan(array $def, array $pg): array
+    {
+        $berkas = [];
+        foreach (self::berkas((int) $pg['id']) as $b) {
+            $berkas[$b['butir_id']] = ($berkas[$b['butir_id']] ?? 0) + 1;
+        }
+        $kurang = [];
+        foreach (self::butir($def) as $id => $b) {
+            if (($b['wajib'] ?? true) === false) {
+                continue;
+            }
+            $terisi = $b['jenis'] === 'berkas' ? !empty($berkas[$id]) : trim((string) ($pg['jawaban_arr'][$id] ?? '')) !== '';
+            if (!$terisi) {
+                $kurang[] = $b['label'] ?? $id;
+            }
+        }
+        return $kurang;
+    }
 }
