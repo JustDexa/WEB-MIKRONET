@@ -358,7 +358,6 @@ Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (6, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (7, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (8, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
@@ -368,6 +367,12 @@ Mengonfigurasi bridge VLAN filtering dengan port access dan trunk pada MikroTik.
 Mengonfigurasi interface VLAN, IP gateway, dan DHCP server untuk setiap VLAN (inter-VLAN routing).
 Menguji pemisahan dan konektivitas antar-VLAN serta menganalisis hasilnya.
 Menganalisis dan memperbaiki gangguan konfigurasi VLAN sesuai SOP.', '2026-11-02', 'terbit', 'layers', 'simulasi-p5', '2026-10-31 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (7, 'Routing statis dan dinamis pada MikroTik', 'Menghubungkan tiga router MikroTik dengan static route dan rute cadangan (floating static), menggantinya dengan OSPF, lalu menguji perubahan jalur saat kabel diputus dan memperbaiki gangguan routing sesuai SOP.', 'Menjelaskan proses router meneruskan paket berdasarkan tabel routing, longest prefix match, dan distance.
+Membedakan routing statis, floating static route, dan routing dinamis (OSPF dan RIP) beserta kelebihan dan kekurangannya.
+Mengonfigurasi routing statis beserta rute cadangan (floating static) antar-tiga router MikroTik dan mengujinya.
+Mengonfigurasi routing dinamis OSPF pada tiga router MikroTik dan memverifikasi neighbor serta rute yang dipelajari.
+Menguji perubahan jalur ketika link diputus dan membandingkan perilaku routing statis dengan OSPF.
+Menganalisis dan memperbaiki permasalahan routing statis dan dinamis sesuai SOP.', '2026-11-16', 'terbit', 'arrow', 'simulasi-p7', '2026-11-14 00:00:00');
 
 -- ---------- 3. Pretest, post-test, 30 soal (seed-kuis.sql) ----------
 -- Dua kuis (pretest, post-test) dan 30 soal ASLI dari berkas Soal Pretest MIKRO-NET.
