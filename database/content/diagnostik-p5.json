@@ -12,7 +12,7 @@
         "Mengganti fungsi router sepenuhnya",
         "Memberi IP otomatis ke klien"
       ],
-      "kunci": 1,
+      "kunci": 0,
       "bahas": "VLAN memisahkan perangkat ke beberapa jaringan logis walau memakai switch yang sama, sehingga broadcast tidak menyebar ke semua perangkat.",
       "topik": "Konsep VLAN"
     },
