@@ -904,6 +904,45 @@ cek('siswa tidak bisa mengunggah dokumen (403)', $unggahDok($a, 'bacaan', $pdfBa
 $g->segarkan('/kelola/modul/1'); $g->req('POST', '/kelola/modul/1/dokumen/bacaan/hapus', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]);
 cek('hapus unggahan kembali ke bahan bacaan bawaan', md5($a->get('/modul/1/bacaan')['isi']) === md5_file(__DIR__ . '/../database/content/bacaan-p1.pdf') && !glob(__DIR__ . '/../storage/uploads/dokumen/bacaan-*'));
 
+echo "== Kuis diagnostik ==\n";
+$dg2 = json_decode(file_get_contents(__DIR__ . '/../database/content/diagnostik-p2.json'), true);
+$kunciDg = []; foreach ($dg2['pg'] as $s) { $kunciDg[$s['id']] = (string) $s['kunci']; }
+$salahDg = []; foreach ($dg2['pg'] as $s) { $salahDg[$s['id']] = (string) (((int) $s['kunci'] + 1) % count($s['opsi'])); }
+$r = $a->get('/modul/2'); cek('kartu kuis diagnostik muncul di Modul 2', str_contains($r['isi'], 'Kuis diagnostik') && str_contains($r['isi'], '/modul/2/diagnostik'));
+cek('kuis diagnostik bukan langkah modul (tetap 6 langkah)', substr_count($r['isi'], 'class="lk ') === 6);
+cek('Modul 1 tanpa kuis diagnostik (pakai pretest)', !str_contains($a->get('/modul/1')['isi'], '/modul/1/diagnostik'));
+$r = $a->get('/modul/1/diagnostik'); cek('diagnostik modul tanpa soal dialihkan', $r['kode'] === 302 && str_ends_with($r['lokasi'], '/modul/1'));
+$kunciModul('terkunci');
+$r = $a->get('/modul/10/diagnostik'); cek('diagnostik modul terkunci dialihkan ke daftar modul', $r['kode'] === 302 && str_ends_with($r['lokasi'], '/modul'));
+$kunciModul('terbit');
+$r = $a->get('/modul/2/diagnostik'); cek('halaman diagnostik Modul 2 menampilkan semua soal', $r['kode'] === 200 && substr_count($r['isi'], 'name="jawab[d') === array_sum(array_map(fn($s) => count($s['opsi']), $dg2['pg'])));
+$a->segarkan('/modul/2/diagnostik');
+$r = $a->kirim('/modul/2/diagnostik', ['jawab' => ['d1' => $kunciDg['d1']]]); cek('jawaban belum lengkap ditolak', str_ends_with($r['lokasi'], '/modul/2/diagnostik') && str_contains($a->get('/modul/2/diagnostik')['isi'], 'Jawab semua'));
+$r = $a->kirim('/modul/2/diagnostik', ['jawab' => $kunciDg + ['zz' => '1']]); cek('kirim diagnostik lengkap', str_ends_with($r['lokasi'], '/modul/2/diagnostik'));
+$r = $a->get('/modul/2/diagnostik'); cek('hasil semua benar = siap tantangan + pembahasan', str_contains($r['isi'], '5/5') && str_contains($r['isi'], 'Siap tantangan') && str_contains($r['isi'], 'Pembahasan') && !str_contains($r['isi'], 'name="jawab['));
+$a->kirim('/modul/2/diagnostik', ['jawab' => $salahDg]); cek('diagnostik hanya sekali (jawaban tidak tertimpa)', str_contains($a->get('/modul/2/diagnostik')['isi'], '5/5'));
+cek('kartu modul menampilkan hasil diagnostik', str_contains($a->get('/modul/2')['isi'], '5/5 benar'));
+$r = $a->get('/guru/diagnostik'); cek('siswa tidak bisa membuka rekap diagnostik (403)', $r['kode'] === 403);
+$r = $g->get('/guru/diagnostik?k=1&m=2'); cek('guru melihat rekap diagnostik kelas', $r['kode'] === 200 && str_contains($r['isi'], 'Ahmad Fauzi') && str_contains($r['isi'], 'Siap tantangan') && str_contains($r['isi'], 'Belum mengerjakan'));
+preg_match('#/guru/diagnostik/(\d+)/ulang#', $r['isi'], $mDg); $g->segarkan('/guru/diagnostik?k=1&m=2');
+$r = $g->req('POST', '/guru/diagnostik/' . ($mDg[1] ?? 0) . '/ulang', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]); cek('guru membuka ulang diagnostik siswa', $r['kode'] === 302 && str_contains($a->get('/modul/2/diagnostik')['isi'], 'name="jawab['));
+$a->segarkan('/modul/2/diagnostik'); $a->kirim('/modul/2/diagnostik', ['jawab' => $salahDg]);
+$r = $a->get('/modul/2/diagnostik'); cek('semua salah = perlu kartu bantuan + topik yang diulang', str_contains($r['isi'], '0/5') && str_contains($r['isi'], 'Perlu kartu bantuan') && str_contains($r['isi'], 'Network dan broadcast'));
+$r = $g->get('/guru/diagnostik?k=1&m=2'); cek('rekap guru menghitung topik paling banyak salah', str_contains($r['isi'], 'Topik yang paling banyak salah') && str_contains($r['isi'], 'Perlu kartu bantuan'));
+$r = $g->get('/kelola/modul/2/isi/diagnostik'); cek('editor kuis diagnostik terbuka untuk guru', $r['kode'] === 200 && str_contains($r['isi'], 'data-jenis="diagnostik"'));
+$g->segarkan('/kelola/modul/2/isi/diagnostik');
+$r = $g->postJson('/kelola/modul/2/isi/diagnostik', ['isi' => ['pg' => array_slice($dg2['pg'], 0, 2)]]); cek('diagnostik kurang dari 3 soal ditolak', $r['kode'] === 422 && str_contains($r['isi'], '3 sampai 10'));
+$ubah = $dg2; $ubah['pg'][0]['kunci'] = ((int) $ubah['pg'][0]['kunci'] + 1) % 4;
+$r = $g->postJson('/kelola/modul/2/isi/diagnostik', ['isi' => $ubah]); cek('kunci diagnostik yang sudah dijawab tidak bisa diubah', $r['kode'] === 422);
+$ubah = $dg2; $ubah['pg'][0]['soal'] .= ' (dirapikan)'; $ubah['uraian'] = [['soal' => 'Tidak boleh ada', 'maks' => 10]];
+$r = $g->postJson('/kelola/modul/2/isi/diagnostik', ['isi' => $ubah]); $j = json_decode($r['isi'], true);
+cek('simpan diagnostik: hanya pilihan ganda yang disimpan', $r['kode'] === 200 && !isset($j['isi']['uraian']) && count($j['isi']['pg']) === count($dg2['pg']), $r['isi']);
+cek('siswa melihat soal diagnostik hasil edit guru', str_contains($a->get('/modul/2/diagnostik')['isi'], '(dirapikan)'));
+foreach ([2, 3, 4, 5, 6, 7, 8, 9, 10] as $n) {
+    $d = json_decode((string) @file_get_contents(__DIR__ . "/../database/content/diagnostik-p$n.json"), true);
+    $okKunci = is_array($d) && count($d['pg']) >= 3 && count($d['pg']) <= 10 && !array_filter($d['pg'], fn($s) => !isset($s['opsi'][$s['kunci']]) || ($s['topik'] ?? '') === '');
+    cek("berkas diagnostik-p$n.json sah (3-10 soal, kunci dan topik ada)", $okKunci);
+}
 echo "== Berkas internal tidak bocor ==\n";
 foreach (['/.env', '/app/rute.php', '/database/schema.sql', '/storage/logs/app.log', '/public/index.php'] as $p) {
     $r = $tamu->get($p);
