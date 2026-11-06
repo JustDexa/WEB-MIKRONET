@@ -1,0 +1,115 @@
+{
+ "judul": "Remidi Pertemuan 6 · Proxy, Bandwidth, dan Load Balancing",
+ "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "tujuan": [],
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Dalam peta konsep, proxy server diibaratkan sebagai …",
+   "opsi": [
+    "Jalan tol",
+    "Penjaga pintu yang memeriksa tamu",
+    "Antrean loket",
+    "Kabel listrik"
+   ],
+   "kunci": 1,
+   "bahas": "Proxy memeriksa dan mengantarkan setiap permintaan web, seperti penjaga pintu.",
+   "topik": "Proxy server"
+  },
+  {
+   "id": "pg2",
+   "soal": "Port yang dibelokkan ke web proxy pada proxy transparan adalah port …",
+   "opsi": [
+    "80 (HTTP)",
+    "22 (SSH)",
+    "53 (DNS)",
+    "8291 (Winbox)"
+   ],
+   "kunci": 0,
+   "bahas": "Proxy transparan membelokkan HTTP port 80 ke port proxy, misalnya 8080.",
+   "topik": "Proxy transparan"
+  },
+  {
+   "id": "pg3",
+   "soal": "Untuk memblokir situs HTTPS di MikroTik digunakan firewall filter dengan parameter …",
+   "opsi": [
+    "dst-host",
+    "src-mac-address",
+    "in-interface",
+    "tls-host"
+   ],
+   "kunci": 3,
+   "bahas": "tls-host mencocokkan nama domain pada awal koneksi HTTPS.",
+   "topik": "Blokir HTTPS"
+  },
+  {
+   "id": "pg4",
+   "soal": "Simple queue dengan max-limit=2M/5M membatasi download PC menjadi …",
+   "opsi": [
+    "2 Mbps",
+    "5 Mbps",
+    "7 Mbps",
+    "3 Mbps"
+   ],
+   "kunci": 1,
+   "bahas": "Angka kedua adalah download: 5 Mbps.",
+   "topik": "Simple queue"
+  },
+  {
+   "id": "pg5",
+   "soal": "Lab memakai PCQ 10 Mbps dan hanya 2 PC yang sedang mengunduh. Kecepatan tiap PC kira-kira …",
+   "opsi": [
+    "10 Mbps",
+    "2 Mbps",
+    "5 Mbps",
+    "1 Mbps"
+   ],
+   "kunci": 2,
+   "bahas": "PCQ membagi rata ke PC yang aktif: 10 / 2 = 5 Mbps.",
+   "topik": "PCQ"
+  },
+  {
+   "id": "pg6",
+   "soal": "Dalam peta konsep, load balancing dua ISP diibaratkan sebagai …",
+   "opsi": [
+    "Dua jalur tol menuju kota yang sama",
+    "Satu pintu gerbang",
+    "Antrean loket",
+    "Lift gedung"
+   ],
+   "kunci": 0,
+   "bahas": "Kendaraan (koneksi) dibagi ke dua jalur tol (ISP).",
+   "topik": "Load balancing"
+  },
+  {
+   "id": "pg7",
+   "soal": "Agar internet tetap hidup saat ISP1 putus, route harus diberi …",
+   "opsi": [
+    "comment",
+    "distance=10",
+    "check-gateway=ping",
+    "scope=30"
+   ],
+   "kunci": 2,
+   "bahas": "check-gateway=ping menonaktifkan route yang gateway-nya tidak merespons.",
+   "topik": "Failover"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tuliskan urutan langkah membuat web proxy transparan yang memblokir situs example.com di MikroTik. Jelaskan mengapa port redirect harus sama dengan port proxy.",
+   "kunci": "Aktifkan IP > Web Proxy port 8080 → NAT dstnat tcp dst-port 80 action redirect to-ports 8080 → Web Proxy Access dst-host=*example.com action deny → uji dari PC. Port harus sama karena paket HTTP dibelokkan ke port itu; jika berbeda, tidak ada layanan proxy yang menerimanya sehingga situs tidak terbuka.",
+   "maks": 15,
+   "topik": "Web proxy"
+  },
+  {
+   "id": "u2",
+   "soal": "Queue untuk PC1 sudah dibuat dengan max-limit=1M/2M, tetapi PC1 masih bisa mengunduh 10 Mbps. Sebutkan dua hal yang kamu periksa dan alasannya.",
+   "kunci": "FastTrack (melewatkan proses queue, harus dinonaktifkan); target queue (harus IP PC1 yang benar); urutan queue (queue lain di atas yang cocok lebih dulu).",
+   "maks": 15,
+   "topik": "Simple queue"
+  }
+ ]
+}

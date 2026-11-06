@@ -1,0 +1,175 @@
+{
+ "judul": "LKPD Pertemuan 6 · Proxy, Manajemen Bandwidth, dan Load Balancing",
+ "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "tujuan": [
+  "Menjelaskan fungsi proxy server, manajemen bandwidth, dan load balancing.",
+  "Menganalisis konfigurasi web proxy, simple queue, PCQ, ECMP, dan failover.",
+  "Menganalisis dan memperbaiki gangguan bandwidth dan load balancing sesuai SOP."
+ ],
+ "poin_pg": 4,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Fungsi utama proxy server pada jaringan sekolah adalah …",
+   "opsi": [
+    "Memberi IP otomatis",
+    "Menjadi perantara akses web sehingga dapat menyimpan cache dan memfilter situs",
+    "Menggabungkan dua ISP",
+    "Mengamankan kabel UTP",
+    "Mempercepat prosesor router"
+   ],
+   "kunci": 1,
+   "bahas": "Proxy menjadi perantara klien dan server web, sehingga bisa menyimpan cache, menyaring situs, dan mencatat akses.",
+   "topik": "Proxy server"
+  },
+  {
+   "id": "pg2",
+   "soal": "Agar klien tidak perlu mengatur proxy di browser, router memakai …",
+   "opsi": [
+    "Proxy manual",
+    "DHCP option",
+    "VLAN",
+    "Proxy transparan dengan redirect port 80",
+    "Static route"
+   ],
+   "kunci": 3,
+   "bahas": "Aturan NAT dstnat membelokkan HTTP port 80 ke port proxy tanpa pengaturan di browser.",
+   "topik": "Proxy transparan"
+  },
+  {
+   "id": "pg3",
+   "soal": "Situs HTTPS tidak dapat diblokir oleh web proxy transparan karena …",
+   "opsi": [
+    "Lalu lintasnya terenkripsi pada port 443",
+    "HTTPS memakai UDP",
+    "HTTPS tidak memakai IP",
+    "Proxy hanya untuk email",
+    "HTTPS lebih lambat"
+   ],
+   "kunci": 0,
+   "bahas": "Isi HTTPS terenkripsi sehingga tidak bisa diproses web proxy biasa; gunakan firewall tls-host.",
+   "topik": "Proxy transparan"
+  },
+  {
+   "id": "pg4",
+   "soal": "Pada simple queue, max-limit=1M/4M berarti …",
+   "opsi": [
+    "Download 1M, upload 4M",
+    "Minimum 1M, maksimum 4M",
+    "Upload 1M, download 4M",
+    "1 menit, 4 menit",
+    "Burst 4M"
+   ],
+   "kunci": 2,
+   "bahas": "Format max-limit adalah upload/download.",
+   "topik": "Simple queue"
+  },
+  {
+   "id": "pg5",
+   "soal": "Queue sudah dibuat dengan benar tetapi kecepatan tidak terbatas. Penyebab paling mungkin adalah …",
+   "opsi": [
+    "DNS salah",
+    "Kabel straight",
+    "DHCP mati",
+    "Winbox versi lama",
+    "FastTrack aktif"
+   ],
+   "kunci": 4,
+   "bahas": "FastTrack melewatkan proses queue, jadi batas kecepatan tidak berlaku.",
+   "topik": "FastTrack"
+  },
+  {
+   "id": "pg6",
+   "soal": "PCQ dengan max-limit 8M dipakai 4 PC yang mengunduh bersamaan. Kecepatan tiap PC kira-kira …",
+   "opsi": [
+    "8M",
+    "4M",
+    "2M",
+    "1M",
+    "0,5M"
+   ],
+   "kunci": 2,
+   "bahas": "PCQ membagi rata: 8 Mbps dibagi 4 PC aktif = ± 2 Mbps.",
+   "topik": "PCQ"
+  },
+  {
+   "id": "pg7",
+   "soal": "Pada PCQ download, classifier yang tepat adalah …",
+   "opsi": [
+    "src-address",
+    "dst-address",
+    "src-port",
+    "dst-port",
+    "protocol"
+   ],
+   "kunci": 1,
+   "bahas": "Paket download menuju PC, sehingga PC dikenali dari alamat tujuan (dst-address).",
+   "topik": "PCQ"
+  },
+  {
+   "id": "pg8",
+   "soal": "ECMP pada RouterOS v7 terbentuk jika …",
+   "opsi": [
+    "Dua default route memiliki distance yang sama",
+    "Ada dua DHCP server",
+    "VLAN aktif",
+    "Proxy aktif",
+    "Queue tree dibuat"
+   ],
+   "kunci": 0,
+   "bahas": "Dua route ke tujuan yang sama dengan distance sama membentuk ECMP.",
+   "topik": "ECMP"
+  },
+  {
+   "id": "pg9",
+   "soal": "Parameter yang membuat route nonaktif otomatis saat gateway tidak merespons adalah …",
+   "opsi": [
+    "distance",
+    "scope",
+    "target-scope",
+    "check-gateway=ping",
+    "pref-src"
+   ],
+   "kunci": 3,
+   "bahas": "check-gateway=ping mem-ping gateway secara berkala dan menonaktifkan route bila gagal.",
+   "topik": "Failover"
+  },
+  {
+   "id": "pg10",
+   "soal": "Pernyataan yang benar tentang load balancing adalah …",
+   "opsi": [
+    "Satu unduhan pasti dua kali lebih cepat",
+    "Hanya bisa dengan satu ISP",
+    "Tidak butuh NAT",
+    "Menggantikan firewall",
+    "Koneksi dibagi ke beberapa jalur sehingga total kapasitas terpakai"
+   ],
+   "kunci": 4,
+   "bahas": "Load balancing membagi koneksi, bukan mempercepat satu koneksi.",
+   "topik": "Load balancing"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Lab memiliki internet 20 Mbps untuk 36 PC. Rancang pembagian bandwidth yang adil dan tuliskan perintah MikroTik yang kalian gunakan. Jelaskan alasan memilih metode tersebut.",
+   "kunci": "Jawaban ideal memakai PCQ pada subnet LAN (misal max-limit=10M/20M, pcq-up src-address, pcq-down dst-address) agar bandwidth terbagi rata sesuai jumlah PC aktif, dan menonaktifkan FastTrack. Simple queue per PC kurang praktis untuk 36 PC dan tidak memanfaatkan sisa bandwidth saat PC lain diam. Skor: metode tepat 6, perintah benar 6, alasan 6.",
+   "maks": 18,
+   "topik": "Manajemen bandwidth"
+  },
+  {
+   "id": "u2",
+   "soal": "Kepala lab melaporkan: \"Setelah ISP1 putus, internet mati total padahal ISP2 normal.\" Analisis dua kemungkinan penyebab dan langkah perbaikannya sesuai SOP.",
+   "kunci": "Penyebab: (1) NAT masquerade untuk ether2 belum ada, (2) route WAN1 tanpa check-gateway=ping sehingga tetap aktif walau gateway mati, atau distance WAN2 lebih besar tanpa failover. Perbaikan mengikuti SOP: cek status route (flag A), cek NAT, tambahkan pengaturan yang kurang, uji cabut kabel, dokumentasikan. Skor: dua penyebab 9, langkah runtut 9, dokumentasi 3.",
+   "maks": 21,
+   "topik": "Failover"
+  },
+  {
+   "id": "u3",
+   "soal": "Bandingkan ECMP dan PCC dari sisi cara kerja, kemudahan konfigurasi, dan kendali pembagian. Mana yang kalian sarankan untuk sekolah?",
+   "kunci": "ECMP: dua route berjarak sama, mudah, pembagian berdasarkan hash alamat dan kurang dapat diatur. PCC: penandaan koneksi dengan mangle dan tabel routing, konfigurasi panjang, rasio dapat diatur dan stabil per koneksi. Saran disertai alasan (misal ECMP untuk lab sederhana, PCC bila kapasitas ISP berbeda). Skor: perbandingan 15, saran beralasan 6.",
+   "maks": 21,
+   "topik": "Load balancing"
+  }
+ ]
+}
