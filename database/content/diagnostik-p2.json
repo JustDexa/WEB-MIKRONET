@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 2",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Alamat network dari 192.168.1.70/26 adalah …",
+      "opsi": [
+        "192.168.1.0",
+        "192.168.1.64",
+        "192.168.1.70",
+        "192.168.1.127"
+      ],
+      "kunci": 1,
+      "bahas": "/26 membagi oktet terakhir per 64 alamat: 0–63, 64–127, … 70 masuk blok 64–127, jadi network-nya 192.168.1.64.",
+      "topik": "Network dan broadcast"
+    },
+    {
+      "id": "d2",
+      "soal": "Alamat broadcast dari 192.168.1.70/26 adalah …",
+      "opsi": [
+        "192.168.1.63",
+        "192.168.1.64",
+        "192.168.1.127",
+        "192.168.1.255"
+      ],
+      "kunci": 2,
+      "bahas": "Blok 64–127: alamat terakhir (127) adalah broadcast.",
+      "topik": "Network dan broadcast"
+    },
+    {
+      "id": "d3",
+      "soal": "Prefix /27 sama dengan subnet mask …",
+      "opsi": [
+        "255.255.255.192",
+        "255.255.255.224",
+        "255.255.255.240",
+        "255.255.255.248"
+      ],
+      "kunci": 1,
+      "bahas": "27 bit bernilai 1: tiga oktet penuh (24) + 3 bit = 128+64+32 = 224.",
+      "topik": "Prefix dan subnet mask"
+    },
+    {
+      "id": "d4",
+      "soal": "Perangkat yang dipakai untuk menghubungkan network 192.168.10.0/24 dengan network 192.168.20.0/24 adalah …",
+      "opsi": [
+        "Switch",
+        "Router",
+        "Hub",
+        "Kabel crossover"
+      ],
+      "kunci": 1,
+      "bahas": "Switch menghubungkan perangkat dalam satu network; router menghubungkan network yang berbeda.",
+      "topik": "Fungsi switch dan router"
+    },
+    {
+      "id": "d5",
+      "soal": "Arti \"Request timed out\" pada hasil ping adalah …",
+      "opsi": [
+        "Format alamat IP tujuan salah ketik",
+        "Tidak ada balasan dari tujuan dalam batas waktu, jadi koneksi belum tersambung",
+        "Ping berhasil, tetapi koneksinya lambat",
+        "Komputer tujuan sedang mengunduh berkas"
+      ],
+      "kunci": 1,
+      "bahas": "Request timed out berarti paket balasan tidak datang. Cek kabel/link, IP, subnet mask, dan gateway.",
+      "topik": "Membaca hasil ping"
+    }
+  ]
+}

@@ -77,7 +77,8 @@ final class SiswaController extends Kontroler
     {
         $m = $this->modulTerbuka($p);
         $langkah = Modul::langkah($m, Auth::id());
-        $this->tampil('siswa/modul-detail', ['m' => $m, 'langkah' => $langkah, 'pre' => Kuis::ringkasanSiswa(Auth::id())['pretest'] ?? null, 'persen' => Modul::persen($langkah), 'tujuan' => Modul::tujuanDaftar($m),
+        $diag = Diagnostik::definisi((int) $m['nomor']) ? ['hasil' => Diagnostik::ambil((int) $m['id'], Auth::id())] : null;
+        $this->tampil('siswa/modul-detail', ['m' => $m, 'langkah' => $langkah, 'diag' => $diag, 'pre' => Kuis::ringkasanSiswa(Auth::id())['pretest'] ?? null, 'persen' => Modul::persen($langkah), 'tujuan' => Modul::tujuanDaftar($m),
             'nilai' => Nilai::modul($m, Auth::id(), Nilai::aturanSiswa(Auth::id())), 'jumlahDiskusi' => Diskusi::jumlahModul(Auth::pengguna(), (int) $m['id'])]);
     }
 

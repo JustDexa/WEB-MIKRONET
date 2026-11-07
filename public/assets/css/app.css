@@ -1058,6 +1058,12 @@ a.stat--tautan:hover{transform:translateY(-2px)}
 .tindak-kartu .ikon-kotak{flex:none}
 .tindak-kartu h2{margin:0 0 4px}
 .tindak-kartu p{margin:0 0 12px}
+.diagnostik-kartu{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.diagnostik-kartu .ikon-kotak{flex:none}
+.diagnostik-kartu > div{flex:1;min-width:0}
+.diagnostik-kartu b{display:block}
+.diagnostik-kartu small{color:var(--muted)}
+.diag-ringkas{display:flex;flex-wrap:wrap;gap:6px}
 .nilai-komponen{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:0;list-style:none;font-size:14px}
 .nilai-komponen b{font-family:var(--mono)}
 @media (min-width:1101px){.statistik--4{grid-template-columns:repeat(4,minmax(0,1fr))}}

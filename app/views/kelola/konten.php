@@ -12,6 +12,7 @@ $terkunci = !empty($kunci['terkumpul']); ?>
     <?php if ($terkunci): ?><p class="flash flash--info" style="position:static;margin:12px 0 0">Sudah ada siswa yang mengisi atau mengumpulkan. Soal/butir lama ditandai <b>terkunci</b>: kunci jawaban, jenis isian, dan skornya tidak bisa diubah atau dihapus. Teks boleh dirapikan dan soal/butir baru boleh ditambah.</p><?php endif; ?>
     <?php if (!empty($kunci['dinilai'])): ?><p class="flash flash--info" style="position:static;margin:12px 0 0">Sudah ada pengumpulan yang dinilai, jadi jumlah kriteria dan skor maksimal rubrik dikunci.</p><?php endif; ?>
     <?php if ($jenis === 'remidi' || $jenis === 'pengayaan'): ?><p class="mini" style="margin:12px 0 0">Soal ini diberikan kepada siswa yang <?= $jenis === 'remidi' ? 'belum mencapai KKM (nilai remidi maksimal sama dengan KKM)' : 'sudah tuntas, sebagai tantangan tambahan' ?>.</p><?php endif; ?>
+    <?php if ($jenis === 'diagnostik'): ?><p class="mini" style="margin:12px 0 0">Dikerjakan siswa sekali di awal pertemuan, tidak masuk nilai modul. Hasilnya muncul di Ruang guru → Diagnostik untuk menentukan siapa yang perlu kartu bantuan dan siapa yang siap tantangan.</p><?php endif; ?>
   </div>
 
   <div id="editor" class="editor" data-jenis="<?= e($jenis) ?>" data-nomor="<?= (int) $m['nomor'] ?>"

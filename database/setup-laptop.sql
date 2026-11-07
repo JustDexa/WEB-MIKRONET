@@ -8,6 +8,7 @@
 -- =====================================================================
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS diagnostik_jawaban;
 DROP TABLE IF EXISTS lembar_akses;
 DROP TABLE IF EXISTS lembar_kerja;
 DROP TABLE IF EXISTS kuis_percobaan;
@@ -329,6 +330,20 @@ CREATE TABLE lembar_akses (
   FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_lembar_akses ON lembar_akses (kelas_id, modul_id);
+
+-- Kuis diagnostik di awal pertemuan: 5 soal PG per modul, sekali kerja, langsung dinilai.
+CREATE TABLE diagnostik_jawaban (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  modul_id INT UNSIGNED NOT NULL,
+  siswa_id INT UNSIGNED NOT NULL,
+  jawaban TEXT NOT NULL,                            -- JSON: {"d1": "2", "d2": "0", ...}
+  benar INT NOT NULL DEFAULT 0,
+  jumlah_soal INT NOT NULL DEFAULT 5,
+  dibuat_pada DATETIME NOT NULL,
+  FOREIGN KEY (modul_id) REFERENCES modul (id) ON DELETE CASCADE,
+  FOREIGN KEY (siswa_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_diagnostik_modul_siswa ON diagnostik_jawaban (modul_id, siswa_id);
 
 -- ---------- 2. Data 10 modul (seed-modul.sql) ----------
 -- Data 10 modul (dipakai di semua lingkungan, termasuk hosting).

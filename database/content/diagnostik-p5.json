@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 5",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Fungsi utama VLAN adalah …",
+      "opsi": [
+        "Memecah satu jaringan fisik menjadi beberapa jaringan logis (broadcast domain) yang terpisah",
+        "Mempercepat koneksi internet",
+        "Mengganti fungsi router sepenuhnya",
+        "Memberi IP otomatis ke klien"
+      ],
+      "kunci": 0,
+      "bahas": "VLAN memisahkan perangkat ke beberapa jaringan logis walau memakai switch yang sama, sehingga broadcast tidak menyebar ke semua perangkat.",
+      "topik": "Konsep VLAN"
+    },
+    {
+      "id": "d2",
+      "soal": "Port yang membawa banyak VLAN sekaligus, misalnya dari switch ke router, disebut port …",
+      "opsi": [
+        "Access",
+        "Trunk",
+        "Console",
+        "Bridge"
+      ],
+      "kunci": 1,
+      "bahas": "Port access hanya membawa satu VLAN tanpa tag; port trunk membawa banyak VLAN dengan tag.",
+      "topik": "Port access dan trunk"
+    },
+    {
+      "id": "d3",
+      "soal": "Tag 802.1Q pada sebuah frame berguna untuk …",
+      "opsi": [
+        "Menghapus alamat MAC",
+        "Menandai nomor VLAN (VLAN ID) frame tersebut",
+        "Mengenkripsi isi frame",
+        "Mempercepat pengiriman frame"
+      ],
+      "kunci": 1,
+      "bahas": "802.1Q menyisipkan tag berisi VLAN ID agar perangkat di ujung trunk tahu frame milik VLAN mana.",
+      "topik": "Tag 802.1Q"
+    },
+    {
+      "id": "d4",
+      "soal": "PC dengan IP 192.168.20.15/24 berada di network …",
+      "opsi": [
+        "192.168.20.15",
+        "192.168.20.0",
+        "192.168.20.255",
+        "192.168.0.0"
+      ],
+      "kunci": 1,
+      "bahas": "/24 berarti tiga oktet pertama adalah bagian network, jadi network-nya 192.168.20.0.",
+      "topik": "Menentukan network"
+    },
+    {
+      "id": "d5",
+      "soal": "Agar PC di VLAN 10 bisa berkomunikasi dengan PC di VLAN 20, gateway PC diisi dengan …",
+      "opsi": [
+        "IP DNS Google",
+        "Alamat broadcast VLAN 10",
+        "IP PC di VLAN 20",
+        "IP router pada interface VLAN 10"
+      ],
+      "kunci": 3,
+      "bahas": "Paket antar-VLAN harus lewat router. Gateway tiap PC adalah IP router di VLAN tempat PC itu berada.",
+      "topik": "Fungsi gateway"
+    }
+  ]
+}

@@ -4,6 +4,14 @@ $berikut = array_values(array_filter($langkah, fn($l) => !in_array($l['status'],
 <?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ($m['tanggal'] ? ' · ' . hari_id($m['tanggal'], true) : ''), 'judul' => $m['judul'], 'sub' => $m['ringkasan'], 'kembali' => ['/modul', 'Semua modul'], 'jejak' => $langkah, 'berikut' => $berikut]) ?>
 <div class="isi"><?= View::bagian('partials/ingat-pretest', ['pre' => $pre ?? null]) ?><div class="kolom">
   <div>
+  <?php if (!empty($diag)): $dh = $diag['hasil']; ?>
+    <section class="card diagnostik-kartu" data-muncul>
+      <span class="ikon-kotak<?= $dh ? ' ikon-kotak--hijau' : ' ikon-kotak--kuning' ?>" aria-hidden="true"><?= icon($dh ? 'check' : 'star', 22) ?></span>
+      <div><b>Kuis diagnostik</b>
+        <small><?php if ($dh): $kt = Diagnostik::KATEGORI[Diagnostik::kategori((int) $dh['benar'], (int) $dh['jumlah_soal'])]; ?><?= (int) $dh['benar'] ?>/<?= (int) $dh['jumlah_soal'] ?> benar · <?= e($kt[0]) ?><?php else: ?>Kerjakan dulu sebelum Materi: 5 soal singkat, tidak masuk nilai.<?php endif; ?></small></div>
+      <a class="btn <?= $dh ? 'btn--garis' : 'btn--kuning' ?> btn--kecil" href="<?= e(url('/modul/' . $m['id'] . '/diagnostik')) ?>"><?= $dh ? 'Lihat hasil' : 'Mulai' ?><span class="sr">: kuis diagnostik</span></a>
+    </section>
+  <?php endif; ?>
   <ol class="langkah" aria-label="Langkah modul">
     <?php foreach ($langkah as $i => $l): $mati = $l['status'] === 'segera'; $kunci = $l['status'] === 'terkunci'; $iniBerikut = $l['kunci'] === $berikut; ?>
       <li class="lk lk--<?= e($l['status']) ?><?= $iniBerikut ? ' lk--berikut' : '' ?>" data-muncul>
