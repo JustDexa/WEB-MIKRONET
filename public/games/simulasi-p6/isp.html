@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 2: Dua Jalur ISP — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="isp">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 2 dari 3</span>
+    <h1 class="hero-title">Dua Jalur ISP</h1>
+    <p class="hero-desc">Bayangkan <b>dua jalur tol</b> menuju kota yang sama. Load balancing membagi kendaraan (koneksi) ke kedua gerbang, dan failover mengalihkan semuanya ke gerbang lain saat satu gerbang ditutup.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Load balancing ECMP dan failover</h2>
+    <p class="section-note">Ubah tabel route dan NAT di bawah, tekan <b>Apply</b>, lalu kirim koneksi dari LAN. Coba juga putuskan jalur ISP1: kabel antara R-ISP dan SW ISP1 dicabut, jadi lampu ether1 router kelompok tetap menyala.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_ecmp">Atur route dan NAT sampai koneksi terbagi ke dua ISP dan internet tetap hidup saat salah satu ISP putus.</li></ul></div>
+    <div class="wb-win"><div class="wb-title"><span>IP › Routes · IP › Firewall › NAT</span><span>▢ ✕</span></div>
+      <div class="wb-body"><div class="tabel-gulir"><table class="wb-tabel" id="wb-rute"></table></div>
+        <div class="wb-cek-baris" style="margin-top:10px">
+          <label for="nat-e1"><input type="checkbox" id="nat-e1" checked disabled> NAT masquerade ether1</label>
+          <label for="nat-e2"><input type="checkbox" id="nat-e2"> NAT masquerade ether2</label>
+        </div>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-rute-apply" type="button">Apply</button></div></div></div>
+    <div class="toolbar-baris" style="margin-top:14px">
+      <button class="btn btn-ghost" id="btn-kirim" type="button">Kirim 4 koneksi dari LAN</button>
+      <button class="chip" id="btn-putus" type="button" aria-pressed="false">Putuskan jalur ISP1</button>
+    </div>
+    <div class="panggung" id="pg-isp" aria-hidden="true"></div>
+    <p class="section-note" id="isp-info" aria-live="polite"></p>
+    <p class="torch" id="isp-torch" aria-live="polite"></p>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-rute" type="button">Periksa konfigurasi</button></div>
+    <ul class="cek-list" id="cek-rute" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Apa yang terjadi?</h2>
+    <p class="section-note">Kelompok lain mengirim konfigurasinya. Tentukan hasil setiap skenario. Kamu boleh mencobanya dulu di Bagian A.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_skenario">Tentukan hasil keempat skenario.</li></ul></div>
+    <div id="skenario-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-skenario" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-skenario" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Membaca tabel route</h2>
+    <p class="section-note">Flag <b>A</b> = aktif, <b>I</b> = tidak aktif, <b>s</b> = statis, <b>+</b> = ECMP. Baca ketiga output terminal, lalu jawab pertanyaannya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_route">Jawab keempat pertanyaan tentang tabel route.</li></ul></div>
+    <div class="rute-out">
+      <p class="kolom-judul">Output 1 · keadaan normal</p>
+      <pre class="cmd">[admin@R-Kelompok1] &gt; /ip route print
+Flags: D - DYNAMIC; I - INACTIVE, A - ACTIVE;
+c - CONNECT, s - STATIC; + - ECMP
+ #     DST-ADDRESS      GATEWAY    DISTANCE
+ 0 As+ 0.0.0.0/0        10.10.1.1         1
+ 1 As+ 0.0.0.0/0        10.10.2.1         1
+   DAc 10.10.1.0/24     ether1            0
+   DAc 10.10.2.0/24     ether2            0
+   DAc 192.168.10.0/24  ether3            0</pre>
+      <p class="kolom-judul">Output 2 · beberapa detik setelah jalur ISP1 putus</p>
+      <pre class="cmd"> #     DST-ADDRESS      GATEWAY    DISTANCE
+ 0 Is  0.0.0.0/0        10.10.1.1         1
+ 1 As  0.0.0.0/0        10.10.2.1         1</pre>
+      <p class="kolom-judul">Output 3 · konfigurasi kelompok lain</p>
+      <pre class="cmd"> #     DST-ADDRESS      GATEWAY    DISTANCE
+ 0 As  0.0.0.0/0        10.10.1.1         1
+ 1  s  0.0.0.0/0        10.10.2.1         2</pre>
+    </div>
+    <div id="rute-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-baca" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-baca" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Isian singkat</h2>
+    <p class="section-note">Ketik jawaban singkatnya. Huruf besar/kecil tidak berpengaruh.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_isian">Jawab keempat isian dengan benar.</li></ul></div>
+    <div id="isian-lb"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-isian-lb" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-isian-lb" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m2-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m2-selesai" type="button" disabled>Selesai, lanjut ke Misi 3</button>
+  </div>
+  <p class="syarat" id="syarat-m2" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
