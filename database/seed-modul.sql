@@ -24,7 +24,6 @@ Merakit antena wajanbolic sesuai perhitungan dan prosedur keselamatan kerja.
 Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien.
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (6, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (7, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (8, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
@@ -35,3 +34,9 @@ Mengonfigurasi bridge VLAN filtering dengan port access dan trunk pada MikroTik.
 Mengonfigurasi interface VLAN, IP gateway, dan DHCP server untuk setiap VLAN (inter-VLAN routing).
 Menguji pemisahan dan konektivitas antar-VLAN serta menganalisis hasilnya.
 Menganalisis dan memperbaiki gangguan konfigurasi VLAN sesuai SOP.', '2026-11-02', 'terbit', 'layers', 'simulasi-p5', '2026-10-31 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (6, 'Proxy server, manajemen bandwidth, dan load balancing pada MikroTik', 'Menyaring situs dengan web proxy transparan dan firewall tls-host, membagi bandwidth secara adil dengan simple queue dan PCQ, lalu memakai dua jalur ISP sekaligus dengan load balancing ECMP dan failover pada router MikroTik.', 'Menjelaskan fungsi proxy server, manajemen bandwidth, dan load balancing pada jaringan sekolah atau kantor.
+Mengonfigurasi web proxy transparan dan aturan pemblokiran situs pada router MikroTik.
+Menganalisis dan memperbaiki gangguan web proxy sesuai SOP.
+Mengonfigurasi manajemen bandwidth dengan simple queue dan PCQ, lalu mengukur hasilnya.
+Mengonfigurasi load balancing ECMP beserta failover untuk dua jalur ISP dan mengujinya.
+Menganalisis dan memperbaiki permasalahan manajemen bandwidth dan load balancing sesuai SOP.', '2026-11-09', 'terbit', 'sliders', 'simulasi-p6', '2026-11-07 00:00:00');

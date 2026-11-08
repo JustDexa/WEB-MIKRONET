@@ -1,0 +1,391 @@
+{
+ "judul": "Praktikum Pertemuan 6 · Proxy Server, Manajemen Bandwidth, dan Load Balancing pada MikroTik",
+ "sub": "Router kelompok memakai dua jalur ISP (WAN1 dan WAN2) dan satu LAN berisi dua PC. Pasang web proxy transparan untuk menyaring situs, bagi bandwidth dengan simple queue lalu PCQ, gabungkan kedua ISP dengan ECMP dan failover, lalu perbaiki gangguan sesuai SOP. Peran bergilir: Operator Winbox, Konfigurator PC, Penguji, Pencatat.",
+ "durasi": "± 95 menit",
+ "tanpa_gambar": "Kerjakan langsung di Winbox router kelompok dan di PC.",
+ "tujuan": [
+  "Mengonfigurasi web proxy transparan dan aturan pemblokiran situs HTTP maupun HTTPS.",
+  "Mengonfigurasi simple queue dan PCQ, lalu membandingkan kecepatan sebelum dan sesudahnya.",
+  "Mengonfigurasi load balancing ECMP dengan failover untuk dua jalur ISP dan mengujinya.",
+  "Menganalisis dan memperbaiki gangguan proxy, queue, dan load balancing mengikuti SOP troubleshooting."
+ ],
+ "alat": [
+  "1 router MikroTik per kelompok (RouterOS v7) dan 1 router R-ISP milik guru dengan dua jalur (10.10.1.0/24 dan 10.10.2.0/24)",
+  "2 PC atau laptop (PC1 dan PC2) dengan Winbox versi terbaru",
+  "4 kabel UTP straight dan 1 switch kecil untuk LAN",
+  "Kartu Panduan A (bergambar) atau B (ringkas), dan LKPD Pertemuan 6"
+ ],
+ "teori": [
+  {
+   "istilah": "Proxy server",
+   "arti": "perantara antara klien dan server web; dapat menyimpan cache, menyaring situs, dan mencatat akses."
+  },
+  {
+   "istilah": "Proxy transparan",
+   "arti": "router membelokkan HTTP port 80 ke port proxy dengan NAT dstnat, sehingga browser klien tidak perlu diatur."
+  },
+  {
+   "istilah": "tls-host",
+   "arti": "pencocokan nama domain pada awal koneksi HTTPS (TLS SNI) di firewall filter; dipakai untuk memblokir situs HTTPS."
+  },
+  {
+   "istilah": "Simple queue",
+   "arti": "antrean yang membatasi kecepatan satu target dengan max-limit upload/download."
+  },
+  {
+   "istilah": "PCQ",
+   "arti": "Per Connection Queue: satu antrean yang membagi bandwidth sama rata ke setiap IP yang sedang aktif."
+  },
+  {
+   "istilah": "FastTrack",
+   "arti": "fitur yang mempercepat router dengan melewatkan sebagian proses, termasuk queue."
+  },
+  {
+   "istilah": "ECMP",
+   "arti": "Equal Cost Multi-Path: dua default route dengan distance sama sehingga koneksi dibagi ke dua jalur."
+  },
+  {
+   "istilah": "Failover",
+   "arti": "pemindahan lalu lintas ke jalur cadangan saat jalur utama putus; di MikroTik memakai check-gateway=ping."
+  }
+ ],
+ "tahap": [
+  {
+   "judul": "Tahap A · Persiapan topologi (10 menit)",
+   "langkah": [
+    {
+     "judul": "Reset router dan sambungkan kabel",
+     "isi": "Login Winbox lewat MAC address, reset router tanpa konfigurasi bawaan, lalu sambungkan ether1 ke SW ISP1, ether2 ke SW ISP2, dan ether3 ke SW LAN tempat PC1 dan PC2.",
+     "gambar": [
+      "p6-01.png"
+     ],
+     "kode": "/system reset-configuration no-defaults=yes",
+     "kode_label": "Terminal",
+     "cek": [
+      "Lampu port ether1, ether2, dan ether3 menyala.",
+      "Semua anggota tahu perannya di putaran ini."
+     ]
+    },
+    {
+     "judul": "Pasang IP ketiga interface",
+     "isi": "Beri alamat WAN1, WAN2, dan LAN. Untuk sementara, internet hanya lewat WAN1; jalur kedua ditambahkan di Tahap D.",
+     "gambar": [],
+     "kode": "/ip address\nadd address=10.10.1.11/24 interface=ether1\nadd address=10.10.2.11/24 interface=ether2\nadd address=192.168.10.1/24 interface=ether3\n/ip route add dst-address=0.0.0.0/0 gateway=10.10.1.1\n/ip dns set servers=8.8.8.8 allow-remote-requests=yes",
+     "kode_label": "Terminal"
+    },
+    {
+     "judul": "Buat DHCP server dan NAT",
+     "isi": "PC mendapat IP otomatis dari ether3. NAT masquerade dipasang di kedua WAN sekarang supaya tidak terlupa saat load balancing.",
+     "gambar": [],
+     "kode": "/ip pool add name=pool-lan ranges=192.168.10.11-192.168.10.50\n/ip dhcp-server add name=dhcp-lan interface=ether3 address-pool=pool-lan\n/ip dhcp-server network add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=192.168.10.1\n/ip firewall nat\nadd chain=srcnat out-interface=ether1 action=masquerade\nadd chain=srcnat out-interface=ether2 action=masquerade",
+     "kode_label": "Terminal"
+    },
+    {
+     "judul": "Uji internet dari PC",
+     "isi": "Di kedua PC jalankan perintah berikut. Catat hasilnya di LKPD bagian A.",
+     "gambar": [],
+     "kode": "ipconfig /renew\nipconfig\nping 8.8.8.8",
+     "kode_label": "CMD PC1 dan PC2",
+     "cek": [
+      "PC1 dan PC2 mendapat IP 192.168.10.x dengan gateway 192.168.10.1.",
+      "Ping 8.8.8.8 berhasil.",
+      "Screenshot IP > Addresses dan NAT sudah diambil."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap B · Praktik 1: Web proxy (20 menit)",
+   "langkah": [
+    {
+     "judul": "Uji akses sebelum proxy",
+     "isi": "Buka http://example.com, http://neverssl.com, dan satu situs HTTPS pilihan kelompok dari PC1. Catat di LKPD tabel B.1 kolom \"Sebelum proxy\".",
+     "gambar": [],
+     "cek": [
+      "Ketiga situs terbuka dan hasilnya sudah dicatat."
+     ]
+    },
+    {
+     "judul": "Aktifkan web proxy",
+     "isi": "Di Winbox buka IP > Web Proxy, centang Enabled, isi Port 8080, lalu Apply. Cache di disk tidak dipakai supaya penyimpanan router aman.",
+     "gambar": [],
+     "kode": "/ip proxy set enabled=yes port=8080 cache-on-disk=no",
+     "kode_label": "Terminal"
+    },
+    {
+     "judul": "Belokkan HTTP ke proxy (transparan)",
+     "isi": "Buat aturan NAT dstnat: lalu lintas TCP port 80 dari LAN dibelokkan ke port 8080. Port redirect harus sama dengan port proxy.",
+     "gambar": [],
+     "kode": "/ip firewall nat add chain=dstnat src-address=192.168.10.0/24 protocol=tcp \\\n    dst-port=80 action=redirect to-ports=8080 comment=\"proxy transparan\"",
+     "kode_label": "Terminal",
+     "catatan": "Di Winbox: IP > Firewall > NAT > tambah. Tab General: Chain dstnat, Src. Address 192.168.10.0/24, Protocol tcp, Dst. Port 80. Tab Action: redirect, To Ports 8080."
+    },
+    {
+     "judul": "Blokir situs HTTP",
+     "isi": "Klik tombol Access pada jendela Web Proxy, lalu tambahkan aturan deny. Tanda bintang di depan nama domain ikut memblokir subdomainnya.",
+     "gambar": [],
+     "kode": "/ip proxy access add dst-host=*example.com action=deny",
+     "kode_label": "Terminal"
+    },
+    {
+     "judul": "Blokir situs HTTPS dengan tls-host",
+     "isi": "HTTPS (port 443) terenkripsi sehingga tidak lewat web proxy. Blokir berdasarkan nama domain di firewall filter, lalu pastikan aturan ini berada di atas aturan accept pada chain forward.",
+     "gambar": [],
+     "kode": "/ip firewall filter add chain=forward src-address=192.168.10.0/24 protocol=tcp \\\n    dst-port=443 tls-host=*example.org action=reject reject-with=tcp-reset",
+     "kode_label": "Terminal",
+     "catatan": "Ganti example.org dengan situs HTTPS yang kalian uji. Aturan firewall dibaca dari atas ke bawah."
+    },
+    {
+     "judul": "Uji dan catat",
+     "isi": "Ulangi pengujian ketiga situs dari PC1 dan isi kolom \"Sesudah aturan blokir\". Periksa juga koneksi yang lewat proxy.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Situs",
+       "Hasil yang diharapkan"
+      ],
+      "baris": [
+       [
+        "http://example.com",
+        "ditolak oleh proxy (halaman error dari router)"
+       ],
+       [
+        "http://neverssl.com",
+        "tetap terbuka"
+       ],
+       [
+        "Situs HTTPS yang diblokir",
+        "gagal tersambung"
+       ]
+      ]
+     },
+     "kode": "/ip proxy connections print",
+     "kode_label": "Terminal",
+     "cek": [
+      "example.com tertolak dan neverssl.com tetap terbuka.",
+      "Situs HTTPS yang diblokir gagal dibuka.",
+      "Screenshot Web Proxy, NAT redirect, dan halaman yang diblokir sudah diambil."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap C · Praktik 2: Manajemen bandwidth (25 menit)",
+   "langkah": [
+    {
+     "judul": "Ukur tanpa queue",
+     "isi": "PC1 dan PC2 mengunduh berkas uji dari server guru (atau membuka situs uji kecepatan yang ditentukan guru) secara bersamaan. Catat kecepatan download keduanya di LKPD tabel B.2 baris \"Tanpa queue\".",
+     "gambar": [],
+     "cek": [
+      "Kecepatan PC1 dan PC2 tanpa queue sudah dicatat."
+     ]
+    },
+    {
+     "judul": "Nonaktifkan FastTrack",
+     "isi": "FastTrack melewatkan proses queue. Kalau tidak dinonaktifkan, queue terlihat terpasang tetapi kecepatan tidak terbatas.",
+     "gambar": [],
+     "kode": "/ip firewall filter disable [find action=fasttrack-connection]",
+     "kode_label": "Terminal",
+     "catatan": "Router yang direset tanpa konfigurasi bawaan biasanya belum punya aturan FastTrack. Tetap periksa IP > Firewall > Filter Rules."
+    },
+    {
+     "judul": "Buat simple queue per PC",
+     "isi": "Batasi PC1 dan PC2 masing-masing upload 1 Mbps dan download 2 Mbps. Ingat formatnya: max-limit = upload/download.",
+     "gambar": [],
+     "kode": "/queue simple\nadd name=PC1 target=192.168.10.11/32 max-limit=1M/2M\nadd name=PC2 target=192.168.10.12/32 max-limit=1M/2M",
+     "kode_label": "Terminal",
+     "catatan": "Sesuaikan target dengan IP yang benar-benar didapat PC1 dan PC2 (lihat ipconfig)."
+    },
+    {
+     "judul": "Ukur dengan simple queue",
+     "isi": "Ulangi unduhan bersamaan. Amati kolom Rate di jendela Queues, lalu catat di baris \"Simple queue\".",
+     "gambar": [],
+     "kode": "/queue simple print stats",
+     "kode_label": "Terminal",
+     "cek": [
+      "Download tiap PC tertahan sekitar 2 Mbps.",
+      "Data sudah dicatat."
+     ]
+    },
+    {
+     "judul": "Ganti dengan PCQ",
+     "isi": "Nonaktifkan queue per PC, buat dua jenis antrean PCQ, lalu satu simple queue untuk seluruh LAN. Upload dikenali dari alamat asal, download dari alamat tujuan.",
+     "gambar": [],
+     "kode": "/queue simple disable PC1,PC2\n/queue type\nadd name=pcq-up kind=pcq pcq-classifier=src-address\nadd name=pcq-down kind=pcq pcq-classifier=dst-address\n/queue simple add name=LAN-PCQ target=192.168.10.0/24 max-limit=4M/8M \\\n    queue=pcq-up/pcq-down",
+     "kode_label": "Terminal"
+    },
+    {
+     "judul": "Ukur dengan PCQ",
+     "isi": "Unduh bersamaan dari dua PC, lalu dari satu PC saja. Catat di baris \"PCQ\" dan bandingkan.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Kondisi",
+       "Perkiraan download tiap PC"
+      ],
+      "baris": [
+       [
+        "PCQ 8M, dua PC aktif",
+        "± 4 Mbps"
+       ],
+       [
+        "PCQ 8M, satu PC aktif",
+        "± 8 Mbps"
+       ]
+      ]
+     },
+     "cek": [
+      "Bandwidth terbagi rata saat dua PC aktif.",
+      "Screenshot Queues (tab Simple Queues dan Queue Types) sudah diambil."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap D · Praktik 3: Load balancing dan failover (25 menit)",
+   "langkah": [
+    {
+     "judul": "Tambahkan route kedua (ECMP)",
+     "isi": "Aktifkan check-gateway pada route WAN1, lalu tambahkan default route WAN2 dengan distance yang sama. Dua route aktif dengan distance sama membentuk ECMP.",
+     "gambar": [],
+     "kode": "/ip route set [find gateway=10.10.1.1] check-gateway=ping\n/ip route add dst-address=0.0.0.0/0 gateway=10.10.2.1 check-gateway=ping\n/ip route print",
+     "kode_label": "Terminal",
+     "cek": [
+      "Kedua route default berstatus aktif (flag A) dengan distance 1.",
+      "NAT masquerade ether1 dan ether2 sudah ada (Tahap A)."
+     ]
+    },
+    {
+     "judul": "Amati pembagian lalu lintas",
+     "isi": "PC1 dan PC2 membuka beberapa situs dan mengunduh bersamaan. Jalankan Torch di kedua WAN, lalu traceroute dari PC ke dua tujuan berbeda.",
+     "gambar": [],
+     "kode": "/tool torch interface=ether1\n/tool torch interface=ether2",
+     "kode_label": "Terminal",
+     "catatan": "Di PC: tracert -d 8.8.8.8 dan tracert -d 1.1.1.1. Hop kedua menunjukkan jalur yang dipakai: 10.10.1.1 (ISP1) atau 10.10.2.1 (ISP2)."
+    },
+    {
+     "judul": "Uji failover: cabut kabel WAN1",
+     "isi": "Jalankan ping -t 8.8.8.8 di PC1, lalu cabut kabel ether1. Hitung berapa detik ping terputus sebelum jalan lagi lewat WAN2.",
+     "gambar": [],
+     "kode": "ping -t 8.8.8.8",
+     "kode_label": "CMD PC1",
+     "cek": [
+      "Internet tetap jalan lewat WAN2 setelah beberapa detik.",
+      "Route WAN1 berubah tidak aktif di IP > Routes."
+     ]
+    },
+    {
+     "judul": "Pasang kembali dan catat",
+     "isi": "Pasang lagi kabel ether1. Amati route WAN1 aktif kembali dan beban terbagi lagi. Isi LKPD tabel B.3.",
+     "gambar": [],
+     "cek": [
+      "Data Torch, traceroute, dan uji cabut kabel sudah dicatat.",
+      "Screenshot IP > Routes dan Torch sudah diambil."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap E · Troubleshooting sesuai SOP (15 menit)",
+   "langkah": [
+    {
+     "judul": "Terima gangguan dari guru",
+     "isi": "Guru menyisipkan satu gangguan di router kelompokmu, misalnya FastTrack aktif lagi, NAT WAN2 hilang, atau port redirect proxy salah. Jangan langsung menebak: catat gejalanya dulu.",
+     "gambar": []
+    },
+    {
+     "judul": "Telusuri dari lapisan bawah",
+     "isi": "Periksa berurutan: kabel dan interface, IP, route, NAT, firewall, lalu fitur (proxy/queue). Ubah satu hal setiap kali, lalu uji ulang.",
+     "gambar": [],
+     "kode": "/interface print\n/ip address print\n/ip route print\n/ip firewall nat print\n/ip firewall filter print\n/ip proxy print\n/queue simple print",
+     "kode_label": "Terminal"
+    },
+    {
+     "judul": "Dokumentasikan",
+     "isi": "Tulis gejala, penyebab, dan langkah perbaikan di LKPD bagian C nomor 3.",
+     "gambar": [],
+     "cek": [
+      "Gangguan ditemukan dan diperbaiki.",
+      "Gejala, penyebab, dan solusi tercatat."
+     ]
+    },
+    {
+     "judul": "Ekspor konfigurasi lalu rapikan",
+     "isi": "Simpan konfigurasi untuk diunggah di langkah Pengumpulan, lalu download berkasnya dari menu Files. Setelah semua bukti tersimpan, reset router dan rapikan kabel.",
+     "gambar": [],
+     "kode": "/export file=kelompokX",
+     "kode_label": "Terminal"
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Load balancing PCC: tandai koneksi dengan mangle per-connection-classifier=both-addresses:2/0 dan 2/1, arahkan ke tabel routing ke-isp1 dan ke-isp2, lalu bandingkan hasil Torch dengan ECMP.",
+  "Queue tree dengan prioritas: beri tanda paket untuk PC guru dan layanan ujian daring, lalu beri prioritas lebih tinggi daripada unduhan umum.",
+  "Rancang kebijakan bandwidth dan pemblokiran untuk lab sekolah lengkap dengan alasan etisnya (maksimal satu halaman)."
+ ],
+ "masalah": [
+  [
+   "Situs HTTP tidak terbuka setelah proxy aktif",
+   "Port redirect tidak sama dengan port proxy; proxy belum enabled",
+   "Cek IP > Web Proxy dan aturan NAT dstnat; samakan port"
+  ],
+  [
+   "Situs yang diblokir masih terbuka",
+   "Situs memakai HTTPS; penulisan dst-host salah",
+   "Gunakan firewall tls-host; periksa tanda bintang pada dst-host"
+  ],
+  [
+   "Queue terpasang tetapi kecepatan tidak terbatas",
+   "FastTrack aktif; target queue salah; urutan queue",
+   "Nonaktifkan FastTrack; cek target IP; pindahkan queue ke urutan atas"
+  ],
+  [
+   "PCQ tidak membagi rata",
+   "Classifier tertukar (upload memakai dst-address)",
+   "Upload = src-address, download = dst-address"
+  ],
+  [
+   "Hanya satu ISP terpakai",
+   "Distance route berbeda; salah satu route tidak aktif",
+   "Samakan distance; cek status route (flag A)"
+  ],
+  [
+   "Internet mati saat WAN1 dicabut",
+   "NAT WAN2 tidak ada; tidak ada check-gateway",
+   "Tambah masquerade ether2; tambahkan check-gateway=ping"
+  ]
+ ],
+ "topologi": {
+  "gambar": "p6-01.png",
+  "alt": "R-ISP milik guru terhubung ke router kelompok lewat dua jalur: SW ISP1 10.10.1.0/24 ke ether1 dan SW ISP2 10.10.2.0/24 ke ether2. ether3 router kelompok ke SW LAN 192.168.X0.0/24 dengan PC1 dan PC2",
+  "kolom": [
+   "Perangkat/Interface",
+   "Alamat IP",
+   "Keterangan"
+  ],
+  "baris": [
+   [
+    "R-Kelompok ether1 (WAN1)",
+    "10.10.1.(10+X)/24, gateway 10.10.1.1",
+    "Jalur ISP1"
+   ],
+   [
+    "R-Kelompok ether2 (WAN2)",
+    "10.10.2.(10+X)/24, gateway 10.10.2.1",
+    "Jalur ISP2"
+   ],
+   [
+    "R-Kelompok ether3 (LAN)",
+    "192.168.X0.1/24",
+    "Gateway PC, DHCP server"
+   ],
+   [
+    "PC1 dan PC2",
+    "DHCP 192.168.X0.11–192.168.X0.50",
+    "Klien uji"
+   ]
+  ],
+  "catatan": "X = nomor kelompok. Contoh perintah di bawah memakai Kelompok 1 (WAN1 10.10.1.11, WAN2 10.10.2.11, LAN 192.168.10.0/24); sesuaikan dengan nomor kelompokmu."
+ }
+}

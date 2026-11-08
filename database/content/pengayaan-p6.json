@@ -1,0 +1,89 @@
+{
+ "judul": "Pengayaan Pertemuan 6 · PCC, Queue Tree, dan Kebijakan Akses",
+ "petunjuk": "Soal tantangan untuk kamu yang sudah tuntas. Boleh membuka catatan dan materi. Pilihan ganda dinilai otomatis; uraian dinilai gurumu.",
+ "tujuan": [],
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Pada PCC, parameter per-connection-classifier=both-addresses:2/0 dan 2/1 berarti …",
+   "opsi": [
+    "Koneksi dibagi ke dua kelompok berdasarkan hash alamat asal dan tujuan",
+    "Hanya 2 koneksi yang diizinkan",
+    "Kecepatan dibagi 2 Mbps",
+    "Dua VLAN dibuat"
+   ],
+   "kunci": 0,
+   "bahas": "Hash alamat dibagi 2; sisa 0 ke ISP1, sisa 1 ke ISP2. Pasangan alamat yang sama selalu lewat jalur yang sama.",
+   "topik": "PCC"
+  },
+  {
+   "id": "pg2",
+   "soal": "Mengapa koneksi yang masuk dari ether1 ditandai isp1-conn lalu balasannya diarahkan ke tabel ke-isp1?",
+   "opsi": [
+    "Supaya NAT tidak diperlukan",
+    "Supaya DNS lebih cepat",
+    "Supaya balasan keluar lewat ISP yang sama dengan jalur masuknya",
+    "Supaya queue aktif"
+   ],
+   "kunci": 2,
+   "bahas": "Jika balasan keluar lewat ISP lain, alamat asalnya tidak cocok dan koneksi gagal.",
+   "topik": "PCC"
+  },
+  {
+   "id": "pg3",
+   "soal": "ISP1 berkapasitas 30 Mbps dan ISP2 10 Mbps. Pembagian PCC yang paling seimbang adalah …",
+   "opsi": [
+    "2/0 ke ISP1, 2/1 ke ISP2",
+    "4/0 ke ISP2, 4/1 sampai 4/3 ke ISP1",
+    "Semua ke ISP2",
+    "1/0 ke kedua ISP"
+   ],
+   "kunci": 1,
+   "bahas": "Rasio 3:1 dibuat dengan pembagi 4: tiga bagian ke ISP1, satu bagian ke ISP2.",
+   "topik": "PCC"
+  },
+  {
+   "id": "pg4",
+   "soal": "Pada queue tree, layanan ujian daring diberi priority=1 dan unduhan umum priority=8. Artinya …",
+   "opsi": [
+    "Unduhan umum dilayani lebih dulu",
+    "Keduanya sama",
+    "Ujian daring diblokir",
+    "Ujian daring dilayani lebih dulu saat bandwidth penuh"
+   ],
+   "kunci": 3,
+   "bahas": "Di RouterOS, angka priority lebih kecil berarti prioritas lebih tinggi.",
+   "topik": "Queue tree"
+  },
+  {
+   "id": "pg5",
+   "soal": "Kelemahan check-gateway=ping sebagai pendeteksi failover adalah …",
+   "opsi": [
+    "Membuat route tidak aktif selamanya",
+    "Hanya memeriksa gateway terdekat, bukan internet di belakangnya",
+    "Tidak bisa dipakai di RouterOS v7",
+    "Menghapus NAT"
+   ],
+   "kunci": 1,
+   "bahas": "Gateway ISP bisa tetap membalas ping walau jalur internet di belakangnya putus.",
+   "topik": "Failover"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tulis konfigurasi mangle dan route PCC (RouterOS v7) untuk dua ISP dengan pembagian 1:1. Jelaskan fungsi setiap kelompok aturan.",
+   "kunci": "Tabel routing ke-isp1 dan ke-isp2; mangle input menandai koneksi dari ether1/ether2 (isp1-conn/isp2-conn) dan output mengarahkan balasannya; mangle prerouting dari ether3 dengan per-connection-classifier=both-addresses:2/0 dan 2/1 menandai koneksi baru, lalu mark-routing ke tabel masing-masing; route gateway=10.10.1.1 routing-table=ke-isp1 dan gateway=10.10.2.1 routing-table=ke-isp2 dengan check-gateway=ping.",
+   "maks": 25,
+   "topik": "PCC"
+  },
+  {
+   "id": "u2",
+   "soal": "Rancang kebijakan bandwidth dan pemblokiran untuk lab sekolah (36 PC, 20 Mbps, dua ISP). Sertakan metode teknis dan alasan etisnya, termasuk siapa yang berhak memutuskan situs yang diblokir.",
+   "kunci": "Contoh: PCQ 20M untuk lab, prioritas guru/ujian dengan queue tree, ECMP atau PCC dua ISP dengan failover; blokir situs judi/pornografi/malware sesuai aturan sekolah dan undang-undang, diputuskan pihak sekolah bersama guru dan diumumkan terbuka; tidak membaca isi komunikasi pribadi; ada jalur pengajuan bila situs belajar ikut terblokir.",
+   "maks": 25,
+   "topik": "Kebijakan akses"
+  }
+ ]
+}

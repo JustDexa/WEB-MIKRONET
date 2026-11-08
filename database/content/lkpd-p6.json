@@ -1,0 +1,153 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 6",
+ "petunjuk": "Isi data pengukuran dan unggah bukti praktik kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas kelompok",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok",
+     "petunjuk": "Contoh: Kelompok 4"
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota dan peran",
+     "petunjuk": "Operator Winbox, Konfigurator PC, Penguji, Pencatat"
+    }
+   ]
+  },
+  {
+   "judul": "B. Persiapan dan web proxy",
+   "butir": [
+    {
+     "id": "s_persiapan",
+     "jenis": "berkas",
+     "label": "Screenshot IP > Addresses dan Firewall > NAT",
+     "petunjuk": "Terlihat IP ether1, ether2, ether3, masquerade di kedua WAN, dan redirect port 80 ke 8080.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "s_proxy",
+     "jenis": "berkas",
+     "label": "Screenshot Web Proxy Access dan halaman situs yang diblokir",
+     "petunjuk": "Aturan deny dst-host dan tampilan browser PC saat membuka situs yang diblokir.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "data_proxy",
+     "jenis": "paragraf",
+     "label": "Data uji akses situs (tabel B.1)",
+     "petunjuk": "Tulis per baris: situs · sebelum proxy · sesudah aturan blokir · keterangan."
+    },
+    {
+     "id": "https",
+     "jenis": "pilihan",
+     "label": "Situs HTTPS yang diblokir dengan tls-host",
+     "opsi": [
+      "Berhasil diblokir",
+      "Masih terbuka",
+      "Tidak diuji"
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "C. Manajemen bandwidth",
+   "butir": [
+    {
+     "id": "data_queue",
+     "jenis": "paragraf",
+     "label": "Data kecepatan download PC1 dan PC2 (tabel B.2)",
+     "petunjuk": "Tulis per baris: kondisi · PC1 (Mbps) · PC2 (Mbps). Kondisi: tanpa queue, simple queue 2M, PCQ 8M."
+    },
+    {
+     "id": "s_queue",
+     "jenis": "berkas",
+     "label": "Screenshot Queues: simple queue per PC dan LAN-PCQ",
+     "petunjuk": "Terlihat target, max-limit, dan kolom Rate saat kedua PC mengunduh.",
+     "maks_berkas": 2
+    }
+   ]
+  },
+  {
+   "judul": "D. Load balancing dan failover",
+   "butir": [
+    {
+     "id": "s_route",
+     "jenis": "berkas",
+     "label": "Screenshot IP > Routes dan Torch ether1/ether2",
+     "petunjuk": "Dua default route aktif (flag A) dengan check-gateway ping, dan lalu lintas di kedua WAN.",
+     "maks_berkas": 3
+    },
+    {
+     "id": "failover",
+     "jenis": "pilihan",
+     "label": "Hasil uji cabut kabel WAN1",
+     "opsi": [
+      "Internet tetap jalan lewat WAN2",
+      "Internet mati total",
+      "Tidak diuji"
+     ]
+    },
+    {
+     "id": "data_lb",
+     "jenis": "paragraf",
+     "label": "Hasil pengamatan tabel B.3",
+     "petunjuk": "Hop kedua traceroute ke 8.8.8.8 dan 1.1.1.1, berapa detik terputus saat WAN1 dicabut, dan apa yang terjadi saat dipasang lagi."
+    },
+    {
+     "id": "f_export",
+     "jenis": "berkas",
+     "label": "Berkas .rsc hasil /export konfigurasi router",
+     "petunjuk": "Dari menu Files di Winbox, seret berkas kelompokX.rsc ke laptop lalu unggah di sini.",
+     "maks_berkas": 1,
+     "wajib": false
+    }
+   ]
+  },
+  {
+   "judul": "E. Analisis dan troubleshooting",
+   "butir": [
+    {
+     "id": "analisis",
+     "jenis": "paragraf",
+     "label": "Metode bandwidth yang paling cocok untuk lab 36 komputer dan alasannya"
+    },
+    {
+     "id": "gangguan",
+     "jenis": "paragraf",
+     "label": "Gangguan dari guru: gejala, penyebab, dan cara memperbaikinya"
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Persiapan topologi benar: IP tiga interface, DHCP, DNS, NAT kedua WAN, PC dapat internet",
+   "maks": 10
+  },
+  {
+   "kriteria": "Web proxy transparan dan pemblokiran situs HTTP/HTTPS berjalan dan terbukti",
+   "maks": 20
+  },
+  {
+   "kriteria": "Simple queue dan PCQ benar (FastTrack nonaktif), data sebelum/sesudah lengkap dan masuk akal",
+   "maks": 25
+  },
+  {
+   "kriteria": "ECMP dan failover berjalan: dua route aktif, Torch/traceroute, uji cabut kabel",
+   "maks": 20
+  },
+  {
+   "kriteria": "Troubleshooting sesuai SOP dan analisis terdokumentasi",
+   "maks": 15
+  },
+  {
+   "kriteria": "Kelengkapan bukti, berkas export, dan kerja sama kelompok",
+   "maks": 10
+  }
+ ]
+}
