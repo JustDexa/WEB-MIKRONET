@@ -747,6 +747,28 @@ $r = $g->get('/kelola/modul/5/dokumen/ajar'); cek('guru: modul ajar P5 bawaan (P
 cek('siswa tidak bisa mengunduh PPT guru (403)', $kx->get('/kelola/modul/5/slide/pptx')['kode'] === 403);
 $r = $g->get('/kelola/modul/4/slide/pptx'); cek('modul tanpa PPT bawaan: 404', $r['kode'] === 404);
 
+echo "== Modul 6 ==\n";
+$r = $kx->get('/modul/6'); cek('Modul 6 (proxy, bandwidth, load balancing) terbit, keterangan langkah sesuai', $r['kode'] === 200 && str_contains($r['isi'], 'Proxy server, manajemen bandwidth, dan load balancing pada MikroTik') && str_contains($r['isi'], 'dua jalur ISP, web proxy di Winbox') && str_contains($r['isi'], 'Panduan web proxy, simple queue dan PCQ') && str_contains($r['isi'], 'data kecepatan, serta berkas .rsc'));
+cek('Modul 6: kartu kuis diagnostik tampil', str_contains($r['isi'], 'diagnostik-kartu'));
+cek('Modul 6: halaman simulasi memuat game simulasi-p6', str_contains($kx->get('/modul/6/simulasi')['isi'], '/games/simulasi-p6/index.html'));
+foreach (['index', 'bandwidth', 'isp', 'proxy', 'hasil'] as $h) cek("Modul 6: game simulasi-p6/$h.html ada, tanpa font CDN", is_file($fg = __DIR__ . "/../public/games/simulasi-p6/$h.html") && !str_contains((string) file_get_contents($fg), 'fonts.googleapis'));
+cek('Modul 6: game memakai kunci simpan sendiri dan melapor skor', str_contains($js6 = (string) file_get_contents(__DIR__ . '/../public/games/simulasi-p6/script.js'), "'mikronet_p6_v1'") && str_contains($js6, "type: 'mikronet:hasil'") && str_contains($js6, "type: 'mikronet:simpan'"));
+cek('Modul 6: materi slide P6 dilayani', ($rm = $kx->get('/modul/6/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 100000 && md5($rm['isi']) === md5_file(__DIR__ . '/../database/content/materi-p6.pdf'));
+cek('Modul 6: bahan bacaan P6 dilayani', ($rb = $kx->get('/modul/6/bacaan'))['tipe'] === 'application/pdf' && md5($rb['isi']) === md5_file(__DIR__ . '/../database/content/bacaan-p6.pdf'));
+$rp = $kx->get('/modul/6/praktikum');
+cek('Modul 6: praktikum 24 langkah (proxy, PCQ, ECMP, export)', $rp['kode'] === 200 && substr_count($rp['isi'], 'class="pk-langkah card"') === 24 && str_contains($rp['isi'], 'to-ports=8080') && str_contains($rp['isi'], 'pcq-classifier=dst-address') && str_contains($rp['isi'], 'check-gateway=ping') && str_contains($rp['isi'], '/export file=kelompokX'), (string) substr_count($rp['isi'], 'class="pk-langkah card"'));
+preg_match_all('#/assets/praktikum/p6/(p6-\d+\.png)#', $rp['isi'], $mg6);
+cek('Modul 6: gambar topologi praktikum ada', count($mg6[1]) >= 1 && !array_filter(array_unique($mg6[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p6/' . $f)));
+$r = $kx->get('/modul/6/lkpd'); cek('Modul 6: pengumpulan memuat data kecepatan dan berkas .rsc', $r['kode'] === 200 && str_contains($r['isi'], 'Data kecepatan download PC1 dan PC2') && str_contains($r['isi'], 'Hasil uji cabut kabel WAN1') && str_contains($r['isi'], 'file .rsc hasil /export') && str_contains($r['isi'], '.rsc"'));
+$u = unggah($kx, 'f_export', 'kelompok1.rsc', "# dec/08/2026 by RouterOS 7.16\n/ip proxy\nset enabled=yes port=8080\n", 'text/plain', 6);
+cek('Modul 6: unggah .rsc teks diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
+cek('Modul 6: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/6/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
+cek('Modul 6: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/6/refleksi')['isi'], 'Mengapa simple queue bisa tidak membatasi kecepatan'));
+$r = $g->get('/kelola/modul/6'); cek('guru: kelola Modul 6 menampilkan tombol Lihat slide dan Unduh PPT', $r['kode'] === 200 && str_contains($r['isi'], '/kelola/modul/6/slide/pdf') && str_contains($r['isi'], '/kelola/modul/6/slide/pptx'));
+$r = $g->get('/kelola/modul/6/slide/pptx'); cek('guru: PPT Modul 6 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
+$r = $g->get('/kelola/modul/6/slide/pdf'); cek('guru: slide PDF Modul 6 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
+$r = $g->get('/kelola/modul/6/dokumen/ajar'); cek('guru: modul ajar P6 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p6.pdf'));
+
 $gb->segarkan('/guru/penilaian?k=1&m=2'); $gb->req('POST', '/guru/lkpd-akses', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'kelas_id' => 1, 'modul_id' => 2, 'buka' => '0', 'kembali' => '/guru/penilaian?k=1&m=2'])]);
 cek('guru menutup LKPD: halaman penilaian menampilkan "LKPD ditutup"', str_contains($gb->get('/guru/penilaian?k=1&m=2')['isi'], 'LKPD ditutup'));
 $r = $kx->get('/modul/2/lembar'); cek('LKPD ditutup: siswa melihat pemberitahuan, tanpa soal', str_contains($r['isi'], 'LKPD sedang ditutup gurumu') && !str_contains($r['isi'], 'type="radio"'));
