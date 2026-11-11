@@ -1,0 +1,136 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 7",
+ "petunjuk": "Isi data zona dan unggah bukti praktik kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas kelompok",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok dan zona",
+     "petunjuk": "Contoh: Kelompok 4, Zona 2"
+    },
+    {
+     "id": "router",
+     "jenis": "pilihan",
+     "label": "Router yang dikonfigurasi kelompokmu",
+     "opsi": [
+      "R1",
+      "R2",
+      "R3"
+     ]
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota dan peran",
+     "petunjuk": "Operator Winbox, Konfigurator PC, Penguji, Pencatat"
+    }
+   ]
+  },
+  {
+   "judul": "B. Kartu peta alamat zona",
+   "butir": [
+    {
+     "id": "peta",
+     "jenis": "paragraf",
+     "label": "Alamat ether1, ether2, ether3, dan router-id ketiga router di zonamu",
+     "petunjuk": "Tulis per baris. Contoh Zona 1: R1 · 10.1.12.1/30 · 10.1.13.1/30 · 192.168.11.1/24 · 1.1.1.1"
+    }
+   ]
+  },
+  {
+   "judul": "C. Bukti praktik",
+   "butir": [
+    {
+     "id": "s_static",
+     "jenis": "berkas",
+     "label": "Screenshot IP > Routes berisi static route dan floating static route",
+     "petunjuk": "Terlihat rute distance 1 (aktif) dan distance 2 (cadangan) ke dua LAN lain.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "s_ping_static",
+     "jenis": "berkas",
+     "label": "Screenshot ping dan traceroute antar-PC saat memakai routing statis",
+     "maks_berkas": 2
+    },
+    {
+     "id": "s_ospf",
+     "jenis": "berkas",
+     "label": "Screenshot neighbor OSPF dan route OSPF",
+     "petunjuk": "Hasil /routing ospf neighbor print (status Full) dan /ip route print where ospf.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "failover",
+     "jenis": "paragraf",
+     "label": "Data uji failover (link R1–R2 dicabut)",
+     "petunjuk": "Untuk static tanpa cadangan, floating static, dan OSPF: jumlah ping hilang, jalur traceroute baru, dan kesimpulan."
+    },
+    {
+     "id": "hasil_ospf",
+     "jenis": "pilihan",
+     "label": "Hasil uji failover OSPF",
+     "opsi": [
+      "Berhasil, jalur otomatis pindah lewat router ketiga",
+      "Gagal, ping tidak kembali",
+      "Belum sempat diuji"
+     ]
+    },
+    {
+     "id": "s_failover",
+     "jenis": "berkas",
+     "label": "Screenshot ping -t dan traceroute saat link R1–R2 dicabut",
+     "maks_berkas": 2
+    },
+    {
+     "id": "f_export",
+     "jenis": "berkas",
+     "label": "Berkas .rsc hasil /export konfigurasi router",
+     "petunjuk": "Dari menu Files di Winbox, seret berkas kelompokX.rsc ke laptop lalu unggah di sini.",
+     "maks_berkas": 1,
+     "wajib": false
+    }
+   ]
+  },
+  {
+   "judul": "D. Analisis dan troubleshooting",
+   "butir": [
+    {
+     "id": "pilih_routing",
+     "jenis": "paragraf",
+     "label": "Mana yang paling sesuai untuk jaringan tiga gedung sekolah: static tanpa cadangan, floating static, atau OSPF? Jelaskan."
+    },
+    {
+     "id": "gangguan",
+     "jenis": "paragraf",
+     "label": "Gangguan dari guru: gejala, penyebab, dan cara memperbaikinya"
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Kartu peta alamat benar dan IP link/LAN terpasang; ping ke router tetangga berhasil",
+   "maks": 10
+  },
+  {
+   "kriteria": "Routing statis dan floating static route benar; ping dan traceroute antar-LAN berhasil",
+   "maks": 25
+  },
+  {
+   "kriteria": "OSPF benar: router-id unik, area backbone, interface-template, neighbor Full, rute OSPF terpasang",
+   "maks": 25
+  },
+  {
+   "kriteria": "Data uji failover lengkap dan analisis perbandingan statis dengan OSPF tepat",
+   "maks": 20
+  },
+  {
+   "kriteria": "Troubleshooting sesuai SOP, kelengkapan bukti, dan kerja sama zona",
+   "maks": 20
+  }
+ ]
+}
