@@ -1,0 +1,175 @@
+{
+ "judul": "LKPD Pertemuan 7 · Routing Statis dan Dinamis pada MikroTik",
+ "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "tujuan": [
+  "Menjelaskan proses router meneruskan paket berdasarkan tabel routing, longest prefix match, dan distance.",
+  "Membedakan routing statis, floating static route, dan routing dinamis (OSPF dan RIP).",
+  "Menganalisis perubahan jalur saat link putus dan memperbaiki gangguan routing sesuai SOP."
+ ],
+ "poin_pg": 4,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Ketika router menerima paket, keputusan ke mana paket diteruskan didasarkan pada …",
+   "opsi": [
+    "MAC address tujuan",
+    "Tabel ARP",
+    "Tabel routing",
+    "DHCP lease",
+    "DNS cache"
+   ],
+   "kunci": 3,
+   "bahas": "Router membaca IP tujuan lalu mencari baris yang cocok di tabel routing.",
+   "topik": "Proses routing"
+  },
+  {
+   "id": "pg2",
+   "soal": "Tabel routing berisi 192.168.0.0/16 via A dan 192.168.12.0/24 via B. Paket ke 192.168.12.5 akan dikirim ke …",
+   "opsi": [
+    "B, karena prefix-nya paling panjang",
+    "A, karena dibuat lebih dulu",
+    "A, karena jangkauannya lebih luas",
+    "A dan B bergantian",
+    "Dibuang"
+   ],
+   "kunci": 0,
+   "bahas": "Longest prefix match: /24 lebih spesifik daripada /16.",
+   "topik": "Longest prefix match"
+  },
+  {
+   "id": "pg3",
+   "soal": "Nilai distance bawaan rute OSPF pada MikroTik adalah …",
+   "opsi": [
+    "0",
+    "1",
+    "20",
+    "120",
+    "110"
+   ],
+   "kunci": 4,
+   "bahas": "Distance bawaan MikroTik: connected 0, static 1, OSPF 110, RIP 120.",
+   "topik": "Distance"
+  },
+  {
+   "id": "pg4",
+   "soal": "Rute statis cadangan yang baru aktif ketika rute utama hilang disebut …",
+   "opsi": [
+    "Default route",
+    "Floating static route",
+    "Connected route",
+    "Blackhole route",
+    "Policy route"
+   ],
+   "kunci": 1,
+   "bahas": "Floating static route memakai distance lebih besar daripada rute utama.",
+   "topik": "Floating static"
+  },
+  {
+   "id": "pg5",
+   "soal": "Kelebihan routing dinamis dibanding routing statis pada jaringan besar adalah …",
+   "opsi": [
+    "Tidak memerlukan IP address",
+    "Tidak perlu dikonfigurasi sama sekali",
+    "Tidak memakai bandwidth",
+    "Tabel routing diperbarui otomatis ketika topologi berubah",
+    "Hanya bisa untuk dua router"
+   ],
+   "kunci": 3,
+   "bahas": "Protokol routing dinamis menyesuaikan tabel routing sendiri saat ada link yang berubah.",
+   "topik": "Statis dan dinamis"
+  },
+  {
+   "id": "pg6",
+   "soal": "Perintah untuk melihat tetangga OSPF pada RouterOS v7 adalah …",
+   "opsi": [
+    "/routing ospf neighbor print",
+    "/ip neighbor print",
+    "/ip route print where static",
+    "/routing bgp session print",
+    "/interface print"
+   ],
+   "kunci": 0,
+   "bahas": "Neighbor OSPF ditampilkan dengan /routing ospf neighbor print.",
+   "topik": "Verifikasi OSPF"
+  },
+  {
+   "id": "pg7",
+   "soal": "Network pada interface-template OSPF di R2 salah tulis. Gejala yang paling mungkin adalah …",
+   "opsi": [
+    "Ping antar-LAN tetap lancar",
+    "Router reboot",
+    "Neighbor tidak terbentuk dan route OSPF tidak terpasang",
+    "IP address hilang",
+    "PC tidak mendapat listrik"
+   ],
+   "kunci": 2,
+   "bahas": "OSPF hanya mengirim hello pada interface yang cocok dengan interface-template.",
+   "topik": "Troubleshooting OSPF"
+  },
+  {
+   "id": "pg8",
+   "soal": "RIP menentukan jalur terbaik berdasarkan …",
+   "opsi": [
+    "Bandwidth",
+    "Delay",
+    "Cost OSPF",
+    "MAC address",
+    "Jumlah hop"
+   ],
+   "kunci": 4,
+   "bahas": "RIP adalah distance-vector dengan metrik jumlah hop (maksimal 15).",
+   "topik": "RIP"
+  },
+  {
+   "id": "pg9",
+   "soal": "Ping dari PC1 (LAN R1) ke PC3 (LAN R3) gagal, padahal R1 sudah memiliki rute ke LAN R3. Penyebab paling mungkin pada routing statis adalah …",
+   "opsi": [
+    "Kabel LAN terbalik",
+    "R3 tidak memiliki rute balik ke LAN R1",
+    "DNS salah",
+    "OSPF aktif",
+    "Winbox tertutup"
+   ],
+   "kunci": 1,
+   "bahas": "Komunikasi dua arah butuh rute pergi dan rute balik.",
+   "topik": "Rute balik"
+  },
+  {
+   "id": "pg10",
+   "soal": "Pada OSPF, area utama yang wajib ada dan menjadi pusat area lain adalah …",
+   "opsi": [
+    "Area 1",
+    "Area 10",
+    "Stub area",
+    "Area 0 (backbone)",
+    "NSSA"
+   ],
+   "kunci": 3,
+   "bahas": "Area 0.0.0.0 (backbone) menjadi penghubung semua area lain.",
+   "topik": "Area OSPF"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Jelaskan langkah router memilih rute ketika terdapat beberapa rute yang cocok. Sertakan contoh tabel routing dengan minimal tiga baris dan tentukan rute yang dipakai untuk satu alamat tujuan.",
+   "kunci": "Router mencari semua rute yang cocok dengan alamat tujuan, memilih prefix paling panjang, lalu bila prefix sama memilih distance terkecil. Contoh: tujuan 192.168.12.5 dengan rute 0.0.0.0/0, 192.168.0.0/16, dan 192.168.12.0/24 akan memakai 192.168.12.0/24. Skor: urutan aturan 6, contoh tabel 6, penentuan rute beserta alasan 6.",
+   "maks": 18,
+   "topik": "Pemilihan rute"
+  },
+  {
+   "id": "u2",
+   "soal": "Link R1–R2 terputus. Bandingkan apa yang terjadi pada lalu lintas PC1 ke PC2 bila jaringan memakai (a) routing statis tanpa cadangan, (b) floating static route, dan (c) OSPF.",
+   "kunci": "(a) Lalu lintas terputus sampai administrator mengubah rute; (b) rute utama tidak aktif lalu rute distance 2 lewat R3 dipakai, asalkan R3 memiliki rute ke LAN R2 dan R2 memiliki rute balik; (c) OSPF menghitung ulang jalur dan memakai R1–R3–R2 secara otomatis setelah beberapa detik. Skor: tiap kondisi 6, kesimpulan perbandingan 3.",
+   "maks": 21,
+   "topik": "Failover"
+  },
+  {
+   "id": "u3",
+   "soal": "Neighbor OSPF antara R1 dan R2 tidak pernah mencapai status Full. Analisis tiga kemungkinan penyebab dan tuliskan langkah perbaikannya sesuai SOP.",
+   "kunci": "Penyebab yang dapat diterima: network pada interface-template tidak sesuai, area-id berbeda, MTU berbeda (tertahan ExStart/Exchange), router-id ganda, interface dibuat passive, atau tipe jaringan berbeda. Langkah SOP: cek fisik dan ping tetangga, cek template dan area, cek MTU, cek router-id, ubah satu hal, uji neighbor, dokumentasikan. Skor: tiga penyebab 9, langkah runtut 9, dokumentasi 3.",
+   "maks": 21,
+   "topik": "Troubleshooting OSPF"
+  }
+ ]
+}
