@@ -1,0 +1,88 @@
+{
+ "judul": "Pengayaan Pertemuan 7 · Cost OSPF, RIP, dan Rancangan Routing",
+ "petunjuk": "Soal tantangan untuk kamu yang sudah tuntas. Boleh membuka catatan dan materi. Pilihan ganda dinilai otomatis; uraian dinilai gurumu.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Cost link R1–R2 = 50, R1–R3 = 10, dan R3–R2 = 10. Jalur OSPF dari R1 ke LAN R2 adalah …",
+   "opsi": [
+    "Langsung R1–R2, karena hanya satu hop",
+    "Lewat R3, karena total cost 20 lebih kecil dari 50",
+    "Keduanya bergantian",
+    "Tidak ada jalur"
+   ],
+   "kunci": 1,
+   "bahas": "OSPF memilih total cost terkecil, bukan jumlah hop.",
+   "topik": "Cost OSPF"
+  },
+  {
+   "id": "pg2",
+   "soal": "Dua jalur ke tujuan yang sama memiliki total cost sama. OSPF akan …",
+   "opsi": [
+    "Memakai keduanya (ECMP)",
+    "Menghapus kedua rute",
+    "Memilih jalur yang dibuat lebih dulu",
+    "Mengubah distance menjadi 120"
+   ],
+   "kunci": 0,
+   "bahas": "Jalur dengan cost sama dipakai bersama (ECMP), terlihat sebagai rute dengan beberapa gateway.",
+   "topik": "ECMP"
+  },
+  {
+   "id": "pg3",
+   "soal": "Saat OSPF aktif, ada static route ke LAN yang sama dengan distance 1. Agar static hanya menjadi cadangan OSPF, distance static diubah menjadi …",
+   "opsi": [
+    "0",
+    "1",
+    "100",
+    "Lebih dari 110, misalnya 120"
+   ],
+   "kunci": 3,
+   "bahas": "Static dengan distance di atas 110 kalah dari OSPF, sehingga baru dipakai bila rute OSPF hilang.",
+   "topik": "Distance"
+  },
+  {
+   "id": "pg4",
+   "soal": "Dibanding OSPF, RIP biasanya …",
+   "opsi": [
+    "Lebih cepat konvergen",
+    "Lebih lambat konvergen dan dibatasi 15 hop",
+    "Memakai cost berdasarkan bandwidth",
+    "Tidak memerlukan interface-template"
+   ],
+   "kunci": 1,
+   "bahas": "RIP mengirim tabel secara berkala dan memakai metrik hop, sehingga pemulihannya lebih lambat.",
+   "topik": "RIP"
+  },
+  {
+   "id": "pg5",
+   "soal": "Jaringan sekolah lima gedung punya satu jalur ke ISP. Rancangan yang paling masuk akal adalah …",
+   "opsi": [
+    "Semua rute statis tanpa cadangan",
+    "RIP di semua router",
+    "OSPF antar-gedung dan satu default route statis ke ISP",
+    "Tidak memakai routing"
+   ],
+   "kunci": 2,
+   "bahas": "OSPF memudahkan perubahan antar-gedung; jalur keluar yang hanya satu cukup memakai default route statis.",
+   "topik": "Rancangan routing"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tuliskan langkah dan perintah RouterOS v7 untuk membuat lalu lintas R1 ke LAN R2 sengaja melewati R3 dengan mengatur cost OSPF. Jelaskan cara membuktikannya.",
+   "kunci": "Pisahkan link R1–R2 ke interface-template tersendiri dengan cost besar, misalnya /routing ospf interface-template set 0 networks=10.Z.13.0/30 lalu /routing ospf interface-template add area=backbone-v2 networks=10.Z.12.0/30 type=ptp cost=50. Total cost lewat R3 (10+10) lebih kecil dari 50. Bukti: /ip route print menunjukkan gateway 10.Z.13.2 dan tracert dari PC1 ke PC2 melewati R3.",
+   "maks": 25,
+   "topik": "Cost OSPF"
+  },
+  {
+   "id": "u2",
+   "soal": "Rancang routing untuk jaringan lima gedung sekolah (sertakan gambar sederhana atau daftar link). Tentukan bagian yang memakai statis, OSPF, atau gabungan keduanya, dan jelaskan alasannya.",
+   "kunci": "Contoh: lima router gedung saling terhubung dengan link /30 dan menjalankan OSPF area 0 agar jalur cadangan antar-gedung otomatis; router gedung utama memakai default route statis ke ISP dan mengiklankannya ke OSPF. Alasan: perubahan antar-gedung ditangani otomatis, jalur keluar tunggal cukup statis. Dinilai dari kelengkapan rancangan, ketepatan pilihan, dan alasan.",
+   "maks": 25,
+   "topik": "Rancangan routing"
+  }
+ ]
+}

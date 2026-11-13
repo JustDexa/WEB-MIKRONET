@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 1: Pilih Rute Terbaik — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="rute">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 1 dari 3</span>
+    <h1 class="hero-title">Pilih Rute Terbaik</h1>
+    <p class="hero-desc">Setiap paket yang tiba dibaca IP tujuannya, lalu router mencari baris yang cocok di <b>tabel routing</b>. Kalau ada beberapa yang cocok, aturannya: <b>prefix terpanjang</b> dulu, lalu <b>distance terkecil</b>. OSPF sendiri memilih jalur dengan <b>total cost terkecil</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Longest prefix match</h2>
+    <p class="section-note">Ini tabel routing R1 (Zona 1). Pilih alamat tujuan, kirim paketnya, lalu amati baris mana saja yang cocok dan baris mana yang akhirnya dipakai.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_prefix">Tentukan baris tabel routing yang dipakai untuk keempat paket.</li></ul></div>
+    <div class="tabel-gulir"><table class="tabel-rt" id="rt-a"></table></div>
+    <div class="toolbar-baris">
+      <label class="sr-only" for="a-tujuan">Alamat tujuan</label>
+      <select class="input input-pendek" id="a-tujuan"></select>
+      <button class="btn btn-primary" id="btn-a-kirim" type="button">Kirim paket</button>
+    </div>
+    <div class="panggung" id="pg-a" aria-hidden="true"></div>
+    <p class="section-note" id="a-info" aria-live="polite"></p>
+    <div id="lpm-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-lpm" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-lpm" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Distance, siapa yang dipakai?</h2>
+    <p class="section-note">Beberapa rute di R1 menuju jaringan yang sama. Ingat distance bawaan MikroTik: connected 0, static 1, OSPF 110, RIP 120. Seret setiap rute ke kotak yang tepat. Di HP: ketuk kartunya, lalu ketuk kotak tujuannya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_distance">Pisahkan rute yang aktif dan rute cadangan.</li></ul></div>
+    <div class="sortir" id="srt-dist"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-dist" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-dist" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Cost OSPF</h2>
+    <p class="section-note">Dengan OSPF, R1 menghitung total cost setiap jalur ke LAN R2. Pilih skenario, kirim paket dari PC1 ke PC2, lalu tentukan jalur yang dipilih OSPF.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_cost">Tentukan jalur OSPF untuk ketiga skenario cost.</li></ul></div>
+    <div class="toolbar-baris">
+      <button class="chip" id="btn-c-1" type="button" aria-pressed="true">Skenario 1</button>
+      <button class="chip" id="btn-c-2" type="button" aria-pressed="false">Skenario 2</button>
+      <button class="chip" id="btn-c-3" type="button" aria-pressed="false">Skenario 3</button>
+      <button class="btn btn-primary" id="btn-c-kirim" type="button">Kirim PC1 → PC2</button>
+    </div>
+    <div class="panggung panggung-segi" id="pg-c" aria-hidden="true"></div>
+    <p class="section-note" id="c-info" aria-live="polite"></p>
+    <div id="cost-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-cost" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-cost" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m1-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m1-selesai" type="button" disabled>Selesai, lanjut ke Misi 2</button>
+  </div>
+  <p class="syarat" id="syarat-m1" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+ "pertanyaan": [
+  "Mengapa router memilih rute dengan prefix paling panjang walaupun ada rute lain yang cocok?",
+  "Apa yang berbeda dari tabel routing saat memakai static route dan saat memakai OSPF, terutama ketika kabel R1–R2 diputus?",
+  "Untuk jaringan sekolah kita, kamu memilih routing statis atau dinamis? Mengapa?"
+ ]
+}
