@@ -18,7 +18,7 @@
     "DHCP lease",
     "DNS cache"
    ],
-   "kunci": 3,
+   "kunci": 2,
    "bahas": "Router membaca IP tujuan lalu mencari baris yang cocok di tabel routing.",
    "topik": "Proses routing"
   },
