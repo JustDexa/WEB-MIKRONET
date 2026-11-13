@@ -25,7 +25,6 @@ Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (7, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (8, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Konfigurasi dan pengujian VLAN pada MikroTik', 'Memisahkan jaringan guru dan siswa dengan VLAN pada satu router MikroTik (bridge VLAN filtering), menghubungkannya lagi lewat inter-VLAN routing dan DHCP per VLAN, lalu menguji dan memperbaiki gangguan sesuai SOP.', 'Menjelaskan konsep VLAN, broadcast domain, tag IEEE 802.1Q, serta perbedaan port access dan trunk.
@@ -40,3 +39,9 @@ Menganalisis dan memperbaiki gangguan web proxy sesuai SOP.
 Mengonfigurasi manajemen bandwidth dengan simple queue dan PCQ, lalu mengukur hasilnya.
 Mengonfigurasi load balancing ECMP beserta failover untuk dua jalur ISP dan mengujinya.
 Menganalisis dan memperbaiki permasalahan manajemen bandwidth dan load balancing sesuai SOP.', '2026-11-09', 'terbit', 'sliders', 'simulasi-p6', '2026-11-07 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (8, 'NAT dan internet gateway pada MikroTik', 'Menjadikan router MikroTik sebagai internet gateway lab (WAN, default route, DNS, DHCP, dan NAT masquerade), memahami connection tracking, membuka web server ke jaringan luar dengan port forwarding, lalu menangani gangguan sesuai SOP.', 'Menjelaskan perbedaan IP privat dan publik, fungsi NAT, serta peran router sebagai internet gateway.
+Menjelaskan cara kerja connection tracking dalam mengembalikan paket balasan ke klien yang tepat.
+Mengonfigurasi internet gateway lengkap pada MikroTik: WAN, default route, DNS, DHCP server LAN, dan NAT masquerade.
+Membedakan dan mengonfigurasi srcnat jenis masquerade dan src-nat sesuai jenis alamat WAN.
+Mengonfigurasi dstnat (port forwarding) agar web server di LAN dapat diakses dari jaringan luar, lalu mengujinya.
+Menganalisis dan memperbaiki permasalahan internet gateway dan konfigurasi NAT sesuai SOP.', '2026-11-23', 'terbit', 'globe', 'simulasi-p8', '2026-11-21 00:00:00');
