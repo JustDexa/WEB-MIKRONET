@@ -1,0 +1,376 @@
+{
+ "judul": "Praktikum Pertemuan 7 · Routing Statis dan Dinamis pada MikroTik",
+ "sub": "Tiga kelompok dalam satu zona menghubungkan tiga router (R1, R2, R3) yang membentuk segitiga. Hubungkan ketiga LAN dengan routing statis dan rute cadangan, ganti dengan OSPF, lalu buktikan jaringan tetap berjalan saat satu kabel diputus. Peran bergilir: Operator Winbox, Konfigurator PC, Penguji, Pencatat.",
+ "durasi": "± 100 menit",
+ "tanpa_gambar": "Kerjakan langsung di Winbox atau terminal router kelompok dan di PC.",
+ "tujuan": [
+  "Mengonfigurasi routing statis beserta rute cadangan (floating static) antar-tiga router MikroTik dan mengujinya.",
+  "Mengonfigurasi routing dinamis OSPF pada tiga router MikroTik dan memverifikasi neighbor serta rute yang dipelajari.",
+  "Menguji perubahan jalur ketika link diputus dan membandingkan perilaku routing statis dengan OSPF.",
+  "Menganalisis dan memperbaiki permasalahan routing statis dan dinamis sesuai SOP."
+ ],
+ "alat": [
+  "3 router MikroTik per zona (RouterOS v7), satu router per kelompok; bila terbatas, 3 MikroTik CHR di GNS3/EVE-NG",
+  "1 PC atau laptop per kelompok dengan Winbox versi terbaru",
+  "3 kabel UTP untuk link antar-router dan 3 kabel UTP untuk LAN per zona",
+  "Kartu peta alamat zona, Kartu Panduan A (bergambar) atau B (ringkas), dan LKPD Pertemuan 7"
+ ],
+ "teori": [
+  {
+   "istilah": "Tabel routing",
+   "arti": "daftar jaringan tujuan (dst-address) beserta gateway dan distance yang dipakai router untuk meneruskan paket."
+  },
+  {
+   "istilah": "Longest prefix match",
+   "arti": "bila beberapa rute cocok, router memilih rute dengan prefix paling panjang (paling spesifik)."
+  },
+  {
+   "istilah": "Distance",
+   "arti": "tingkat kepercayaan sumber rute; makin kecil makin diutamakan. Bawaan MikroTik: connected 0, static 1, OSPF 110, RIP 120."
+  },
+  {
+   "istilah": "Floating static route",
+   "arti": "rute statis cadangan dengan distance lebih besar yang baru aktif ketika rute utama hilang."
+  },
+  {
+   "istilah": "OSPF",
+   "arti": "protokol routing dinamis link-state; router bertukar informasi dengan neighbor lalu memilih jalur dengan total cost terkecil."
+  },
+  {
+   "istilah": "Interface-template",
+   "arti": "pengaturan OSPF di RouterOS v7 yang menentukan jaringan mana yang ikut OSPF. Tanpa template yang benar, neighbor tidak terbentuk."
+  }
+ ],
+ "topologi": {
+  "gambar": "p7-01.png",
+  "alt": "Satu zona berisi R1, R2, dan R3 yang saling terhubung membentuk segitiga lewat link /30, masing-masing dengan satu PC di LAN ether3",
+  "kolom": [
+   "Router",
+   "ether1",
+   "ether2",
+   "ether3 (LAN)",
+   "Router-ID"
+  ],
+  "baris": [
+   [
+    "R1 (Kelompok A)",
+    "10.Z.12.1/30 ke R2",
+    "10.Z.13.1/30 ke R3",
+    "192.168.Z1.1/24",
+    "1.1.1.1"
+   ],
+   [
+    "R2 (Kelompok B)",
+    "10.Z.12.2/30 ke R1",
+    "10.Z.23.1/30 ke R3",
+    "192.168.Z2.1/24",
+    "2.2.2.2"
+   ],
+   [
+    "R3 (Kelompok C)",
+    "10.Z.13.2/30 ke R1",
+    "10.Z.23.2/30 ke R2",
+    "192.168.Z3.1/24",
+    "3.3.3.3"
+   ]
+  ],
+  "catatan": "Ganti huruf Z dengan nomor zonamu. Contoh Zona 1: link R1–R2 = 10.1.12.0/30 dan LAN R1 = 192.168.11.0/24. PC memakai alamat .10 dan .11 di LAN masing-masing dengan gateway .1."
+ },
+ "tahap": [
+  {
+   "judul": "Tahap A · Persiapan (15 menit)",
+   "langkah": [
+    {
+     "judul": "Reset router tanpa konfigurasi bawaan",
+     "isi": "Login Winbox lewat MAC address, lalu reset router supaya tidak ada IP, DHCP, atau rute bawaan yang mengganggu. Setelah router menyala, login lagi lewat MAC address.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/system reset-configuration no-defaults=yes"
+    },
+    {
+     "judul": "Sambungkan kabel sesuai topologi zona",
+     "isi": "Pasang kabel link antar-router dan kabel LAN sesuai gambar. Satu kabel link dipakai bersama dua kelompok, jadi sepakati dulu port yang dipakai dengan kelompok tetangga.",
+     "gambar": [
+      "p7-01.png"
+     ],
+     "cek": [
+      "ether1, ether2, dan ether3 sesuai kartu peta alamat.",
+      "Router-ID ketiga router sudah disepakati: 1.1.1.1, 2.2.2.2, 3.3.3.3."
+     ]
+    },
+    {
+     "judul": "Pasang IP link dan LAN",
+     "isi": "Contoh untuk R1. R2 dan R3 memakai alamat sesuai kartu peta alamat zona.",
+     "gambar": [],
+     "kode_label": "Terminal R1",
+     "kode": "/ip address add address=10.Z.12.1/30 interface=ether1\n/ip address add address=10.Z.13.1/30 interface=ether2\n/ip address add address=192.168.Z1.1/24 interface=ether3",
+     "catatan": "Huruf Z diganti nomor zona. Kalau terminal menolak alamat, periksa lagi apakah Z sudah diganti angka."
+    },
+    {
+     "judul": "Atur IP PC dan uji ping awal",
+     "isi": "Isi IP statis PC sesuai LAN kelompok (misalnya 192.168.Z1.10/24, gateway 192.168.Z1.1). Dari terminal router, ping kedua router tetangga yang terhubung langsung.",
+     "gambar": [],
+     "kode_label": "Terminal R1",
+     "kode": "/ping 10.Z.12.2 count=4\n/ping 10.Z.13.2 count=4\n/ip route print",
+     "cek": [
+      "Ping ke dua router tetangga berhasil.",
+      "PC dapat ping gateway LAN-nya.",
+      "Tabel routing hanya berisi tiga rute connected (DAc)."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap B · Praktik 1: Routing statis (25 menit)",
+   "langkah": [
+    {
+     "judul": "Buktikan dulu: LAN lain belum terjangkau",
+     "isi": "Dari PC kelompokmu, ping PC kelompok lain di zona yang sama. Hasilnya pasti gagal, karena router hanya mengenal jaringan yang terhubung langsung.",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping 192.168.Z2.10"
+    },
+    {
+     "judul": "Tambahkan rute utama ke dua LAN lain",
+     "isi": "Setiap router menulis rute ke dua LAN lain lewat router yang terhubung langsung. Di Winbox: IP > Routes > tombol tambah (+), isi Dst. Address dan Gateway.",
+     "gambar": [],
+     "kode_label": "Terminal R1",
+     "kode": "/ip route add dst-address=192.168.Z2.0/24 gateway=10.Z.12.2 comment=\"ke LAN R2\"\n/ip route add dst-address=192.168.Z3.0/24 gateway=10.Z.13.2 comment=\"ke LAN R3\"",
+     "tabel": {
+      "kolom": [
+       "Router",
+       "Ke LAN",
+       "Gateway (rute utama)"
+      ],
+      "baris": [
+       [
+        "R1",
+        "192.168.Z2.0/24 dan 192.168.Z3.0/24",
+        "10.Z.12.2 dan 10.Z.13.2"
+       ],
+       [
+        "R2",
+        "192.168.Z1.0/24 dan 192.168.Z3.0/24",
+        "10.Z.12.1 dan 10.Z.23.2"
+       ],
+       [
+        "R3",
+        "192.168.Z1.0/24 dan 192.168.Z2.0/24",
+        "10.Z.13.1 dan 10.Z.23.1"
+       ]
+      ]
+     },
+     "catatan": "Komunikasi dua arah butuh rute pergi dan rute balik. Kalau satu router saja yang lupa, ping tetap gagal."
+    },
+    {
+     "judul": "Uji ping dan traceroute antar-PC",
+     "isi": "Setelah ketiga router selesai, ping dan traceroute dari PC kelompokmu ke PC dua kelompok lain. Catat hop yang dilalui di LKPD bagian B.1.",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping 192.168.Z2.10\nping 192.168.Z3.10\ntracert 192.168.Z2.10",
+     "cek": [
+      "Ping ke kedua LAN lain berhasil.",
+      "Traceroute ke LAN R2 melewati 192.168.Z1.1 lalu 10.Z.12.2."
+     ]
+    },
+    {
+     "judul": "Uji kabel putus tanpa cadangan",
+     "isi": "Jalankan ping -t dari PC1 ke PC2, lalu cabut kabel link R1–R2. Amati: ping terus gagal karena rute statis tidak bisa mencari jalan lain. Catat di LKPD bagian B.3 baris pertama, lalu pasang kabel kembali.",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping -t 192.168.Z2.10"
+    },
+    {
+     "judul": "Tambahkan floating static route (cadangan)",
+     "isi": "Rute cadangan melewati router ketiga dengan distance 2, sehingga baru dipakai kalau rute utama (distance 1) tidak aktif.",
+     "gambar": [],
+     "kode_label": "Terminal R1",
+     "kode": "/ip route add dst-address=192.168.Z2.0/24 gateway=10.Z.13.2 distance=2 comment=\"cadangan ke LAN R2\"\n/ip route add dst-address=192.168.Z3.0/24 gateway=10.Z.12.2 distance=2 comment=\"cadangan ke LAN R3\"\n/ip route print",
+     "catatan": "R2 dan R3 juga menambahkan rute cadangan masing-masing. Router di tengah jalur (misalnya R3 untuk lalu lintas R1 ke LAN R2) harus sudah punya rute ke LAN tujuan.",
+     "cek": [
+      "Rute distance 2 terlihat di tabel routing, tetapi belum aktif (tanpa flag A).",
+      "Screenshot IP > Routes sudah diambil."
+     ]
+    },
+    {
+     "judul": "Uji kabel putus dengan cadangan",
+     "isi": "Ulangi ping -t dari PC1 ke PC2 lalu cabut kabel R1–R2. Hitung ping yang hilang, jalankan traceroute untuk melihat jalur baru lewat R3, lalu pasang kabel kembali. Catat di LKPD bagian B.3 baris kedua.",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping -t 192.168.Z2.10\ntracert 192.168.Z2.10",
+     "cek": [
+      "Saat kabel dicabut, rute distance 2 menjadi aktif.",
+      "Traceroute menunjukkan jalur lewat 10.Z.13.2 (R3)."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap C · Praktik 2: Routing dinamis OSPF (30 menit)",
+   "langkah": [
+    {
+     "judul": "Nonaktifkan static route",
+     "isi": "Static route (distance 1 dan 2) mengalahkan OSPF (distance 110). Nonaktifkan dulu supaya rute OSPF yang dipakai.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip route disable [find where static]\n/ip route print"
+    },
+    {
+     "judul": "Buat instance dan area backbone",
+     "isi": "Setiap router membuat instance OSPF dengan router-id unik dan area backbone (0.0.0.0). Contoh R1 memakai 1.1.1.1, R2 memakai 2.2.2.2, dan R3 memakai 3.3.3.3.",
+     "gambar": [],
+     "kode_label": "Terminal R1",
+     "kode": "/routing ospf instance add name=default-v2 version=2 router-id=1.1.1.1\n/routing ospf area add name=backbone-v2 area-id=0.0.0.0 instance=default-v2"
+    },
+    {
+     "judul": "Tentukan jaringan yang ikut OSPF",
+     "isi": "Interface-template menentukan jaringan yang ikut OSPF. Link antar-router memakai type ptp. LAN dibuat passive: jaringannya tetap diiklankan, tetapi tidak mengirim hello ke PC.",
+     "gambar": [],
+     "kode_label": "Terminal R1",
+     "kode": "/routing ospf interface-template add area=backbone-v2 networks=10.Z.12.0/30,10.Z.13.0/30 type=ptp\n/routing ospf interface-template add area=backbone-v2 networks=192.168.Z1.0/24 passive",
+     "catatan": "R2 memakai networks 10.Z.12.0/30,10.Z.23.0/30 dan 192.168.Z2.0/24; R3 memakai 10.Z.13.0/30,10.Z.23.0/30 dan 192.168.Z3.0/24."
+    },
+    {
+     "judul": "Verifikasi neighbor dan rute OSPF",
+     "isi": "Tunggu beberapa detik, lalu periksa neighbor dan rute yang dipelajari. Status neighbor yang benar adalah Full, dan rute ke dua LAN lain muncul dengan flag DAo.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/routing ospf neighbor print\n/ip route print where ospf",
+     "tabel": {
+      "kolom": [
+       "Yang diperiksa",
+       "Hasil yang diharapkan di R1"
+      ],
+      "baris": [
+       [
+        "Jumlah neighbor",
+        "2 (router-id 2.2.2.2 dan 3.3.3.3)"
+       ],
+       [
+        "Status neighbor",
+        "Full"
+       ],
+       [
+        "Rute ke 192.168.Z2.0/24",
+        "DAo, gateway 10.Z.12.2, distance 110"
+       ],
+       [
+        "Rute ke 192.168.Z3.0/24",
+        "DAo, gateway 10.Z.13.2, distance 110"
+       ]
+      ]
+     },
+     "cek": [
+      "Kedua neighbor berstatus Full.",
+      "Screenshot neighbor dan route OSPF sudah diambil."
+     ]
+    },
+    {
+     "judul": "Uji ping dan bandingkan tabel routing",
+     "isi": "Ping dan traceroute lagi ke kedua LAN lain. Bandingkan tabel routing sekarang dengan saat memakai static route: siapa yang membuat rutenya, dan berapa distance-nya? Catat di LKPD bagian B.2.",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping 192.168.Z2.10\nping 192.168.Z3.10\ntracert 192.168.Z3.10"
+    }
+   ]
+  },
+  {
+   "judul": "Tahap D · Uji failover OSPF (10 menit)",
+   "langkah": [
+    {
+     "judul": "Cabut link R1–R2 saat ping berjalan",
+     "isi": "Jalankan ping -t dari PC1 ke PC2, lalu cabut kabel link R1–R2. Pencatat menghitung jumlah ping yang hilang sampai balasan muncul lagi.",
+     "gambar": [],
+     "kode_label": "CMD PC1",
+     "kode": "ping -t 192.168.Z2.10"
+    },
+    {
+     "judul": "Lihat jalur dan tabel routing yang baru",
+     "isi": "Saat kabel masih tercabut, jalankan traceroute dan lihat tabel routing R1. Rute OSPF ke LAN R2 sekarang lewat R3. Setelah itu pasang kabel kembali dan amati rute kembali ke jalur langsung.",
+     "gambar": [],
+     "kode_label": "CMD PC1 dan terminal R1",
+     "kode": "tracert 192.168.Z2.10\n/ip route print where dst-address=192.168.Z2.0/24",
+     "cek": [
+      "Ping kembali membalas tanpa ada rute yang diubah manual.",
+      "Data static tanpa cadangan, floating static, dan OSPF sudah lengkap di LKPD bagian B.3."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap E · Troubleshooting sesuai SOP (20 menit)",
+   "langkah": [
+    {
+     "judul": "Terima gangguan dari guru",
+     "isi": "Guru menyisipkan satu gangguan di zonamu. Jangan langsung menebak: catat dulu gejalanya, misalnya ping yang gagal, neighbor yang hilang, atau jalur yang tidak berpindah.",
+     "gambar": []
+    },
+    {
+     "judul": "Telusuri dari lapisan bawah ke atas",
+     "isi": "Periksa berurutan: kabel dan interface, IP address, ping ke tetangga, tabel routing (rute pergi dan balik), lalu protokol routing (neighbor, interface-template, area, router-id, MTU). Ubah satu hal setiap kali, lalu uji ulang.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface print\n/ip address print\n/ip route print\n/routing ospf neighbor print\n/routing ospf interface-template print\n/log print where topics~\"ospf\""
+    },
+    {
+     "judul": "Dokumentasikan",
+     "isi": "Tulis gejala, penyebab, dan langkah perbaikan di LKPD bagian C nomor 3.",
+     "gambar": [],
+     "cek": [
+      "Gangguan ditemukan dan diperbaiki.",
+      "Gejala, penyebab, dan solusi tercatat."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap F · Ekspor dan rapikan (penutup)",
+   "langkah": [
+    {
+     "judul": "Ekspor konfigurasi lalu rapikan",
+     "isi": "Simpan konfigurasi untuk diunggah di langkah Pengumpulan, lalu download berkasnya dari menu Files. Setelah semua bukti tersimpan, reset router dan rapikan kabel.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/export file=kelompokX"
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Atur cost OSPF pada interface-template sehingga lalu lintas R1 ke LAN R2 sengaja melewati R3, lalu buktikan dengan traceroute.",
+  "Konfigurasikan RIP pada zona yang sama (setelah OSPF dinonaktifkan) dan bandingkan waktu pemulihan saat link R1–R2 diputus.",
+  "Rancang routing untuk jaringan lima gedung sekolah dan tulis alasan memilih statis, OSPF, atau gabungan keduanya (maksimal satu halaman)."
+ ],
+ "masalah": [
+  [
+   "Ping ke router tetangga gagal",
+   "Kabel salah port; IP link tidak satu subnet",
+   "Cek interface running; cek IP /30 kedua sisi"
+  ],
+  [
+   "Router punya rute, tetapi ping antar-PC gagal",
+   "Rute balik di router tujuan tidak ada; gateway PC salah",
+   "Cek tabel routing router tujuan; cek gateway PC"
+  ],
+  [
+   "Neighbor OSPF tidak muncul",
+   "Network pada interface-template salah; interface tidak masuk template; area berbeda",
+   "Cek /routing ospf interface-template print dan area-id kedua sisi"
+  ],
+  [
+   "Neighbor tertahan di ExStart/Exchange",
+   "MTU interface berbeda",
+   "Samakan MTU kedua sisi"
+  ],
+  [
+   "Neighbor naik-turun, log duplicate router-id",
+   "Router-id sama pada dua router",
+   "Atur router-id unik pada instance"
+  ],
+  [
+   "Jalur tidak berpindah saat link diputus",
+   "Static route distance 1 masih aktif dan mengalahkan OSPF",
+   "Nonaktifkan static route atau naikkan distance-nya"
+  ]
+ ]
+}

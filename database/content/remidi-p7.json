@@ -1,0 +1,114 @@
+{
+ "judul": "Remidi Pertemuan 7 · Routing Statis dan Dinamis",
+ "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Dalam analogi peta jalan, tabel routing diibaratkan sebagai …",
+   "opsi": [
+    "Kendaraan yang lewat",
+    "Papan petunjuk arah di persimpangan",
+    "Lampu lalu lintas",
+    "Pom bensin"
+   ],
+   "kunci": 1,
+   "bahas": "Tabel routing memberi tahu router ke arah mana paket harus diteruskan, seperti papan petunjuk jalan.",
+   "topik": "Tabel routing"
+  },
+  {
+   "id": "pg2",
+   "soal": "Rute yang muncul otomatis setelah IP address dipasang pada interface router disebut …",
+   "opsi": [
+    "Static route",
+    "OSPF route",
+    "Connected route",
+    "Default route"
+   ],
+   "kunci": 2,
+   "bahas": "IP pada interface langsung menghasilkan rute connected (distance 0).",
+   "topik": "Jenis rute"
+  },
+  {
+   "id": "pg3",
+   "soal": "Router R1 memiliki dua rute ke 192.168.12.0/24: static distance 1 dan static distance 2. Rute yang dipakai adalah …",
+   "opsi": [
+    "Distance 2, karena lebih besar",
+    "Keduanya bergantian",
+    "Tidak ada yang dipakai",
+    "Distance 1, karena lebih kecil"
+   ],
+   "kunci": 3,
+   "bahas": "Distance lebih kecil lebih dipercaya; distance 2 menjadi cadangan.",
+   "topik": "Distance"
+  },
+  {
+   "id": "pg4",
+   "soal": "Paket menuju 8.8.8.8 hanya cocok dengan rute 0.0.0.0/0. Rute ini disebut …",
+   "opsi": [
+    "Default route",
+    "Connected route",
+    "Floating route",
+    "Rute OSPF"
+   ],
+   "kunci": 0,
+   "bahas": "0.0.0.0/0 cocok dengan semua tujuan, dipakai bila tidak ada rute yang lebih spesifik.",
+   "topik": "Default route"
+  },
+  {
+   "id": "pg5",
+   "soal": "Routing yang rutenya ditulis satu per satu oleh administrator disebut …",
+   "opsi": [
+    "Routing dinamis",
+    "Routing OSPF",
+    "Routing statis",
+    "Routing RIP"
+   ],
+   "kunci": 2,
+   "bahas": "Pada routing statis, semua rute ditulis manual.",
+   "topik": "Statis dan dinamis"
+  },
+  {
+   "id": "pg6",
+   "soal": "Menu Winbox untuk menambah static route adalah …",
+   "opsi": [
+    "IP > Addresses",
+    "IP > Routes",
+    "Bridge > Ports",
+    "System > Identity"
+   ],
+   "kunci": 1,
+   "bahas": "Static route dibuat di IP > Routes dengan tombol tambah (+).",
+   "topik": "Konfigurasi statis"
+  },
+  {
+   "id": "pg7",
+   "soal": "Status neighbor OSPF yang menandakan pertukaran informasi sudah lengkap adalah …",
+   "opsi": [
+    "Down",
+    "Init",
+    "ExStart",
+    "Full"
+   ],
+   "kunci": 3,
+   "bahas": "Neighbor yang normal berstatus Full.",
+   "topik": "Verifikasi OSPF"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "R1 terhubung ke R2 (gateway 10.1.12.2) dan ke R3 (gateway 10.1.13.2). Tuliskan perintah static route di R1 menuju LAN R2 (192.168.12.0/24) beserta rute cadangannya lewat R3. Jelaskan mengapa rute cadangan memakai distance 2.",
+   "kunci": "/ip route add dst-address=192.168.12.0/24 gateway=10.1.12.2 dan /ip route add dst-address=192.168.12.0/24 gateway=10.1.13.2 distance=2. Distance 2 lebih besar dari 1, sehingga rute cadangan baru dipakai bila rute utama tidak aktif.",
+   "maks": 15,
+   "topik": "Floating static"
+  },
+  {
+   "id": "u2",
+   "soal": "Sebutkan satu kelebihan dan satu kekurangan routing statis, lalu satu kelebihan OSPF. Berikan contoh kapan routing statis masih cocok dipakai.",
+   "kunci": "Statis: sederhana dan ringan, tetapi tidak menyesuaikan diri saat topologi berubah dan repot untuk jaringan besar. OSPF: memperbarui rute otomatis dan cepat konvergen. Statis cocok untuk jaringan kecil atau satu jalur keluar (misalnya default route ke ISP).",
+   "maks": 15,
+   "topik": "Statis dan dinamis"
+  }
+ ]
+}

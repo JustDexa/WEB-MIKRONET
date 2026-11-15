@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 3: IP Routes dan OSPF di Winbox — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="winbox">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 3 dari 3</span>
+    <h1 class="hero-title">IP Routes dan OSPF di Winbox</h1>
+    <p class="hero-desc">Kamu Operator Winbox di <b>R1</b> Zona 1. IP link dan LAN sudah terpasang: ether1 10.1.12.1/30 ke R2, ether2 10.1.13.1/30 ke R3, dan ether3 192.168.11.1/24 ke PC1. LAN R2 = 192.168.12.0/24 dan LAN R3 = 192.168.13.0/24.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: IP › Routes</h2>
+    <p class="section-note">Tambahkan rute utama ke LAN R2 dan LAN R3 lewat router yang terhubung langsung, lalu rute cadangan (floating static) lewat router lainnya dengan distance 2. Tombol <b>+</b> membuka jendela New Route; pilih baris lalu tombol <b>−</b> untuk menghapus.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_static">Buat empat static route R1 yang benar.</li></ul></div>
+    <div class="wb-win" id="wb-rute-win"><div class="wb-title"><span>Route List · R1</span><span>▢ ✕</span></div>
+      <div class="wb-toolbar"><button class="wb-tool tambah" id="btn-rt-tambah" type="button" aria-label="Tambah rute">+</button><button class="wb-tool hapus" id="btn-rt-hapus" type="button" aria-label="Hapus rute terpilih" disabled>−</button></div>
+      <div class="wb-body"><div class="tabel-gulir"><table class="wb-tabel pilihan" id="wb-rute"></table></div>
+        <p class="wb-status" id="rt-status"></p></div>
+      <div class="wb-dialog" id="dlg-rute" hidden><div class="wb-title"><span>New Route</span><span>✕</span></div>
+        <div class="wb-body"><div class="wb-form">
+          <label for="rt-dst">Dst. Address</label><input class="wb-input" id="rt-dst" autocomplete="off" spellcheck="false" placeholder="0.0.0.0/0">
+          <label for="rt-gw">Gateway</label><input class="wb-input" id="rt-gw" autocomplete="off" spellcheck="false" inputmode="decimal">
+          <label for="rt-dist">Distance</label><input class="wb-input" id="rt-dist" autocomplete="off" inputmode="numeric" value="1">
+        </div>
+        <p class="wb-galat" id="rt-galat" aria-live="polite"></p>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-rt-ok" type="button">OK</button><button class="wb-btn" id="btn-rt-batal" type="button">Cancel</button></div></div></div>
+    </div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-rt" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-rt" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Routing › OSPF</h2>
+    <p class="section-note">Sekarang ganti routing statis dengan OSPF. R2 (router-id 2.2.2.2) dan R3 (router-id 3.3.3.3) sudah siap memakai area backbone. Jangan lupa: static route distance 1 mengalahkan OSPF (distance 110).</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_ospf">Aktifkan OSPF di R1 sampai neighbor terbentuk.</li></ul></div>
+    <div class="toolbar-baris"><button class="btn btn-ghost" id="btn-static" type="button">Nonaktifkan semua static route</button><span class="lampu hidup" id="static-lampu">Static route aktif</span></div>
+    <div class="wb-win"><div class="wb-title"><span>Routing › OSPF · R1</span><span>▢ ✕</span></div>
+      <div class="wb-body">
+        <p class="wb-sub-h">Instances</p>
+        <div class="wb-form"><label>Name</label><input class="wb-input" value="default-v2" readonly aria-label="Name instance">
+          <label for="ospf-rid">Router ID</label><input class="wb-input" id="ospf-rid" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="x.x.x.x"></div>
+        <p class="wb-sub-h">Areas</p>
+        <div class="wb-form"><label>Name</label><input class="wb-input" value="backbone-v2" readonly aria-label="Name area">
+          <label for="ospf-area">Area ID</label><input class="wb-input" id="ospf-area" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="x.x.x.x"></div>
+        <p class="wb-sub-h">Interface Templates</p>
+        <div class="tabel-gulir"><table class="wb-tabel" id="wb-tpl"></table></div>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-ospf" type="button">Apply</button></div>
+      </div></div>
+    <ul class="cek-list" id="cek-ospf" aria-live="polite" style="margin-top:12px"></ul>
+    <div id="ospf-hasil" hidden></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Membaca hasil verifikasi</h2>
+    <p class="section-note">Setelah OSPF aktif di ketiga router, Penguji menjalankan dua perintah ini di terminal R1. Baca hasilnya, lalu isi jawaban singkat.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_verif">Jawab keempat isian berdasarkan hasil perintah.</li></ul></div>
+    <pre class="cmd">[admin@R1] &gt; /routing ospf neighbor print
+ 0 instance=default-v2 area=backbone-v2 address=10.1.12.2
+   router-id=2.2.2.2 state="Full" adjacency=4m12s
+ 1 instance=default-v2 area=backbone-v2 address=10.1.13.2
+   router-id=3.3.3.3 state="Full" adjacency=4m09s
+
+[admin@R1] &gt; /ip route print where ospf
+Flags: D - DYNAMIC; A - ACTIVE; o - OSPF
+    DST-ADDRESS       GATEWAY     DISTANCE
+DAo 192.168.12.0/24   10.1.12.2   110
+DAo 192.168.13.0/24   10.1.13.2   110</pre>
+    <div id="verif-soal" style="margin-top:14px"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-verif" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-verif" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Kasus troubleshooting</h2>
+    <p class="section-note">Guru menyisipkan gangguan di zonamu. Tentukan penyebab yang paling mungkin.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_kasus">Pecahkan keempat kasus.</li></ul></div>
+    <div id="kasus"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-kasus" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-kasus" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m3-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m3-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m3-selesai" type="button" disabled>Selesai, lihat hasil</button>
+  </div>
+  <p class="syarat" id="syarat-m3" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>

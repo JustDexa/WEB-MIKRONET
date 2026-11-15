@@ -115,7 +115,11 @@ $r = $a->req('POST', '/keluar', ['post' => '']); cek('keluar tanpa CSRF ditolak'
 echo "== Modul & materi (siswa1) ==\n";
 $r = $a->get('/modul'); cek('daftar modul 200, ada 10 kartu', $r['kode'] === 200 && substr_count($r['isi'], 'class="mcard') === 10, (string) substr_count($r['isi'], 'class="mcard'));
 $r = $a->get('/modul/4'); cek('Modul 4 (wajanbolic) terbit dan bisa dibuka', $r['kode'] === 200 && str_contains($r['isi'], 'Wajanbolic'));
-$r = $a->get('/modul/7'); cek('modul "terkunci" tidak bisa dibuka', str_ends_with($r['lokasi'], '/modul'));
+// Semua modul bawaan sudah terbit: kunci Modul 10 sebentar untuk menguji modul "terkunci".
+$kunciModul = fn(string $status) => (new PDO('sqlite:' . __DIR__ . '/../storage/test.sqlite'))->exec("UPDATE modul SET status = '$status' WHERE nomor = 10");
+$kunciModul('terkunci');
+$r = $a->get('/modul/10'); cek('modul "terkunci" tidak bisa dibuka', str_ends_with($r['lokasi'], '/modul'));
+$kunciModul('terbit');
 $r = $a->get('/modul/1'); cek('detail modul 1 tampil 6 langkah', $r['kode'] === 200 && substr_count($r['isi'], 'class="lk ') === 6);
 cek('langkah 2-6 terkunci sebelum materi selesai', substr_count($r['isi'], 'lk--terkunci') === 5 && str_contains($r['isi'], 'Selesaikan langkah sebelumnya'), (string) substr_count($r['isi'], 'lk--terkunci'));
 $r = $a->get('/modul/1/materi'); cek('halaman materi 200', $r['kode'] === 200 && str_contains($r['isi'], 'id="pv"') && str_contains($r['isi'], 'Materi 1 dari 6'));
@@ -768,6 +772,27 @@ $r = $g->get('/kelola/modul/6'); cek('guru: kelola Modul 6 menampilkan tombol Li
 $r = $g->get('/kelola/modul/6/slide/pptx'); cek('guru: PPT Modul 6 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
 $r = $g->get('/kelola/modul/6/slide/pdf'); cek('guru: slide PDF Modul 6 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
 $r = $g->get('/kelola/modul/6/dokumen/ajar'); cek('guru: modul ajar P6 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p6.pdf'));
+echo "== Modul 7 ==\n";
+$r = $kx->get('/modul/7'); cek('Modul 7 (Routing MikroTik) terbit, keterangan langkah sesuai', $r['kode'] === 200 && str_contains($r['isi'], 'Routing statis dan dinamis pada MikroTik') && str_contains($r['isi'], 'pilih rute terbaik, kabel putus') && str_contains($r['isi'], 'Panduan routing statis, floating static') && str_contains($r['isi'], 'neighbor OSPF, data failover'));
+cek('Modul 7: kartu kuis diagnostik tampil', str_contains($r['isi'], 'diagnostik-kartu'));
+cek('Modul 7: halaman simulasi memuat game simulasi-p7', str_contains($kx->get('/modul/7/simulasi')['isi'], '/games/simulasi-p7/index.html'));
+foreach (['index', 'rute', 'putus', 'winbox', 'hasil'] as $h) cek("Modul 7: game simulasi-p7/$h.html ada, tanpa font CDN", is_file($fg = __DIR__ . "/../public/games/simulasi-p7/$h.html") && !str_contains((string) file_get_contents($fg), 'fonts.googleapis'));
+cek('Modul 7: game memakai kunci simpan sendiri dan melapor skor', str_contains($js7 = (string) file_get_contents(__DIR__ . '/../public/games/simulasi-p7/script.js'), "'mikronet_p7_v1'") && str_contains($js7, "type: 'mikronet:hasil'") && str_contains($js7, "type: 'mikronet:simpan'"));
+cek('Modul 7: materi slide P7 dilayani', ($rm = $kx->get('/modul/7/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 100000 && md5($rm['isi']) === md5_file(__DIR__ . '/../database/content/materi-p7.pdf'));
+cek('Modul 7: bahan bacaan P7 dilayani', ($rb = $kx->get('/modul/7/bacaan'))['tipe'] === 'application/pdf' && md5($rb['isi']) === md5_file(__DIR__ . '/../database/content/bacaan-p7.pdf'));
+$rp = $kx->get('/modul/7/praktikum');
+cek('Modul 7: praktikum 21 langkah (static, floating, OSPF, failover, export)', $rp['kode'] === 200 && substr_count($rp['isi'], 'class="pk-langkah card"') === 21 && str_contains($rp['isi'], 'distance=2') && str_contains($rp['isi'], 'routing ospf interface-template') && str_contains($rp['isi'], '/export file=kelompokX'), (string) substr_count($rp['isi'], 'class="pk-langkah card"'));
+preg_match_all('#/assets/praktikum/p7/(p7-\d+\.png)#', $rp['isi'], $mg7);
+cek('Modul 7: gambar topologi praktikum ada', count($mg7[1]) >= 1 && !array_filter(array_unique($mg7[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p7/' . $f)));
+$r = $kx->get('/modul/7/lkpd'); cek('Modul 7: pengumpulan memuat data failover, neighbor OSPF, dan berkas .rsc', $r['kode'] === 200 && str_contains($r['isi'], 'Data uji failover') && str_contains($r['isi'], 'Screenshot neighbor OSPF dan route OSPF') && str_contains($r['isi'], 'file .rsc hasil /export'));
+$u = unggah($kx, 'f_export', 'kelompok7.rsc', "# dec/08/2026 by RouterOS 7.16\n/routing ospf instance\nadd name=default-v2 router-id=1.1.1.1\n", 'text/plain', 7);
+cek('Modul 7: unggah .rsc teks diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
+cek('Modul 7: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/7/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
+cek('Modul 7: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/7/refleksi')['isi'], 'kamu memilih routing statis atau dinamis'));
+$r = $g->get('/kelola/modul/7'); cek('guru: kelola Modul 7 menampilkan tombol Lihat slide dan Unduh PPT', $r['kode'] === 200 && str_contains($r['isi'], '/kelola/modul/7/slide/pdf') && str_contains($r['isi'], '/kelola/modul/7/slide/pptx'));
+$r = $g->get('/kelola/modul/7/slide/pptx'); cek('guru: PPT Modul 7 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
+$r = $g->get('/kelola/modul/7/slide/pdf'); cek('guru: slide PDF Modul 7 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
+$r = $g->get('/kelola/modul/7/dokumen/ajar'); cek('guru: modul ajar P7 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p7.pdf'));
 
 $gb->segarkan('/guru/penilaian?k=1&m=2'); $gb->req('POST', '/guru/lkpd-akses', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'kelas_id' => 1, 'modul_id' => 2, 'buka' => '0', 'kembali' => '/guru/penilaian?k=1&m=2'])]);
 cek('guru menutup LKPD: halaman penilaian menampilkan "LKPD ditutup"', str_contains($gb->get('/guru/penilaian?k=1&m=2')['isi'], 'LKPD ditutup'));

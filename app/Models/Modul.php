@@ -197,6 +197,7 @@ final class Modul
         4 => '3 misi: sifat sinyal, hotspot & koneksi, channel & interferensi',
         5 => '3 misi: VLAN, access & trunk, alamat & inter-VLAN routing, bridge VLAN di Winbox',
         6 => '3 misi: bagi bandwidth, dua jalur ISP, web proxy di Winbox',
+        7 => '3 misi: pilih rute terbaik, kabel putus, IP Routes dan OSPF di Winbox',
     ];
 
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
@@ -207,6 +208,7 @@ final class Modul
         4 => 'Panduan merakit wajanbolic dan menyambungkan dua laptop lewat hotspot',
         5 => 'Panduan bridge VLAN filtering dan inter-VLAN routing di MikroTik',
         6 => 'Panduan web proxy, simple queue dan PCQ, serta load balancing ECMP di MikroTik',
+        7 => 'Panduan routing statis, floating static, dan OSPF di tiga router MikroTik',
     ];
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
@@ -215,6 +217,7 @@ final class Modul
         4 => 'Unggah foto wajanbolic dan foto layar hotspot laptop pemancar',
         5 => 'Unggah rancangan VLAN, screenshot Bridge VLAN, ipconfig, dan hasil ping',
         6 => 'Unggah screenshot proxy, queue, dan route, data kecepatan, serta berkas .rsc',
+        7 => 'Unggah screenshot tabel routing, neighbor OSPF, data failover, dan file .rsc',
     ];
 
     /** Pertanyaan refleksi (sama untuk semua modul). Skala paham 1-5. */
