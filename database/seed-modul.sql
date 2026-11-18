@@ -25,7 +25,6 @@ Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (8, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Konfigurasi dan pengujian VLAN pada MikroTik', 'Memisahkan jaringan guru dan siswa dengan VLAN pada satu router MikroTik (bridge VLAN filtering), menghubungkannya lagi lewat inter-VLAN routing dan DHCP per VLAN, lalu menguji dan memperbaiki gangguan sesuai SOP.', 'Menjelaskan konsep VLAN, broadcast domain, tag IEEE 802.1Q, serta perbedaan port access dan trunk.
 Merancang pembagian VLAN dan pengalamatan IP untuk kebutuhan jaringan sekolah.
@@ -45,3 +44,9 @@ Mengonfigurasi routing statis beserta rute cadangan (floating static) antar-tiga
 Mengonfigurasi routing dinamis OSPF pada tiga router MikroTik dan memverifikasi neighbor serta rute yang dipelajari.
 Menguji perubahan jalur ketika link diputus dan membandingkan perilaku routing statis dengan OSPF.
 Menganalisis dan memperbaiki permasalahan routing statis dan dinamis sesuai SOP.', '2026-11-16', 'terbit', 'arrow', 'simulasi-p7', '2026-11-14 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Perencanaan jaringan dan topologi', 'Merancang jaringan Gedung C dari analisis kebutuhan dan estimasi bandwidth, memilih topologi hierarkis serta perangkat beserta RAB, menyusun pengalamatan VLSM, lalu memvalidasinya di Cisco Packet Tracer dan menuangkannya dalam dokumen rancangan.', 'Menjelaskan langkah-langkah perencanaan jaringan dari analisis kebutuhan sampai dokumentasi.
+Menganalisis kebutuhan jaringan dari data wawancara dan observasi kasus nyata, termasuk jumlah host dan estimasi bandwidth.
+Mengidentifikasi kebutuhan perangkat jaringan beserta spesifikasi dan perkiraan biayanya.
+Membandingkan beberapa topologi dan memilih arsitektur yang sesuai kebutuhan.
+Merancang topologi hierarkis dan pembagian VLAN untuk kasus yang diberikan.
+Menyusun tabel pengalamatan VLSM yang benar dari blok alamat yang diberikan dan memvalidasinya di Packet Tracer.', '2026-11-30', 'terbit', 'grid', 'simulasi-p9', '2026-11-28 00:00:00');
