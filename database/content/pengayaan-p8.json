@@ -1,0 +1,88 @@
+{
+ "judul": "Pengayaan Pertemuan 8 · Hairpin NAT dan Pengamanan Port Forwarding",
+ "petunjuk": "Soal tantangan untuk kamu yang sudah tuntas. Boleh membuka catatan dan materi. Pilihan ganda dinilai otomatis; uraian dinilai gurumu.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "PC di LAN gagal membuka http://10.10.10.11:8080 walaupun dari luar berhasil. Alasan pertama adalah …",
+   "opsi": [
+    "Server mati",
+    "Aturan dstnat memakai in-interface=ether1, padahal paket dari PC masuk lewat ether2",
+    "DNS salah",
+    "Default route hilang"
+   ],
+   "kunci": 1,
+   "bahas": "Paket dari LAN tidak masuk lewat ether1, jadi aturan dstnat dengan in-interface=ether1 tidak cocok.",
+   "topik": "Hairpin NAT"
+  },
+  {
+   "id": "pg2",
+   "soal": "Pada hairpin NAT, aturan masquerade dari LAN ke server diperlukan supaya …",
+   "opsi": [
+    "Server membalas lewat router, bukan langsung ke PC",
+    "Server mendapat IP dari DHCP",
+    "PC bisa ke internet",
+    "Port 8080 terbuka"
+   ],
+   "kunci": 0,
+   "bahas": "Tanpa masquerade, server melihat alamat asal PC di LAN yang sama dan membalas langsung, sehingga koneksi PC ditolak karena alamatnya tidak cocok.",
+   "topik": "Hairpin NAT"
+  },
+  {
+   "id": "pg3",
+   "soal": "Aturan dstnat diberi src-address=10.10.10.200. Akibatnya …",
+   "opsi": [
+    "Semua alamat dapat mengakses server",
+    "Server tidak dapat ke internet",
+    "Hanya permintaan dari 10.10.10.200 yang diteruskan ke server",
+    "Port 80 tertutup bagi LAN"
+   ],
+   "kunci": 2,
+   "bahas": "Kondisi src-address membatasi aturan hanya untuk paket dari alamat tersebut.",
+   "topik": "Pengamanan port forwarding"
+  },
+  {
+   "id": "pg4",
+   "soal": "Sekolah memakai WAN statis 36.86.63.182. Aturan srcnat yang lebih ringan untuk router adalah …",
+   "opsi": [
+    "action=redirect",
+    "action=dst-nat",
+    "action=masquerade tanpa out-interface",
+    "action=src-nat to-addresses=36.86.63.182"
+   ],
+   "kunci": 3,
+   "bahas": "Dengan WAN statis, src-nat tidak perlu membaca ulang IP interface sehingga lebih ringan.",
+   "topik": "Masquerade dan src-nat"
+  },
+  {
+   "id": "pg5",
+   "soal": "Dalam diagram alir SOP \"internet mati\", ping 8.8.8.8 dari router berhasil tetapi dari PC gagal. Cabang berikutnya yang diperiksa adalah …",
+   "opsi": [
+    "Kabel ISP",
+    "NAT dan firewall filter chain forward",
+    "Default route",
+    "Laporan ke ISP"
+   ],
+   "kunci": 1,
+   "bahas": "Router sudah terhubung internet, jadi masalahnya di jalur PC ke luar: NAT atau firewall forward.",
+   "topik": "SOP troubleshooting"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tulis aturan hairpin NAT (RouterOS) untuk kelompok dengan WAN 10.10.10.13, LAN 192.168.30.0/24, dan server 192.168.30.100 port 80 yang dibuka di port 8080. Jelaskan fungsi setiap aturan.",
+   "kunci": "add chain=dstnat dst-address=10.10.10.13 protocol=tcp dst-port=8080 action=dst-nat to-addresses=192.168.30.100 to-ports=80 (berlaku dari luar maupun LAN); add chain=srcnat src-address=192.168.30.0/24 dst-address=192.168.30.100 protocol=tcp dst-port=80 action=masquerade (server membalas lewat router); nonaktifkan aturan lama in-interface=ether1. Skor: aturan dstnat 10, masquerade hairpin 10, penjelasan 5.",
+   "maks": 25,
+   "topik": "Hairpin NAT"
+  },
+  {
+   "id": "u2",
+   "soal": "Susun SOP penanganan keluhan \"internet mati\" untuk admin jaringan sekolah dalam bentuk langkah bercabang (diagram alir dalam teks). Sertakan uji bertahap, pemeriksaan per lapisan, dan kapan melapor ke ISP.",
+   "kunci": "Catat gejala dan cakupan (satu PC/semua) → satu PC: ipconfig, kabel, DHCP → semua: ping gateway LAN → ping gateway ISP dari router → ping 8.8.8.8 dari router (gagal: periksa route; route benar: lapor ISP dengan data) → router berhasil tetapi PC gagal: NAT/filter → ping berhasil tetapi situs gagal: DNS → ubah satu hal, uji ulang, dokumentasi. Skor: alur runtut 10, cabang tepat 10, dokumentasi dan pelaporan 5.",
+   "maks": 25,
+   "topik": "SOP troubleshooting"
+  }
+ ]
+}
