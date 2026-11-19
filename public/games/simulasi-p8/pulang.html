@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 1: Antar Paket Pulang — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="pulang">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 1 dari 3</span>
+    <h1 class="hero-title">Antar Paket Pulang</h1>
+    <p class="hero-desc">NAT bekerja seperti <b>resepsionis kantor</b>: semua surat keluar memakai alamat kantor, dan resepsionis mencatat di <b>buku tamu</b> (connection tracking) supaya surat balasan diantar ke meja yang tepat.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Perjalanan ping dengan dan tanpa NAT</h2>
+    <p class="section-note">PC kelompok 1 (192.168.10.11) mengirim ping ke 8.8.8.8. Jalankan animasinya dalam dua mode dan perhatikan label alamat pada paket.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_jalan">Jawab empat pertanyaan tentang perjalanan paket.</li></ul></div>
+    <div class="toolbar-baris">
+      <button class="chip" id="btn-nat-tanpa" type="button" aria-pressed="true">Tanpa NAT</button>
+      <button class="chip" id="btn-nat-dengan" type="button" aria-pressed="false">Dengan NAT masquerade</button>
+      <button class="btn btn-primary" id="btn-nat-kirim" type="button">Kirim ping</button>
+    </div>
+    <div class="panggung panggung-nat" id="pg-nat" aria-hidden="true"></div>
+    <p class="section-note" id="nat-info" aria-live="polite"></p>
+    <div class="tabel-gulir"><table class="wb-tabel ct-tabel" id="ct-mini"><thead><tr><th>Buku tamu router (connection tracking)</th></tr></thead><tbody><tr class="kosong"><td>belum ada koneksi tercatat</td></tr></tbody></table></div>
+    <div id="jalan-soal" style="margin-top:14px"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-jalan" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-jalan" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: IP privat atau IP publik?</h2>
+    <p class="section-note">Rentang privat (RFC 1918): 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0–172.31.255.255), dan 192.168.0.0/16. Seret setiap alamat ke kotak yang tepat. Di HP: ketuk kartunya, lalu ketuk kotak tujuannya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_ip">Pilah kesembilan alamat dengan benar.</li></ul></div>
+    <div class="sortir" id="srt-ip"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-ip" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-ip" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Membaca buku tamu router</h2>
+    <p class="section-note">Tiga PC sedang memakai internet. Ini isi tabel IP › Firewall › Connections di router kelompok 1. Kolom <b>Reply Dst. Address</b> adalah alamat yang dipakai server saat membalas.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_ct">Tentukan ke mana router mengantar setiap balasan.</li></ul></div>
+    <div class="wb-win"><div class="wb-title"><span>Firewall › Connections</span><span>▢ ✕</span></div>
+      <div class="wb-body"><div class="tabel-gulir"><table class="wb-tabel">
+        <thead><tr><th>#</th><th>Src. Address</th><th>Dst. Address</th><th>Proto</th><th>Reply Dst. Address</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>192.168.10.11:51000</td><td>8.8.8.8:53</td><td>udp</td><td>10.10.10.11:51000</td></tr>
+          <tr><td>2</td><td>192.168.10.12:51544</td><td>103.10.20.1:443</td><td>tcp</td><td>10.10.10.11:51544</td></tr>
+          <tr><td>3</td><td>192.168.10.13:51000</td><td>8.8.8.8:53</td><td>udp</td><td>10.10.10.11:62001</td></tr>
+        </tbody></table></div></div></div>
+    <div id="ct-soal" style="margin-top:14px"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-ct" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-ct" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m1-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m1-selesai" type="button" disabled>Selesai, lanjut ke Misi 2</button>
+  </div>
+  <p class="syarat" id="syarat-m1" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
