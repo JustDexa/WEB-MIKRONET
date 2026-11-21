@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 3: Gateway Sekolah di Winbox — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="gateway">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 3 dari 3</span>
+    <h1 class="hero-title">Gateway Sekolah di Winbox</h1>
+    <p class="hero-desc">Router kelompok 1 baru direset. Jadikan internet gateway untuk lab: WAN <span class="mono">10.10.10.11/24</span> ke R-ISP <span class="mono">10.10.10.1</span>, LAN <span class="mono">192.168.10.0/24</span> untuk 30 PC, dan web server tetap di <span class="mono">192.168.10.100</span>.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Alamat, route, dan DNS</h2>
+    <p class="section-note">Tulis alamat lengkap dengan prefix, misalnya <span class="mono">10.10.10.11/24</span>. DNS boleh lebih dari satu, pisahkan dengan koma.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_wan">Isi IP › Addresses, IP › Routes, dan IP › DNS dengan benar.</li></ul></div>
+    <div class="wb-grid">
+      <div class="wb-win"><div class="wb-title"><span>IP › Addresses</span><span>▢ ✕</span></div>
+        <div class="wb-body"><div class="wb-form">
+          <label for="ad-wan">ether1 (WAN)</label><input class="wb-input mono" id="ad-wan" autocomplete="off" spellcheck="false" inputmode="text" placeholder="a.b.c.d/prefix">
+          <label for="ad-lan">ether2 (LAN)</label><input class="wb-input mono" id="ad-lan" autocomplete="off" spellcheck="false" inputmode="text" placeholder="a.b.c.d/prefix">
+        </div></div></div>
+      <div class="wb-win"><div class="wb-title"><span>IP › Routes › New Route</span><span>▢ ✕</span></div>
+        <div class="wb-body"><div class="wb-form">
+          <label for="rt-dst">Dst. Address</label><input class="wb-input mono" id="rt-dst" autocomplete="off" spellcheck="false" inputmode="text" placeholder="semua tujuan">
+          <label for="rt-gw">Gateway</label><input class="wb-input mono" id="rt-gw" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+        </div></div></div>
+      <div class="wb-win"><div class="wb-title"><span>IP › DNS Settings</span><span>▢ ✕</span></div>
+        <div class="wb-body"><div class="wb-form">
+          <label for="dns-srv">Servers</label><input class="wb-input mono" id="dns-srv" autocomplete="off" spellcheck="false" inputmode="text" placeholder="pisahkan dengan koma">
+          <span></span><label class="wb-cek-satu" for="dns-remote"><input type="checkbox" id="dns-remote"> Allow Remote Requests</label>
+        </div></div></div>
+    </div>
+    <div class="wb-tombol"><button class="wb-btn" id="btn-wan-apply" type="button">Apply</button></div>
+    <ul class="cek-list" id="cek-wan" aria-live="polite" style="margin-top:12px"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: DHCP server dan NAT</h2>
+    <p class="section-note">Lab berisi 30 PC. Gateway dan web server (.100) memakai alamat tetap, jadi jangan ikut dibagikan DHCP.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_lan">Isi DHCP Setup dan aturan NAT internet.</li></ul></div>
+    <div class="wb-grid">
+      <div class="wb-win"><div class="wb-title"><span>DHCP Setup (ether2)</span><span>▢ ✕</span></div>
+        <div class="wb-body"><div class="wb-form">
+          <label for="dh-awal">Pool awal</label><input class="wb-input mono" id="dh-awal" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+          <label for="dh-akhir">Pool akhir</label><input class="wb-input mono" id="dh-akhir" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+          <label for="dh-gw">Gateway</label><input class="wb-input mono" id="dh-gw" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+          <label for="dh-dns">DNS Server</label><input class="wb-input mono" id="dh-dns" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+        </div></div></div>
+      <div class="wb-win"><div class="wb-title"><span>Firewall › NAT › New NAT Rule</span><span>▢ ✕</span></div>
+        <div class="wb-body"><div class="wb-form">
+          <label for="nt-chain">Chain</label><select class="wb-input" id="nt-chain"><option value="">—</option><option value="srcnat">srcnat</option><option value="dstnat">dstnat</option></select>
+          <label for="nt-out">Out. Interface</label><select class="wb-input" id="nt-out"><option value="">—</option><option value="ether1">ether1 (WAN)</option><option value="ether2">ether2 (LAN)</option></select>
+          <label for="nt-aksi">Action</label><select class="wb-input" id="nt-aksi"><option value="">—</option><option value="accept">accept</option><option value="masquerade">masquerade</option><option value="dst-nat">dst-nat</option><option value="redirect">redirect</option></select>
+        </div></div></div>
+    </div>
+    <div class="wb-tombol"><button class="wb-btn" id="btn-lan-apply" type="button">Apply</button></div>
+    <ul class="cek-list" id="cek-lan" aria-live="polite" style="margin-top:12px"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Uji dari PC, dari dekat ke jauh</h2>
+    <p class="section-note">Seperti di LKPD: coba dulu <b>tanpa NAT</b> (ping 8.8.8.8), lalu aktifkan NAT dan uji berurutan dari gateway LAN sampai DNS.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_uji">Lakukan eksperimen tanpa NAT, lalu uji bertahap dengan NAT aktif.</li></ul></div>
+    <div class="toolbar-baris">
+      <button class="chip" id="btn-uji-nat" type="button" aria-pressed="false">Matikan NAT (eksperimen)</button>
+      <span class="lampu hidup" id="uji-lampu">aturan NAT: enabled</span>
+    </div>
+    <div class="ping-tombol">
+      <button class="btn btn-ghost btn-kecil" type="button" data-uji="0">ping 192.168.10.1</button>
+      <button class="btn btn-ghost btn-kecil" type="button" data-uji="1">ping 10.10.10.1</button>
+      <button class="btn btn-ghost btn-kecil" type="button" data-uji="2">ping 8.8.8.8</button>
+      <button class="btn btn-ghost btn-kecil" type="button" data-uji="3">nslookup mikrotik.com</button>
+    </div>
+    <pre class="cmd" id="uji-cmd" aria-live="polite">C:\PC-Klien&gt; _</pre>
+    <ul class="cek-list" id="cek-uji" aria-live="polite" style="margin-top:12px"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Kasus "internet mati"</h2>
+    <p class="section-note">Keluhan masuk dari beberapa ruang. Tentukan penyebab yang paling mungkin berdasarkan data ujinya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m3_kasus">Pecahkan keempat kasus.</li></ul></div>
+    <div id="kasus"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-kasus" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-kasus" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m3-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m3-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m3-selesai" type="button" disabled>Selesai, lihat hasil</button>
+  </div>
+  <p class="syarat" id="syarat-m3" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>

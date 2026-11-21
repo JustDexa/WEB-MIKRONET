@@ -1,0 +1,129 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 8",
+ "petunjuk": "Isi data uji dan unggah bukti praktik kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas kelompok",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok",
+     "petunjuk": "Contoh: Kelompok 3"
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota dan peran",
+     "petunjuk": "Operator Winbox, Konfigurator PC/Server, Penguji, Pencatat"
+    }
+   ]
+  },
+  {
+   "judul": "B. Data uji",
+   "butir": [
+    {
+     "id": "uji_nat",
+     "jenis": "paragraf",
+     "label": "Hasil uji dari PC sebelum dan sesudah NAT",
+     "petunjuk": "Tulis per baris: pengujian · sebelum NAT · sesudah masquerade. Contoh: ping 8.8.8.8 · timeout · reply 20 ms"
+    },
+    {
+     "id": "koneksi",
+     "jenis": "paragraf",
+     "label": "Dua baris tabel koneksi (connection tracking)",
+     "petunjuk": "Src. Address, Dst. Address, protokol, dan alamat setelah NAT. Contoh: 192.168.30.11:51000 → 8.8.8.8:53 udp, keluar sebagai 10.10.10.13"
+    }
+   ]
+  },
+  {
+   "judul": "C. Bukti praktik",
+   "butir": [
+    {
+     "id": "s_gateway",
+     "jenis": "berkas",
+     "label": "Screenshot IP > Routes, IP > DNS, dan hasil ping router",
+     "petunjuk": "Terlihat default route 0.0.0.0/0 ke 10.10.10.1, Allow Remote Requests aktif, dan ping 8.8.8.8 dari router berhasil.",
+     "maks_berkas": 3
+    },
+    {
+     "id": "s_pc",
+     "jenis": "berkas",
+     "label": "Screenshot ipconfig /all dan ping 8.8.8.8 dari PC klien",
+     "petunjuk": "PC mendapat IP dari DHCP server dan berhasil ping 8.8.8.8 setelah NAT dipasang.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "s_nat",
+     "jenis": "berkas",
+     "label": "Screenshot aturan IP > Firewall > NAT dan tabel Connections",
+     "petunjuk": "Terlihat aturan srcnat (masquerade atau src-nat) dan dstnat beserta counter Packets.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "forward",
+     "jenis": "pilihan",
+     "label": "Hasil uji port forwarding dari laptop penguji",
+     "opsi": [
+      "Berhasil, halaman server tampil",
+      "Gagal",
+      "Belum sempat diuji"
+     ]
+    },
+    {
+     "id": "s_forward",
+     "jenis": "berkas",
+     "label": "Bukti halaman web server dibuka dari laptop penguji",
+     "petunjuk": "Foto layar laptop penguji yang membuka http://10.10.10.1X:8080.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "f_export",
+     "jenis": "berkas",
+     "label": "Berkas .rsc hasil /export konfigurasi router",
+     "petunjuk": "Dari menu Files di Winbox, seret berkas kelompokX.rsc ke laptop lalu unggah di sini.",
+     "maks_berkas": 1,
+     "wajib": false
+    }
+   ]
+  },
+  {
+   "judul": "D. Analisis dan troubleshooting",
+   "butir": [
+    {
+     "id": "analisis",
+     "jenis": "paragraf",
+     "label": "Mengapa PC tidak dapat ping 8.8.8.8 sebelum NAT dipasang, padahal router bisa?",
+     "petunjuk": "Kaitkan dengan alamat privat dan tabel routing R-ISP."
+    },
+    {
+     "id": "gangguan",
+     "jenis": "paragraf",
+     "label": "Gangguan dari guru: gejala, penyebab, dan cara memperbaikinya"
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Internet gateway benar: IP WAN, default route, DNS, IP LAN, dan DHCP server berjalan",
+   "maks": 25
+  },
+  {
+   "kriteria": "NAT dan connection tracking: uji sebelum/sesudah NAT tercatat, tabel koneksi teramati, masquerade dan src-nat dibandingkan",
+   "maks": 20
+  },
+  {
+   "kriteria": "Port forwarding berjalan dan teruji dari jaringan ISP, dengan memperhatikan keamanan",
+   "maks": 25
+  },
+  {
+   "kriteria": "Troubleshooting sesuai SOP dan terdokumentasi",
+   "maks": 20
+  },
+  {
+   "kriteria": "Kelengkapan bukti, berkas export, dan kerja sama kelompok",
+   "maks": 10
+  }
+ ]
+}

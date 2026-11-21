@@ -1,0 +1,175 @@
+{
+ "judul": "LKPD Pertemuan 8 · NAT dan Internet Gateway",
+ "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "tujuan": [
+  "Menjelaskan IP privat dan publik, fungsi NAT, dan connection tracking.",
+  "Menganalisis konfigurasi internet gateway, srcnat, dan dstnat pada MikroTik.",
+  "Menganalisis gangguan internet gateway dan port forwarding sesuai SOP."
+ ],
+ "poin_pg": 4,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Alamat berikut yang termasuk alamat IP privat menurut RFC 1918 adalah …",
+   "opsi": [
+    "172.32.10.1",
+    "11.0.0.5",
+    "192.168.50.10",
+    "200.10.5.1",
+    "8.8.4.4"
+   ],
+   "kunci": 2,
+   "bahas": "Rentang privat: 10.0.0.0/8, 172.16.0.0–172.31.255.255, dan 192.168.0.0/16. 172.32.10.1 sudah di luar rentang kelas B privat.",
+   "topik": "IP privat dan publik"
+  },
+  {
+   "id": "pg2",
+   "soal": "Fungsi utama NAT pada router internet gateway sekolah adalah …",
+   "opsi": [
+    "Menerjemahkan alamat privat LAN menjadi alamat WAN agar dapat berkomunikasi dengan internet",
+    "Membagi bandwidth secara adil",
+    "Memberikan IP otomatis kepada klien",
+    "Memblokir situs negatif",
+    "Memperkuat sinyal WiFi"
+   ],
+   "kunci": 0,
+   "bahas": "NAT mengganti alamat asal privat dengan alamat WAN supaya balasan dari internet dapat kembali.",
+   "topik": "Fungsi NAT"
+  },
+  {
+   "id": "pg3",
+   "soal": "Perbedaan masquerade dan src-nat yang benar adalah …",
+   "opsi": [
+    "Masquerade dipakai pada chain dstnat",
+    "Src-nat tidak memerlukan alamat tujuan terjemahan",
+    "Masquerade hanya berlaku untuk IPv6",
+    "Keduanya tidak berbeda sama sekali",
+    "Masquerade otomatis memakai IP interface keluar sehingga cocok untuk WAN dinamis, sedangkan src-nat memakai IP tetap yang ditulis"
+   ],
+   "kunci": 4,
+   "bahas": "Masquerade membaca IP interface keluar setiap saat; src-nat memakai to-addresses yang ditulis, cocok untuk WAN statis.",
+   "topik": "Masquerade dan src-nat"
+  },
+  {
+   "id": "pg4",
+   "soal": "Chain yang dipakai untuk membuat port forwarding pada MikroTik adalah …",
+   "opsi": [
+    "srcnat",
+    "dstnat",
+    "forward",
+    "input",
+    "output"
+   ],
+   "kunci": 1,
+   "bahas": "Port forwarding mengubah alamat tujuan paket yang masuk, jadi memakai chain dstnat dengan action dst-nat.",
+   "topik": "Port forwarding"
+  },
+  {
+   "id": "pg5",
+   "soal": "PC dapat ping 8.8.8.8 tetapi tidak dapat membuka google.com di browser. Penyebab yang paling mungkin adalah …",
+   "opsi": [
+    "NAT belum dipasang",
+    "Default route hilang",
+    "Kabel LAN putus",
+    "DNS belum diatur atau allow-remote-requests mati",
+    "DHCP server mati"
+   ],
+   "kunci": 3,
+   "bahas": "Ping ke alamat IP berhasil berarti NAT dan route benar; yang gagal adalah penerjemahan nama domain (DNS).",
+   "topik": "Troubleshooting"
+  },
+  {
+   "id": "pg6",
+   "soal": "Router dapat ping 8.8.8.8 dan PC dapat ping gateway LAN, tetapi PC tidak dapat ping 8.8.8.8. Penyebab yang paling mungkin adalah …",
+   "opsi": [
+    "NAT masquerade belum ada atau out-interface-nya salah",
+    "DNS salah",
+    "VLAN belum dibuat",
+    "Versi Winbox terlalu lama",
+    "Proxy belum aktif"
+   ],
+   "kunci": 0,
+   "bahas": "Router sudah terhubung internet, PC sudah sampai router, tetapi paket PC keluar tanpa diterjemahkan sehingga balasannya hilang.",
+   "topik": "Troubleshooting"
+  },
+  {
+   "id": "pg7",
+   "soal": "Perintah untuk melihat koneksi yang dicatat connection tracking adalah …",
+   "opsi": [
+    "/ip route print",
+    "/ip address print",
+    "/ip firewall connection print",
+    "/interface print",
+    "/ip dns cache print"
+   ],
+   "kunci": 2,
+   "bahas": "Tabel connection tracking ada di IP > Firewall > Connections, atau /ip firewall connection print.",
+   "topik": "Connection tracking"
+  },
+  {
+   "id": "pg8",
+   "soal": "Router kelompok dapat ping gateway ISP 10.10.10.1 tetapi tidak dapat ping 8.8.8.8, dan default route sudah benar. Langkah SOP yang tepat berikutnya adalah …",
+   "opsi": [
+    "Mereset router",
+    "Mengganti kabel LAN",
+    "Mengubah DNS di PC",
+    "Menghapus aturan NAT",
+    "Mengumpulkan data uji lalu melaporkan gangguan ke ISP"
+   ],
+   "kunci": 4,
+   "bahas": "Konfigurasi sendiri terbukti benar sampai gateway ISP, jadi gangguan di sisi ISP. Laporkan dengan data uji.",
+   "topik": "SOP troubleshooting"
+  },
+  {
+   "id": "pg9",
+   "soal": "Aturan dstnat dengan dst-port=8080, to-addresses=192.168.30.100, dan to-ports=80 berarti …",
+   "opsi": [
+    "Server mengakses internet melalui port 8080",
+    "Permintaan dari luar ke port 8080 router diteruskan ke server 192.168.30.100 port 80",
+    "Port 80 diblokir router",
+    "Klien LAN wajib memakai proxy",
+    "Server menjadi DHCP server"
+   ],
+   "kunci": 1,
+   "bahas": "Paket masuk ke WAN port 8080 diubah tujuannya menjadi 192.168.30.100 port 80.",
+   "topik": "Port forwarding"
+  },
+  {
+   "id": "pg10",
+   "soal": "Hairpin NAT diperlukan ketika …",
+   "opsi": [
+    "Router memiliki dua ISP",
+    "DHCP server gagal memberi IP",
+    "Klien berada pada VLAN yang berbeda",
+    "Klien di LAN membuka server di LAN yang sama memakai alamat WAN router",
+    "Server memakai port 80"
+   ],
+   "kunci": 3,
+   "bahas": "Aturan dstnat biasa hanya untuk paket dari ether1, dan server membalas langsung ke PC. Hairpin NAT memperbaiki keduanya.",
+   "topik": "Hairpin NAT"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Rancang konfigurasi internet gateway lengkap untuk lab dengan WAN statis 10.10.10.15/24 (gateway 10.10.10.1) dan LAN 192.168.50.0/24. Tuliskan perintah MikroTik untuk WAN, route, DNS, DHCP server, dan NAT, lalu jelaskan urutan pengujiannya.",
+   "kunci": "Jawaban ideal: alamat 10.10.10.15/24 pada ether1, default route 0.0.0.0/0 ke 10.10.10.1, DNS 8.8.8.8 dengan allow-remote-requests=yes, IP LAN 192.168.50.1/24, pool, dhcp-server, dan dhcp-server network dengan gateway dan DNS 192.168.50.1; NAT srcnat (src-nat ke 10.10.10.15 atau masquerade out-interface=ether1). Urutan uji: ping gateway LAN, ping gateway ISP, ping 8.8.8.8, nslookup, buka situs. Skor: perintah lengkap dan benar 12, urutan uji 6.",
+   "maks": 18,
+   "topik": "Internet gateway"
+  },
+  {
+   "id": "u2",
+   "soal": "Guru melaporkan: \"Web server sekolah dapat dibuka dari dalam lab memakai IP 192.168.50.100, tetapi tidak dapat dibuka dari luar memakai http://10.10.10.15:8080.\" Analisis minimal tiga kemungkinan penyebab dan langkah perbaikannya sesuai SOP.",
+   "kunci": "Kemungkinan penyebab: (1) aturan dstnat belum ada atau in-interface/dst-port salah, (2) to-addresses atau to-ports tidak sesuai IP dan port server, (3) firewall filter memblokir forward ke server, (4) firewall Windows di server memblokir port 80, (5) gateway server tidak mengarah ke router. Perbaikan mengikuti SOP: lihat counter Packets aturan dstnat, uji server dari LAN, periksa gateway server, ubah satu hal lalu uji ulang, dokumentasikan. Skor: tiga penyebab tepat 12, langkah runtut 9.",
+   "maks": 21,
+   "topik": "Troubleshooting port forwarding"
+  },
+  {
+   "id": "u3",
+   "soal": "Jelaskan mengapa tanpa NAT paket balasan dari internet tidak dapat kembali ke PC di LAN. Kaitkan dengan alamat privat, tabel routing router ISP, dan peran connection tracking.",
+   "kunci": "PC memakai alamat privat yang tidak dikenal di luar LAN. Jika paket keluar tanpa NAT, server membalas ke alamat privat tersebut; router ISP tidak memiliki rute ke 192.168.X0.0/24 sehingga balasan dibuang. Dengan NAT, alamat asal diganti alamat WAN yang dapat dijangkau; connection tracking mencatat pasangan alamat dan port sehingga balasan yang tiba di WAN dikembalikan ke PC yang tepat. Skor: alamat privat 6, tabel routing ISP 6, connection tracking 9.",
+   "maks": 21,
+   "topik": "NAT dan connection tracking"
+  }
+ ]
+}

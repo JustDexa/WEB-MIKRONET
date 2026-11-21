@@ -1,0 +1,398 @@
+{
+ "judul": "Praktikum Pertemuan 8 · NAT dan Internet Gateway pada MikroTik",
+ "sub": "Jadikan router kelompok sebagai internet gateway lab (WAN, default route, DNS, DHCP, NAT), amati connection tracking, buka web server lewat port forwarding, lalu tangani gangguan sesuai SOP. Peran bergilir: Operator Winbox, Konfigurator PC/Server, Penguji, Pencatat.",
+ "durasi": "± 100 menit",
+ "tanpa_gambar": "Kerjakan langsung di Winbox router kelompok, di PC klien, dan di laptop server.",
+ "tujuan": [
+  "Mengonfigurasi internet gateway lengkap pada MikroTik: WAN, default route, DNS, DHCP server LAN, dan NAT masquerade.",
+  "Membuktikan pengaruh NAT dengan menguji dari PC sebelum dan sesudah NAT dipasang, lalu mengamati tabel connection tracking.",
+  "Membedakan srcnat jenis masquerade dan src-nat sesuai jenis alamat WAN.",
+  "Mengonfigurasi dstnat (port forwarding) agar web server di LAN dapat diakses dari jaringan luar.",
+  "Menganalisis dan memperbaiki gangguan internet gateway dan NAT sesuai SOP."
+ ],
+ "alat": [
+  "1 router MikroTik per kelompok (RouterOS v7) dan 1 router R-ISP beserta switch ISP milik guru",
+  "1 PC klien dan 1 laptop server (Python terpasang) dengan Winbox versi terbaru",
+  "Laptop penguji milik guru di jaringan ISP (10.10.10.200)",
+  "3 kabel UTP straight, 1 switch LAN, Kartu Panduan A (bergambar) atau B (ringkas), dan LKPD Pertemuan 8"
+ ],
+ "teori": [
+  {
+   "istilah": "IP privat",
+   "arti": "alamat dari rentang RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) yang hanya berlaku di jaringan lokal dan tidak dirutekan di internet."
+  },
+  {
+   "istilah": "NAT",
+   "arti": "Network Address Translation: router menerjemahkan alamat paket yang melewatinya, misalnya alamat privat PC menjadi alamat WAN router."
+  },
+  {
+   "istilah": "Connection tracking",
+   "arti": "catatan router tentang setiap koneksi (asal, tujuan, port, hasil terjemahan) sehingga balasan dikembalikan ke PC yang tepat."
+  },
+  {
+   "istilah": "Masquerade dan src-nat",
+   "arti": "dua jenis srcnat. Masquerade otomatis memakai IP interface keluar (WAN dinamis); src-nat memakai IP tetap di to-addresses (WAN statis)."
+  },
+  {
+   "istilah": "Dst-nat (port forwarding)",
+   "arti": "mengubah alamat/port tujuan paket yang masuk ke WAN agar diteruskan ke server di LAN."
+  },
+  {
+   "istilah": "Internet gateway",
+   "arti": "router yang menghubungkan LAN ke internet: punya IP WAN, default route, DNS, DHCP untuk LAN, dan NAT."
+  }
+ ],
+ "topologi": {
+  "gambar": "p8-01.png",
+  "alt": "Internet sekolah terhubung ke R-ISP, R-ISP ke switch ISP 10.10.10.0/24 yang juga tersambung ke laptop penguji .200, switch ISP ke ether1 router kelompok (.1X), ether2 router kelompok ke switch LAN 192.168.X0.0/24 yang tersambung ke PC klien (DHCP) dan server web (.100)",
+  "kolom": [
+   "Perangkat/Interface",
+   "Alamat IP",
+   "Keterangan"
+  ],
+  "baris": [
+   [
+    "R-ISP ether2",
+    "10.10.10.1/24",
+    "Gateway \"ISP\", dikelola guru"
+   ],
+   [
+    "R-Kelompok ether1 (WAN)",
+    "10.10.10.(10+X)/24, gateway 10.10.10.1",
+    "Alamat \"publik\" kelompok"
+   ],
+   [
+    "R-Kelompok ether2 (LAN)",
+    "192.168.X0.1/24",
+    "Gateway PC, DHCP server, DNS"
+   ],
+   [
+    "PC Klien",
+    "DHCP 192.168.X0.11–192.168.X0.50",
+    "Klien uji"
+   ],
+   [
+    "Laptop Server",
+    "192.168.X0.100/24 (statis), gateway 192.168.X0.1",
+    "Web server port 80"
+   ],
+   [
+    "Laptop Penguji (guru)",
+    "10.10.10.200/24",
+    "Menguji port forwarding dari luar"
+   ]
+  ],
+  "catatan": "Ganti X dengan nomor kelompok. Contoh kelompok 3: WAN 10.10.10.13/24, LAN 192.168.30.0/24, server 192.168.30.100."
+ },
+ "tahap": [
+  {
+   "judul": "Tahap A · Persiapan (10 menit)",
+   "langkah": [
+    {
+     "judul": "Reset router tanpa konfigurasi bawaan",
+     "isi": "Login Winbox lewat MAC address, lalu reset router tanpa konfigurasi default supaya tidak ada NAT atau DHCP bawaan yang membuat hasil uji menyesatkan.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/system reset-configuration no-defaults=yes"
+    },
+    {
+     "judul": "Sambungkan kabel sesuai topologi",
+     "isi": "ether1 router kelompok ke switch ISP, ether2 ke switch LAN. PC klien dan laptop server tersambung ke switch LAN.",
+     "gambar": [
+      "p8-01.png"
+     ],
+     "cek": [
+      "Lampu port ether1 dan ether2 menyala.",
+      "Semua anggota tahu perannya di putaran ini."
+     ]
+    },
+    {
+     "judul": "Beri nama router",
+     "isi": "Setelah router menyala, login lagi lewat MAC address dan beri identitas sesuai kelompok supaya tidak tertukar saat saling menguji.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/system identity set name=R-KelompokX"
+    }
+   ]
+  },
+  {
+   "judul": "Tahap B · Praktik 1: Internet gateway (25 menit)",
+   "langkah": [
+    {
+     "judul": "Pasang IP WAN, default route, dan DNS",
+     "isi": "Di Winbox: IP > Addresses untuk ether1, IP > Routes (Dst. Address 0.0.0.0/0, Gateway 10.10.10.1), dan IP > DNS dengan Allow Remote Requests dicentang. Alamat WAN ditulis 10.10.10.1X, misalnya kelompok 3 memakai 10.10.10.13.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip address add address=10.10.10.1X/24 interface=ether1 comment=WAN\n/ip route add dst-address=0.0.0.0/0 gateway=10.10.10.1\n/ip dns set servers=10.10.10.1,8.8.8.8 allow-remote-requests=yes",
+     "catatan": "Jika WAN memakai DHCP dari ISP, cukup /ip dhcp-client add interface=ether1; default route terpasang otomatis."
+    },
+    {
+     "judul": "Uji dari router",
+     "isi": "Router sendiri harus sudah bisa ke internet sebelum melayani PC. Ping gateway ISP lalu ping 8.8.8.8 dari terminal router.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ping 10.10.10.1 count=4\n/ping 8.8.8.8 count=4\n/ip route print",
+     "cek": [
+      "Router berhasil ping 10.10.10.1 dan 8.8.8.8.",
+      "Route 0.0.0.0/0 berstatus aktif (flag A)."
+     ]
+    },
+    {
+     "judul": "Pasang IP LAN dan DHCP server",
+     "isi": "Alamat LAN menjadi gateway PC. DHCP server membagikan alamat 192.168.X0.11–.50 lengkap dengan gateway dan DNS router. Bisa juga lewat IP > DHCP Server > DHCP Setup.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip address add address=192.168.X0.1/24 interface=ether2 comment=LAN\n/ip pool add name=pool-lan ranges=192.168.X0.11-192.168.X0.50\n/ip dhcp-server add name=dhcp-lan interface=ether2 address-pool=pool-lan disabled=no\n/ip dhcp-server network add address=192.168.X0.0/24 gateway=192.168.X0.1 \\\n    dns-server=192.168.X0.1"
+    },
+    {
+     "judul": "Uji dari PC sebelum NAT",
+     "isi": "Atur PC klien ke Obtain an IP address automatically, lalu jalankan pengujian berikut. Catat hasilnya apa adanya di LKPD bagian B.1 kolom \"Sebelum NAT\", termasuk yang gagal.",
+     "gambar": [],
+     "kode_label": "CMD PC klien",
+     "kode": "ipconfig /renew\nipconfig /all\nping 192.168.X0.1\nping 10.10.10.1\nping 8.8.8.8\nnslookup mikrotik.com",
+     "tabel": {
+      "kolom": [
+       "Pengujian",
+       "Hasil yang diharapkan sebelum NAT"
+      ],
+      "baris": [
+       [
+        "IP PC",
+        "192.168.X0.11–.50, gateway 192.168.X0.1"
+       ],
+       [
+        "ping 192.168.X0.1",
+        "berhasil"
+       ],
+       [
+        "ping 10.10.10.1 dan 8.8.8.8",
+        "gagal: Request timed out"
+       ],
+       [
+        "nslookup mikrotik.com",
+        "bisa berhasil, karena router yang bertanya ke DNS"
+       ],
+       [
+        "membuka situs di browser",
+        "gagal"
+       ]
+      ]
+     },
+     "cek": [
+      "PC mendapat IP dari DHCP server.",
+      "Hasil uji sebelum NAT sudah dicatat di LKPD."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap C · Praktik 2: NAT dan connection tracking (20 menit)",
+   "langkah": [
+    {
+     "judul": "Pasang NAT masquerade",
+     "isi": "Di IP > Firewall > NAT tambahkan aturan: Chain srcnat, Out. Interface ether1, Action masquerade.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade \\\n    comment=\"NAT internet\""
+    },
+    {
+     "judul": "Uji ulang dari PC",
+     "isi": "Ulangi pengujian yang sama dan isi kolom \"Sesudah masquerade\" di LKPD bagian B.1. Bandingkan dengan hasil sebelum NAT.",
+     "gambar": [],
+     "kode_label": "CMD PC klien",
+     "kode": "ping 10.10.10.1\nping 8.8.8.8\nnslookup mikrotik.com\ntracert 8.8.8.8",
+     "cek": [
+      "Ping 8.8.8.8 dari PC berhasil.",
+      "Situs web terbuka di browser PC."
+     ]
+    },
+    {
+     "judul": "Amati tabel koneksi dan Torch",
+     "isi": "Saat PC membuka situs web, lihat IP > Firewall > Connections dan Tools > Torch pada ether1. Catat dua baris koneksi di LKPD bagian B.2: alamat asal dari PC dan alamat setelah diterjemahkan router.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip firewall connection print where dst-address~\"8.8.8.8\"\n/tool torch interface=ether1\n/tool traceroute 8.8.8.8",
+     "catatan": "Di Torch, lalu lintas di ether1 sudah memakai alamat WAN 10.10.10.1X, bukan alamat privat PC."
+    },
+    {
+     "judul": "Ganti masquerade dengan src-nat",
+     "isi": "Karena WAN praktik ini statis, masquerade dapat diganti src-nat beralamat tetap. Nonaktifkan aturan lama, tambahkan aturan baru, lalu uji ulang dari PC.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip firewall nat disable [find comment=\"NAT internet\"]\n/ip firewall nat add chain=srcnat src-address=192.168.X0.0/24 \\\n    out-interface=ether1 action=src-nat to-addresses=10.10.10.1X \\\n    comment=\"NAT statis\"",
+     "tabel": {
+      "kolom": [
+       "Jenis srcnat",
+       "Alamat asal diganti dengan",
+       "Cocok untuk"
+      ],
+      "baris": [
+       [
+        "masquerade",
+        "IP interface keluar (otomatis)",
+        "WAN dinamis: DHCP, PPPoE"
+       ],
+       [
+        "src-nat",
+        "IP tetap di to-addresses",
+        "WAN statis dari ISP"
+       ]
+      ]
+     },
+     "cek": [
+      "Internet dari PC tetap berjalan dengan src-nat.",
+      "Perbedaan masquerade dan src-nat sudah ditulis di LKPD bagian C nomor 2."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap D · Praktik 3: Port forwarding (25 menit)",
+   "langkah": [
+    {
+     "judul": "Siapkan laptop server",
+     "isi": "Isi IP statis 192.168.X0.100/24 dengan gateway dan DNS 192.168.X0.1. Buat folder berisi index.html sederhana (misalnya nama kelompok), buka Command Prompt di folder itu, lalu jalankan web server.",
+     "gambar": [],
+     "kode_label": "CMD laptop server",
+     "kode": "python -m http.server 80",
+     "catatan": "Jika Windows menampilkan peringatan firewall, izinkan akses untuk jaringan privat. Tanpa itu, port 80 diblokir."
+    },
+    {
+     "judul": "Uji server dari LAN",
+     "isi": "Dari PC klien buka http://192.168.X0.100 di browser. Pastikan server memang bisa diakses dari dalam sebelum membuka pintunya ke luar.",
+     "gambar": [],
+     "cek": [
+      "Halaman index.html tampil di browser PC klien.",
+      "Screenshot browser sudah diambil."
+     ]
+    },
+    {
+     "judul": "Buat aturan dstnat",
+     "isi": "Di IP > Firewall > NAT tambahkan aturan: Chain dstnat, In. Interface ether1, Protocol tcp, Dst. Port 8080, Action dst-nat, To Addresses 192.168.X0.100, To Ports 80.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/ip firewall nat add chain=dstnat in-interface=ether1 protocol=tcp \\\n    dst-port=8080 action=dst-nat to-addresses=192.168.X0.100 \\\n    to-ports=80 comment=\"forward web\""
+    },
+    {
+     "judul": "Uji dari jaringan ISP",
+     "isi": "Penguji membuka http://10.10.10.1X:8080 dari laptop penguji. Setelah berhasil, buka juga layanan kelompok lain, lalu coba alamat yang sama dari PC klien di LAN sendiri. Catat semuanya di LKPD bagian B.3.",
+     "gambar": [],
+     "kode_label": "Browser laptop penguji",
+     "kode": "http://10.10.10.1X:8080",
+     "tabel": {
+      "kolom": [
+       "Pengujian",
+       "Hasil yang diharapkan"
+      ],
+      "baris": [
+       [
+        "Dari laptop penguji (jaringan ISP)",
+        "halaman server kelompok tampil"
+       ],
+       [
+        "Layanan kelompok lain",
+        "tampil bila aturan kelompok itu benar"
+       ],
+       [
+        "Dari PC klien di LAN sendiri",
+        "gagal, karena belum ada hairpin NAT"
+       ],
+       [
+        "Kolom Packets aturan dstnat",
+        "bertambah setelah diuji"
+       ]
+      ]
+     },
+     "cek": [
+      "Web server dapat dibuka dari laptop penguji.",
+      "Counter Packets aturan dstnat bertambah."
+     ]
+    },
+    {
+     "judul": "Pikirkan keamanannya",
+     "isi": "Port forwarding membuka pintu dari internet ke dalam LAN. Jangan pernah meneruskan port manajemen router (Winbox 8291, SSH 22, Telnet 23). Bila layanan hanya untuk pihak tertentu, tambahkan src-address pada aturan dstnat.",
+     "gambar": [],
+     "kode_label": "Contoh: hanya laptop penguji yang boleh",
+     "kode": "/ip firewall nat set [find comment=\"forward web\"] src-address=10.10.10.200"
+    }
+   ]
+  },
+  {
+   "judul": "Tahap E · Troubleshooting sesuai SOP (20 menit)",
+   "langkah": [
+    {
+     "judul": "Terima gangguan dari guru",
+     "isi": "Guru menyisipkan satu gangguan di router kelompokmu, misalnya default route dihapus, out-interface masquerade salah, DNS dimatikan, filter forward memblokir LAN, atau to-addresses dstnat salah. Catat gejalanya dulu dan siapa yang terdampak.",
+     "gambar": []
+    },
+    {
+     "judul": "Uji dari dekat ke jauh",
+     "isi": "Jalankan pengujian berurutan dari PC. Langkah pertama yang gagal menunjukkan di bagian mana masalahnya.",
+     "gambar": [],
+     "kode_label": "CMD PC klien",
+     "kode": "ping 192.168.X0.1\nping 10.10.10.1\nping 8.8.8.8\nnslookup mikrotik.com"
+    },
+    {
+     "judul": "Periksa dari lapisan bawah",
+     "isi": "Periksa berurutan: kabel dan interface, IP address, route, NAT, firewall filter, lalu DNS. Lihat counter Packets pada aturan NAT. Ubah satu hal setiap kali, lalu uji ulang.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/interface print\n/ip address print\n/ip route print\n/ip firewall nat print stats\n/ip firewall filter print\n/ip dns print"
+    },
+    {
+     "judul": "Dokumentasikan",
+     "isi": "Tulis gejala, penyebab, dan langkah perbaikan di LKPD bagian C nomor 3. Jika konfigurasi sendiri terbukti benar, gangguan berada di sisi ISP: laporkan dengan data uji.",
+     "gambar": [],
+     "cek": [
+      "Gangguan ditemukan dan diperbaiki.",
+      "Gejala, penyebab, dan solusi tercatat."
+     ]
+    },
+    {
+     "judul": "Ekspor konfigurasi lalu rapikan",
+     "isi": "Simpan konfigurasi untuk diunggah di langkah Pengumpulan, lalu download berkasnya dari menu Files. Setelah semua bukti tersimpan, matikan web server (Ctrl+C), reset router, dan rapikan kabel.",
+     "gambar": [],
+     "kode_label": "Terminal",
+     "kode": "/export file=kelompokX"
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Hairpin NAT: buat PC di LAN dapat membuka web server memakai alamat WAN router (http://10.10.10.1X:8080). Butuh aturan dstnat berdasarkan dst-address dan aturan masquerade dari LAN ke server.",
+  "Batasi port forwarding hanya untuk alamat asal tertentu (src-address) dan tambahkan aturan firewall filter yang sesuai, lalu buktikan alamat lain ditolak.",
+  "Susun SOP penanganan keluhan \"internet mati\" untuk admin jaringan sekolah dalam bentuk diagram alir, maksimal satu halaman."
+ ],
+ "masalah": [
+  [
+   "Satu PC tidak dapat ke internet, PC lain normal",
+   "IP/gateway PC salah (diisi manual), kabel PC",
+   "ipconfig /all; ubah ke DHCP; periksa kabel"
+  ],
+  [
+   "Semua PC tidak dapat ping 8.8.8.8, router dapat",
+   "NAT belum ada, out-interface salah, atau filter forward memblokir",
+   "Periksa IP > Firewall > NAT dan Filter; lihat counter Packets"
+  ],
+  [
+   "Router dan PC tidak dapat ping 8.8.8.8, router dapat ping 10.10.10.1",
+   "Default route hilang atau gangguan di sisi ISP",
+   "Periksa IP > Routes (flag A); bila benar, laporkan ke ISP"
+  ],
+  [
+   "Ping 8.8.8.8 berhasil, situs tidak terbuka",
+   "DNS belum diatur atau allow-remote-requests mati",
+   "Periksa IP > DNS; uji nslookup dari PC"
+  ],
+  [
+   "Port forwarding timeout dari luar",
+   "to-addresses/to-ports salah, server mati, firewall Windows memblokir",
+   "Cek counter aturan dstnat; uji server dari LAN; izinkan port di firewall Windows"
+  ],
+  [
+   "Port forwarding berhasil dari luar, gagal dari LAN",
+   "Belum ada hairpin NAT",
+   "Tambahkan aturan hairpin (pengayaan)"
+  ]
+ ]
+}

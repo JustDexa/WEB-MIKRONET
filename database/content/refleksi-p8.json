@@ -1,0 +1,7 @@
+{
+ "pertanyaan": [
+  "Mengapa PC di LAN tidak dapat mengakses internet sebelum NAT dipasang, padahal router sendiri sudah bisa?",
+  "Apa perbedaan masquerade, src-nat, dan dst-nat menurut pemahamanmu sendiri? Beri contoh dari praktikmu.",
+  "Layanan apa di sekolah atau rumahmu yang layak dibuka ke internet lewat port forwarding, dan bagaimana menjaganya tetap aman?"
+ ]
+}

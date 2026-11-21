@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 2: Buka Pintu Server — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="pintu">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 2 dari 3</span>
+    <h1 class="hero-title">Buka Pintu Server</h1>
+    <p class="hero-desc">Web server praktik ada di LAN (192.168.10.100 port 80). Tamu dari jaringan ISP hanya tahu alamat WAN router: <b>10.10.10.11</b>. Port forwarding (<b>dstnat</b>) adalah petunjuk di resepsionis: "tamu ke pintu 8080, antar ke ruang server pintu 80".</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Aturan dstnat di Winbox</h2>
+    <p class="section-note">Permintaan dari luar ke <span class="mono">http://10.10.10.11:8080</span> harus sampai ke web server <span class="mono">192.168.10.100</span> port <span class="mono">80</span>. Isi aturan NAT baru, tekan Apply, lalu lihat laptop penguji mencobanya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_aturan">Buat aturan port forwarding yang benar.</li></ul></div>
+    <div class="wb-win wb-kecil"><div class="wb-title"><span>New NAT Rule</span><span>▢ ✕</span></div>
+      <div class="wb-body">
+        <div class="wb-form">
+          <label for="fw-chain">Chain</label><select class="wb-input" id="fw-chain"><option value="">—</option><option value="srcnat">srcnat</option><option value="dstnat">dstnat</option></select>
+          <label for="fw-in">In. Interface</label><select class="wb-input" id="fw-in"><option value="">—</option><option value="ether1">ether1 (WAN)</option><option value="ether2">ether2 (LAN)</option></select>
+          <label for="fw-proto">Protocol</label><select class="wb-input" id="fw-proto"><option value="">—</option><option value="tcp">6 (tcp)</option><option value="udp">17 (udp)</option><option value="icmp">1 (icmp)</option></select>
+          <label for="fw-port">Dst. Port</label><input class="wb-input mono" id="fw-port" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+          <label for="fw-aksi">Action</label><select class="wb-input" id="fw-aksi"><option value="">—</option><option value="accept">accept</option><option value="masquerade">masquerade</option><option value="src-nat">src-nat</option><option value="dst-nat">dst-nat</option><option value="redirect">redirect</option></select>
+          <label for="fw-ke">To Addresses</label><input class="wb-input mono" id="fw-ke" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+          <label for="fw-keport">To Ports</label><input class="wb-input mono" id="fw-keport" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="">
+        </div>
+        <div class="wb-tombol"><button class="wb-btn" id="btn-fw-apply" type="button">Apply</button></div>
+      </div></div>
+    <ul class="cek-list" id="cek-fw" aria-live="polite" style="margin-top:12px"></ul>
+    <div class="panggung panggung-fw" id="pg-fw" aria-hidden="true"></div>
+    <div class="toolbar-baris"><button class="btn btn-ghost" id="btn-fw-uji" type="button">Uji dari laptop penguji</button></div>
+    <p class="section-note" id="fw-info" aria-live="polite"></p>
+    <div class="browser-tiruan" id="fw-browser" hidden></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Berhasil atau gagal?</h2>
+    <p class="section-note">Pilih skenario lalu jalankan animasinya untuk melihat ke mana permintaan pergi. Setelah itu tentukan hasil setiap skenario.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_uji">Tentukan hasil keempat skenario uji akses.</li></ul></div>
+    <div class="toolbar-baris">
+      <label class="sr-only" for="skn-pilih">Skenario</label>
+      <select class="input input-pendek" id="skn-pilih"><option value="1">Skenario 1</option><option value="2">Skenario 2</option><option value="3">Skenario 3</option><option value="4">Skenario 4</option></select>
+      <button class="btn btn-ghost" id="btn-skn-jalan" type="button">Jalankan</button>
+    </div>
+    <div class="panggung panggung-fw" id="pg-skn" aria-hidden="true"></div>
+    <p class="section-note" id="skn-info" aria-live="polite"></p>
+    <div id="skn-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-skn" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-skn" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Isian singkat</h2>
+    <p class="section-note">Ketik jawaban singkatnya. Huruf besar/kecil tidak berpengaruh.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_isian">Jawab keempat isian dengan benar.</li></ul></div>
+    <div id="isian-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-isian" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-isian" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Pintu mana yang boleh dibuka?</h2>
+    <p class="section-note">Port forwarding membuka pintu dari internet ke dalam LAN. Seret setiap layanan ke kotak yang tepat.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_aman">Pilah kedelapan port dengan benar.</li></ul></div>
+    <div class="sortir" id="srt-port"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-port" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-port" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m2-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m2-selesai" type="button" disabled>Selesai, lanjut ke Misi 3</button>
+  </div>
+  <p class="syarat" id="syarat-m2" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>

@@ -793,6 +793,27 @@ $r = $g->get('/kelola/modul/7'); cek('guru: kelola Modul 7 menampilkan tombol Li
 $r = $g->get('/kelola/modul/7/slide/pptx'); cek('guru: PPT Modul 7 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
 $r = $g->get('/kelola/modul/7/slide/pdf'); cek('guru: slide PDF Modul 7 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
 $r = $g->get('/kelola/modul/7/dokumen/ajar'); cek('guru: modul ajar P7 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p7.pdf'));
+echo "== Modul 8 ==\n";
+$r = $kx->get('/modul/8'); cek('Modul 8 (NAT dan internet gateway) terbit, keterangan langkah sesuai', $r['kode'] === 200 && str_contains($r['isi'], 'NAT dan internet gateway pada MikroTik') && str_contains($r['isi'], 'buka pintu server (port forwarding)') && str_contains($r['isi'], 'Panduan internet gateway, NAT, dan port forwarding') && str_contains($r['isi'], 'bukti port forwarding'));
+cek('Modul 8: kartu kuis diagnostik tampil', str_contains($r['isi'], 'diagnostik-kartu'));
+cek('Modul 8: halaman simulasi memuat game simulasi-p8', str_contains($kx->get('/modul/8/simulasi')['isi'], '/games/simulasi-p8/index.html'));
+foreach (['index', 'pulang', 'pintu', 'gateway', 'hasil'] as $h) cek("Modul 8: game simulasi-p8/$h.html ada, tanpa font CDN", is_file($fg = __DIR__ . "/../public/games/simulasi-p8/$h.html") && !str_contains((string) file_get_contents($fg), 'fonts.googleapis'));
+cek('Modul 8: game memakai kunci simpan sendiri dan melapor skor', str_contains($js8 = (string) file_get_contents(__DIR__ . '/../public/games/simulasi-p8/script.js'), "'mikronet_p8_v1'") && str_contains($js8, "type: 'mikronet:hasil'") && str_contains($js8, "type: 'mikronet:simpan'"));
+cek('Modul 8: materi slide P8 dilayani', ($rm = $kx->get('/modul/8/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 100000 && md5($rm['isi']) === md5_file(__DIR__ . '/../database/content/materi-p8.pdf'));
+cek('Modul 8: bahan bacaan P8 dilayani', ($rb = $kx->get('/modul/8/bacaan'))['tipe'] === 'application/pdf' && md5($rb['isi']) === md5_file(__DIR__ . '/../database/content/bacaan-p8.pdf'));
+$rp = $kx->get('/modul/8/praktikum');
+cek('Modul 8: praktikum 21 langkah (gateway, NAT, port forwarding, export)', $rp['kode'] === 200 && substr_count($rp['isi'], 'class="pk-langkah card"') === 21 && str_contains($rp['isi'], 'action=masquerade') && str_contains($rp['isi'], 'dst-port=8080') && str_contains($rp['isi'], 'python -m http.server 80') && str_contains($rp['isi'], '/export file=kelompokX'), (string) substr_count($rp['isi'], 'class="pk-langkah card"'));
+preg_match_all('#/assets/praktikum/p8/(p8-\d+\.png)#', $rp['isi'], $mg8);
+cek('Modul 8: gambar topologi praktikum ada', count($mg8[1]) >= 1 && !array_filter(array_unique($mg8[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p8/' . $f)));
+$r = $kx->get('/modul/8/lkpd'); cek('Modul 8: pengumpulan memuat data uji NAT, tabel koneksi, dan berkas .rsc', $r['kode'] === 200 && str_contains($r['isi'], 'Hasil uji dari PC sebelum dan sesudah NAT') && str_contains($r['isi'], 'Dua baris tabel koneksi (connection tracking)') && str_contains($r['isi'], 'file .rsc hasil /export'));
+$u = unggah($kx, 'f_export', 'kelompok1.rsc', "# dec/08/2026 by RouterOS 7.16\n/ip firewall nat\nadd action=masquerade chain=srcnat out-interface=ether1\n", 'text/plain', 8);
+cek('Modul 8: unggah .rsc teks diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
+cek('Modul 8: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/8/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
+cek('Modul 8: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/8/refleksi')['isi'], 'Layanan apa di sekolah atau rumahmu yang layak dibuka ke internet'));
+$r = $g->get('/kelola/modul/8'); cek('guru: kelola Modul 8 menampilkan tombol Lihat slide dan Unduh PPT', $r['kode'] === 200 && str_contains($r['isi'], '/kelola/modul/8/slide/pdf') && str_contains($r['isi'], '/kelola/modul/8/slide/pptx'));
+$r = $g->get('/kelola/modul/8/slide/pptx'); cek('guru: PPT Modul 8 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
+$r = $g->get('/kelola/modul/8/slide/pdf'); cek('guru: slide PDF Modul 8 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
+$r = $g->get('/kelola/modul/8/dokumen/ajar'); cek('guru: modul ajar P8 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p8.pdf'));
 
 $gb->segarkan('/guru/penilaian?k=1&m=2'); $gb->req('POST', '/guru/lkpd-akses', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'kelas_id' => 1, 'modul_id' => 2, 'buka' => '0', 'kembali' => '/guru/penilaian?k=1&m=2'])]);
 cek('guru menutup LKPD: halaman penilaian menampilkan "LKPD ditutup"', str_contains($gb->get('/guru/penilaian?k=1&m=2')['isi'], 'LKPD ditutup'));

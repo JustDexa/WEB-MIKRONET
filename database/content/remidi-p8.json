@@ -1,0 +1,114 @@
+{
+ "judul": "Remidi Pertemuan 8 · NAT dan Internet Gateway",
+ "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Dalam analogi kantor, NAT diibaratkan sebagai …",
+   "opsi": [
+    "Kurir paket",
+    "Resepsionis yang memakai alamat kantor untuk semua surat keluar",
+    "Satpam yang menutup gerbang",
+    "Papan nama ruangan"
+   ],
+   "kunci": 1,
+   "bahas": "Resepsionis mengirim semua surat dengan alamat kantor dan tahu balasan harus diantar ke meja siapa, sama seperti NAT.",
+   "topik": "Konsep NAT"
+  },
+  {
+   "id": "pg2",
+   "soal": "Alamat 10.5.20.30 termasuk …",
+   "opsi": [
+    "IP publik",
+    "Alamat broadcast",
+    "IP privat",
+    "Alamat loopback"
+   ],
+   "kunci": 2,
+   "bahas": "Seluruh 10.0.0.0/8 adalah rentang privat RFC 1918.",
+   "topik": "IP privat dan publik"
+  },
+  {
+   "id": "pg3",
+   "soal": "Buku tamu router yang mencatat setiap koneksi disebut …",
+   "opsi": [
+    "Connection tracking",
+    "Routing table",
+    "DHCP lease",
+    "ARP table"
+   ],
+   "kunci": 0,
+   "bahas": "Connection tracking mencatat asal, tujuan, port, dan hasil terjemahan setiap koneksi.",
+   "topik": "Connection tracking"
+  },
+  {
+   "id": "pg4",
+   "soal": "Aturan NAT untuk internet sekolah dengan WAN dari DHCP ISP sebaiknya memakai action …",
+   "opsi": [
+    "dst-nat",
+    "redirect",
+    "src-nat",
+    "masquerade"
+   ],
+   "kunci": 3,
+   "bahas": "Alamat WAN dari DHCP bisa berubah; masquerade otomatis memakai IP interface keluar.",
+   "topik": "Masquerade dan src-nat"
+  },
+  {
+   "id": "pg5",
+   "soal": "Rute yang dipakai router untuk semua tujuan yang tidak tercantum di tabel routing adalah …",
+   "opsi": [
+    "Default route 0.0.0.0/0",
+    "Rute 192.168.10.0/24",
+    "Rute loopback",
+    "Rute DHCP"
+   ],
+   "kunci": 0,
+   "bahas": "Default route 0.0.0.0/0 mengarah ke gateway ISP.",
+   "topik": "Internet gateway"
+  },
+  {
+   "id": "pg6",
+   "soal": "Agar router menjawab permintaan DNS dari PC di LAN, pada IP > DNS harus dicentang …",
+   "opsi": [
+    "Use DoH",
+    "Allow Remote Requests",
+    "Cache Used",
+    "Max UDP Packet Size"
+   ],
+   "kunci": 1,
+   "bahas": "Tanpa Allow Remote Requests, router hanya memakai DNS untuk dirinya sendiri.",
+   "topik": "DNS"
+  },
+  {
+   "id": "pg7",
+   "soal": "Web server di LAN ingin dibuka dari luar. Yang dibuat di router adalah …",
+   "opsi": [
+    "DHCP server baru",
+    "VLAN baru",
+    "Aturan dstnat (port forwarding)",
+    "Aturan masquerade kedua"
+   ],
+   "kunci": 2,
+   "bahas": "Port forwarding memakai chain dstnat dengan action dst-nat ke alamat server.",
+   "topik": "Port forwarding"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Tuliskan urutan langkah membuat internet gateway di MikroTik, dari IP WAN sampai NAT. Jelaskan mengapa PC perlu diuji sebelum NAT dipasang.",
+   "kunci": "IP WAN → default route → DNS (allow-remote-requests) → IP LAN → DHCP server → uji dari PC → NAT masquerade. Diuji sebelum NAT supaya terlihat bahwa tanpa NAT PC hanya sampai ke gateway LAN; balasan dari internet tidak bisa pulang ke alamat privat.",
+   "maks": 15,
+   "topik": "Internet gateway"
+  },
+  {
+   "id": "u2",
+   "soal": "Permintaan dari luar ke http://10.10.10.11:8080 harus sampai ke server 192.168.10.100 port 80. Tuliskan isian aturan dstnat-nya (chain, in-interface, protocol, dst-port, action, to-addresses, to-ports) dan sebut satu port yang tidak boleh di-forward beserta alasannya.",
+   "kunci": "chain=dstnat, in-interface=ether1, protocol=tcp, dst-port=8080, action=dst-nat, to-addresses=192.168.10.100, to-ports=80. Port yang tidak boleh: Winbox 8291 (atau SSH 22, Telnet 23) karena orang dari internet dapat mencoba masuk dan mengubah konfigurasi router.",
+   "maks": 15,
+   "topik": "Port forwarding"
+  }
+ ]
+}
