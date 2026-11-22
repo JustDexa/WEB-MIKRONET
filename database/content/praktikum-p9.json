@@ -1,0 +1,613 @@
+{
+ "judul": "Praktikum Pertemuan 9 · Perencanaan Jaringan dan Topologi",
+ "sub": "Rancang jaringan Gedung C sebagai tim konsultan: analisis kebutuhan dan bandwidth, pilih topologi dan perangkat beserta RAB, hitung VLSM dari blok kelompok, lalu validasi di Cisco Packet Tracer. Peran: Analis Kebutuhan, Arsitek Topologi, Arsitek Pengalamatan, Penyusun Anggaran.",
+ "durasi": "± 105 menit",
+ "tanpa_gambar": "Kerjakan di LKPD, lembar kerja (Excel/Google Sheets), dan Cisco Packet Tracer.",
+ "tujuan": [
+  "Menganalisis kebutuhan host dan memperkirakan bandwidth dari data wawancara dan Kartu Kasus.",
+  "Memilih topologi hierarkis serta perangkat beserta spesifikasi dan perkiraan biayanya (RAB).",
+  "Menyusun pembagian VLAN dan tabel VLSM yang benar dari blok alamat kelompok.",
+  "Memvalidasi rancangan di Cisco Packet Tracer dan menuangkannya dalam dokumen rancangan."
+ ],
+ "alat": [
+  "2 PC atau laptop per kelompok dengan Cisco Packet Tracer 8.x",
+  "Kartu Kasus Gedung C, Kartu Bantu VLSM, dan Tabel CIDR",
+  "Aplikasi lembar kerja (Excel/Google Sheets) untuk tabel kebutuhan, VLSM, dan RAB",
+  "draw.io atau kertas grafik untuk sketsa topologi, serta LKPD Pertemuan 9"
+ ],
+ "teori": [
+  {
+   "istilah": "Top-down",
+   "arti": "pendekatan perencanaan yang dimulai dari kebutuhan pengguna dan organisasi, baru kemudian turun ke teknologi dan perangkat."
+  },
+  {
+   "istilah": "Cadangan host",
+   "arti": "tambahan sekitar 20% pada jumlah host untuk perangkat baru, dibulatkan ke atas."
+  },
+  {
+   "istilah": "Estimasi bandwidth",
+   "arti": "jumlah perangkat × persentase aktif × kebutuhan Mbps per pengguna aktif, dijumlahkan untuk semua segmen."
+  },
+  {
+   "istilah": "Collapsed core",
+   "arti": "lapisan core dan distribution digabung dalam satu switch layer 3 yang menjadi gateway semua VLAN; hemat untuk satu gedung."
+  },
+  {
+   "istilah": "VLSM",
+   "arti": "pembagian blok alamat dengan prefix berbeda sesuai kebutuhan tiap segmen, dialokasikan dari kebutuhan terbesar."
+  },
+  {
+   "istilah": "SVI",
+   "arti": "Switch Virtual Interface (interface vlan X) di switch layer 3 yang diberi IP sebagai gateway VLAN tersebut."
+  },
+  {
+   "istilah": "RAB",
+   "arti": "Rencana Anggaran Biaya: daftar perangkat, jumlah, harga satuan, subtotal, dan total yang dibandingkan dengan anggaran."
+  }
+ ],
+ "topologi": {
+  "gambar": "p9-01.png",
+  "alt": "Topologi collapsed core Gedung C: R-Edge ke ISP, Core L3 sebagai gateway VLAN, empat switch akses (Lab, Guru, Perpus, PoE) lewat trunk, dan server di VLAN 80",
+  "kolom": [
+   "Perangkat",
+   "Peran",
+   "Port",
+   "Alamat (contoh 172.16.0.0/22)"
+  ],
+  "baris": [
+   [
+    "R-Edge (2911)",
+    "router tepi ke ISP, NAT",
+    "Gi0/0 ke Core",
+    "172.16.3.41/30"
+   ],
+   [
+    "Core (3560-24PS)",
+    "gateway semua VLAN, DHCP",
+    "Gi0/1 ke R-Edge, Fa0/1–Fa0/4 trunk",
+    "SVI .1 tiap VLAN, Gi0/1 172.16.3.42/30"
+   ],
+   [
+    "SW-Lab (2960)",
+    "akses VLAN 20",
+    "Gi0/1 trunk ke Core Fa0/1",
+    "—"
+   ],
+   [
+    "SW-Guru (2960)",
+    "akses VLAN 30 dan 60",
+    "Gi0/1 trunk ke Core Fa0/2",
+    "—"
+   ],
+   [
+    "SW-Perpus (2960)",
+    "akses VLAN 10 dan 50",
+    "Gi0/1 trunk ke Core Fa0/3",
+    "—"
+   ],
+   [
+    "SW-PoE (2960)",
+    "akses VLAN 40 (CCTV)",
+    "Gi0/1 trunk ke Core Fa0/4",
+    "—"
+   ],
+   [
+    "Server",
+    "VLAN 80",
+    "Core Fa0/5 (access)",
+    "172.16.3.34, gateway 172.16.3.33"
+   ]
+  ],
+  "catatan": "Alamat pada tabel memakai contoh terselesaikan 172.16.0.0/22. Setiap kelompok memakai blok sendiri, yaitu 172.16.(4 × nomor kelompok).0/22, lalu mengganti semua alamat dengan hasil tabel VLSM kelompoknya."
+ },
+ "tahap": [
+  {
+   "judul": "Tahap A · Analisis kebutuhan (20 menit)",
+   "langkah": [
+    {
+     "judul": "Bagi peran dan baca Kartu Kasus",
+     "isi": "Tetapkan peran setiap anggota: Analis Kebutuhan, Arsitek Topologi, Arsitek Pengalamatan, dan Penyusun Anggaran. Baca Kartu Kasus Gedung C bersama-sama dan tandai data yang belum jelas.",
+     "gambar": [],
+     "cek": [
+      "Setiap anggota tahu perannya.",
+      "Data yang belum jelas sudah ditandai untuk ditanyakan ke klien."
+     ]
+    },
+    {
+     "judul": "Wawancarai klien (5 menit)",
+     "isi": "Analis Kebutuhan mewawancarai guru yang berperan sebagai klien. Tanyakan dengan santun dan catat jawabannya. Kalau ada data yang tidak tersedia, tulis asumsi kelompokmu.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Topik",
+       "Contoh pertanyaan"
+      ],
+      "baris": [
+       [
+        "Pengguna",
+        "Ruang apa saja yang dilayani, berapa pengguna dan perangkat di setiap ruang?"
+       ],
+       [
+        "Layanan",
+        "Layanan apa yang dipakai: internet, aplikasi sekolah, printer bersama, CCTV, ujian daring?"
+       ],
+       [
+        "Keamanan",
+        "Data apa yang sensitif dan siapa saja yang boleh mengaksesnya?"
+       ],
+       [
+        "Anggaran",
+        "Berapa anggaran yang tersedia dan apa rencana pengembangan ke depan?"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Isi tabel inventaris kebutuhan",
+     "isi": "Untuk setiap ruang atau layanan, tulis jumlah pengguna, perangkat, layanan yang dibutuhkan, dan jumlah host setelah ditambah cadangan 20% (dibulatkan ke atas). Contoh: tata usaha dengan 10 perangkat membutuhkan 10 × 1,2 = 12 host.",
+     "gambar": [],
+     "catatan": "Kamera CCTV (24 unit) dan NVR perekamnya dihitung sebagai host di segmen CCTV.",
+     "cek": [
+      "Ketujuh baris tabel LKPD bagian A terisi.",
+      "Setiap jumlah host sudah memuat cadangan 20%."
+     ]
+    },
+    {
+     "judul": "Hitung estimasi bandwidth",
+     "isi": "Gunakan rumus jumlah perangkat × persentase aktif × Mbps per pengguna aktif untuk setiap segmen, lalu jumlahkan. Pilih paket langganan internet terdekat di atas total. Rekaman CCTV disimpan di NVR lokal, jadi tidak dihitung.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Segmen",
+       "Perangkat",
+       "% Aktif",
+       "Mbps/pengguna",
+       "Kebutuhan"
+      ],
+      "baris": [
+       [
+        "WiFi siswa dan tamu",
+        "300",
+        "30%",
+        "0,5",
+        "45 Mbps"
+       ],
+       [
+        "Lab komputer",
+        "72",
+        "80%",
+        "1",
+        "57,6 Mbps"
+       ],
+       [
+        "…",
+        "…",
+        "…",
+        "…",
+        "…"
+       ]
+      ]
+     },
+     "cek": [
+      "Total kebutuhan bandwidth sudah dihitung.",
+      "Rekomendasi langganan internet tertulis di LKPD bagian B."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap B · Topologi dan perangkat (25 menit)",
+   "langkah": [
+    {
+     "judul": "Pilih topologi dan tulis alasannya",
+     "isi": "Bandingkan star, extended star, hierarkis tiga lapis, dan collapsed core. Untuk satu gedung seperti Gedung C, collapsed core biasanya paling seimbang: satu switch layer 3 sebagai core sekaligus gateway semua VLAN, switch akses per area, dan satu router tepi ke ISP.",
+     "gambar": [],
+     "cek": [
+      "Alasan pemilihan topologi ditulis dan dibandingkan dengan satu topologi lain."
+     ]
+    },
+    {
+     "judul": "Gambar sketsa topologi",
+     "isi": "Arsitek Topologi menggambar diagram di draw.io atau kertas grafik: router tepi, switch core, switch akses per area, access point, kamera, dan server. Beri label VLAN pada setiap switch akses dan tandai kabel trunk.",
+     "gambar": [
+      "p9-01.png"
+     ],
+     "cek": [
+      "Setiap switch akses diberi label VLAN.",
+      "Kabel core ke switch akses ditandai sebagai trunk."
+     ]
+    },
+    {
+     "judul": "Tentukan jumlah perangkat",
+     "isi": "Hitung kebutuhan port dari tabel inventaris. Contoh switch PoE: 24 kamera + 6 access point = 30 perangkat PoE, sehingga butuh 2 switch PoE 16 port (32 port). Sisakan port cadangan di setiap switch akses.",
+     "gambar": [],
+     "catatan": "Periksa juga daya PoE total (PoE budget) di lembar spesifikasi switch, bukan hanya jumlah portnya."
+    },
+    {
+     "judul": "Susun tabel perangkat dan RAB",
+     "isi": "Penyusun Anggaran menulis perangkat, spesifikasi minimal, jumlah, harga satuan, subtotal, dan alasan pemilihan. Bandingkan totalnya dengan anggaran klien. Cantumkan sumber harga secara jujur.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Perangkat",
+       "Jumlah",
+       "Harga satuan (Rp)",
+       "Subtotal (Rp)"
+      ],
+      "baris": [
+       [
+        "Router tepi",
+        "1",
+        "3.500.000",
+        "3.500.000"
+       ],
+       [
+        "Switch core layer 3",
+        "1",
+        "6.000.000",
+        "6.000.000"
+       ],
+       [
+        "Switch akses managed",
+        "3",
+        "2.500.000",
+        "7.500.000"
+       ],
+       [
+        "Switch PoE 16 port",
+        "2",
+        "3.000.000",
+        "6.000.000"
+       ],
+       [
+        "Access point WiFi 6",
+        "6",
+        "1.500.000",
+        "9.000.000"
+       ],
+       [
+        "Rak 20U dan UPS 2000 VA",
+        "1",
+        "6.000.000",
+        "6.000.000"
+       ],
+       [
+        "Kabel UTP Cat6 dan aksesori",
+        "1 paket",
+        "8.000.000",
+        "8.000.000"
+       ]
+      ]
+     },
+     "catatan": "Contoh di atas berjumlah ± Rp 46.000.000, di bawah anggaran Rp 60.000.000. Harga adalah perkiraan dan harus diperbarui dengan penawaran distributor.",
+     "cek": [
+      "Total RAB tidak melebihi anggaran.",
+      "Setiap perangkat punya alasan pemilihan."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap C · VLAN dan VLSM (25 menit)",
+   "langkah": [
+    {
+     "judul": "Tentukan blok alamat kelompok",
+     "isi": "Setiap kelompok memakai blok /22 sendiri: 172.16.(4 × nomor kelompok).0/22. Blok /22 berisi 1.022 alamat.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Kelompok",
+       "Blok",
+       "Rentang alamat"
+      ],
+      "baris": [
+       [
+        "1",
+        "172.16.4.0/22",
+        "172.16.4.0 – 172.16.7.255"
+       ],
+       [
+        "2",
+        "172.16.8.0/22",
+        "172.16.8.0 – 172.16.11.255"
+       ],
+       [
+        "3",
+        "172.16.12.0/22",
+        "172.16.12.0 – 172.16.15.255"
+       ],
+       [
+        "4",
+        "172.16.16.0/22",
+        "172.16.16.0 – 172.16.19.255"
+       ],
+       [
+        "5",
+        "172.16.20.0/22",
+        "172.16.20.0 – 172.16.23.255"
+       ],
+       [
+        "6",
+        "172.16.24.0/22",
+        "172.16.24.0 – 172.16.27.255"
+       ],
+       [
+        "7",
+        "172.16.28.0/22",
+        "172.16.28.0 – 172.16.31.255"
+       ],
+       [
+        "8",
+        "172.16.32.0/22",
+        "172.16.32.0 – 172.16.35.255"
+       ],
+       [
+        "9",
+        "172.16.36.0/22",
+        "172.16.36.0 – 172.16.39.255"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Bagi segmen VLAN",
+     "isi": "Pisahkan pengguna yang berbeda kebutuhan dan tingkat keamanannya ke VLAN berbeda. WiFi tamu tidak boleh satu VLAN dengan TU, dan CCTV serta manajemen perangkat dipisah sendiri.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "VLAN",
+       "Nama",
+       "Segmen",
+       "Host"
+      ],
+      "baris": [
+       [
+        "10",
+        "WIFI",
+        "WiFi siswa dan tamu",
+        "300"
+       ],
+       [
+        "20",
+        "LAB",
+        "Lab komputer 1 dan 2",
+        "76"
+       ],
+       [
+        "30",
+        "GURU",
+        "Ruang guru",
+        "50"
+       ],
+       [
+        "40",
+        "CCTV",
+        "Kamera dan NVR",
+        "25"
+       ],
+       [
+        "50",
+        "PERPUS",
+        "Perpustakaan",
+        "20"
+       ],
+       [
+        "60",
+        "TU",
+        "Tata usaha",
+        "12"
+       ],
+       [
+        "99",
+        "MGMT",
+        "Manajemen perangkat",
+        "10"
+       ],
+       [
+        "80",
+        "SERVER",
+        "Server",
+        "6"
+       ],
+       [
+        "—",
+        "—",
+        "Link core–router",
+        "2"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Hitung VLSM dari kebutuhan terbesar",
+     "isi": "Urutkan segmen dari host terbanyak. Untuk setiap segmen pilih prefix terkecil yang cukup, mulai dari alamat pertama yang merupakan kelipatan ukuran bloknya, lalu tulis network, rentang host, broadcast, dan gateway (host pertama).",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Segmen",
+       "Prefix",
+       "Network",
+       "Rentang host",
+       "Broadcast"
+      ],
+      "baris": [
+       [
+        "WiFi (300)",
+        "/23",
+        "172.16.0.0",
+        "172.16.0.1 – 172.16.1.254",
+        "172.16.1.255"
+       ],
+       [
+        "Lab (76)",
+        "/25",
+        "172.16.2.0",
+        "172.16.2.1 – 172.16.2.126",
+        "172.16.2.127"
+       ],
+       [
+        "Guru (50)",
+        "/26",
+        "172.16.2.128",
+        "172.16.2.129 – 172.16.2.190",
+        "172.16.2.191"
+       ]
+      ]
+     },
+     "catatan": "Contoh di atas memakai blok 172.16.0.0/22. Lanjutkan sendiri dengan blok kelompokmu sampai link core–router /30.",
+     "cek": [
+      "Tidak ada subnet yang tumpang tindih.",
+      "Setiap network berada di kelipatan ukuran bloknya."
+     ]
+    },
+    {
+     "judul": "Catat gateway dan sisa alamat",
+     "isi": "Gateway setiap VLAN adalah host pertama, dan nantinya dipasang pada SVI switch core. Hitung sisa alamat setelah link /30. Pada contoh 172.16.0.0/22, sisanya 172.16.3.44 – 172.16.3.255 (212 alamat) dicadangkan untuk gedung berikutnya.",
+     "gambar": [],
+     "cek": [
+      "Tabel VLAN dan VLSM LKPD bagian C lengkap.",
+      "Sisa alamat tertulis."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap D · Validasi di Packet Tracer (25 menit)",
+   "langkah": [
+    {
+     "judul": "Bangun topologi inti",
+     "isi": "Di Packet Tracer pasang router 2911 (R-Edge), switch multilayer 3560-24PS (Core), empat switch 2960 (SW-Lab, SW-Guru, SW-Perpus, SW-PoE), satu PC di setiap switch akses, dan satu server. Sambungkan sesuai tabel topologi dengan kabel straight-through.",
+     "gambar": [],
+     "cek": [
+      "Core Fa0/1–Fa0/4 tersambung ke Gi0/1 keempat switch akses.",
+      "Core Gi0/1 tersambung ke R-Edge Gi0/0."
+     ]
+    },
+    {
+     "judul": "Buat VLAN di switch akses",
+     "isi": "Buat VLAN di setiap switch akses, jadikan port PC sebagai access, dan port Gi0/1 sebagai trunk. Contoh untuk SW-Lab:",
+     "gambar": [],
+     "kode_label": "CLI SW-Lab",
+     "kode": "SW-Lab(config)# vlan 20\nSW-Lab(config-vlan)# name LAB\nSW-Lab(config-vlan)# exit\nSW-Lab(config)# interface range fastEthernet0/1-24\nSW-Lab(config-if-range)# switchport mode access\nSW-Lab(config-if-range)# switchport access vlan 20\nSW-Lab(config-if-range)# exit\nSW-Lab(config)# interface gigabitEthernet0/1\nSW-Lab(config-if)# switchport mode trunk",
+     "catatan": "SW-Guru memakai VLAN 30 dan 60, SW-Perpus VLAN 10 dan 50, SW-PoE VLAN 40. Bagi port sesuai rancangan kelompokmu."
+    },
+    {
+     "judul": "Konfigurasi core: VLAN, SVI, dan DHCP",
+     "isi": "Aktifkan routing di switch core, buat VLAN, beri IP gateway pada SVI, lalu buat pool DHCP. Contoh untuk VLAN 20; ulangi pola yang sama untuk VLAN lain dengan alamat dari tabel VLSM kelompokmu.",
+     "gambar": [],
+     "kode_label": "CLI Core",
+     "kode": "Core(config)# ip routing\nCore(config)# vlan 20\nCore(config-vlan)# name LAB\nCore(config-vlan)# exit\nCore(config)# interface vlan 20\nCore(config-if)# ip address 172.16.2.1 255.255.255.128\nCore(config-if)# no shutdown\nCore(config-if)# exit\nCore(config)# ip dhcp excluded-address 172.16.2.1 172.16.2.10\nCore(config)# ip dhcp pool LAB\nCore(dhcp-config)# network 172.16.2.0 255.255.255.128\nCore(dhcp-config)# default-router 172.16.2.1\nCore(dhcp-config)# exit",
+     "catatan": "Server di VLAN 80 memakai IP statis, jadi tidak perlu pool DHCP. Port Fa0/5 core dijadikan access VLAN 80."
+    },
+    {
+     "judul": "Trunk, uplink ke router, dan rute",
+     "isi": "Jadikan port core ke switch akses sebagai trunk, ubah Gi0/1 menjadi port routed ke R-Edge, lalu tambahkan default route. Di R-Edge, beri IP dan rute balik ke seluruh blok /22 lewat core.",
+     "gambar": [],
+     "kode_label": "CLI Core dan R-Edge",
+     "kode": "Core(config)# interface range fastEthernet0/1-4\nCore(config-if-range)# switchport trunk encapsulation dot1q\nCore(config-if-range)# switchport mode trunk\nCore(config-if-range)# exit\nCore(config)# interface gigabitEthernet0/1\nCore(config-if)# no switchport\nCore(config-if)# ip address 172.16.3.42 255.255.255.252\nCore(config-if)# exit\nCore(config)# ip route 0.0.0.0 0.0.0.0 172.16.3.41\n\nR-Edge(config)# interface gigabitEthernet0/0\nR-Edge(config-if)# ip address 172.16.3.41 255.255.255.252\nR-Edge(config-if)# no shutdown\nR-Edge(config-if)# exit\nR-Edge(config)# ip route 172.16.0.0 255.255.252.0 172.16.3.42",
+     "catatan": "Tanpa rute balik di R-Edge, ping dari PC ke 172.16.3.41 tidak mendapat balasan walaupun core sudah punya default route."
+    },
+    {
+     "judul": "Uji dan dokumentasikan",
+     "isi": "Atur setiap PC ke DHCP, lalu lakukan pengujian berikut. Tangkap layar setiap hasil untuk dokumen rancangan dan LKPD bagian E.",
+     "gambar": [],
+     "kode_label": "CLI Core dan Command Prompt PC",
+     "kode": "Core# show vlan brief\nCore# show ip interface brief\nCore# show interfaces trunk\nC:\\> ipconfig\nC:\\> ping 172.16.2.130\nC:\\> ping 172.16.3.41",
+     "tabel": {
+      "kolom": [
+       "Pengujian",
+       "Hasil yang diharapkan"
+      ],
+      "baris": [
+       [
+        "PC Lab: IP Configuration DHCP",
+        "mendapat 172.16.2.x, gateway 172.16.2.1"
+       ],
+       [
+        "Ping PC Lab ke PC Guru",
+        "berhasil (antar-VLAN lewat core)"
+       ],
+       [
+        "Ping dari core ke 172.16.3.41",
+        "berhasil (link /30)"
+       ],
+       [
+        "show vlan brief, show ip interface brief",
+        "semua VLAN ada dan SVI berstatus up"
+       ]
+      ]
+     },
+     "cek": [
+      "Keempat pengujian berhasil.",
+      "Tangkapan layar pengujian sudah disimpan.",
+      "File disimpan sebagai Kelompok_X_Pertemuan9.pkt."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap E · Pemeriksaan silang dan dokumen (10 menit)",
+   "langkah": [
+    {
+     "judul": "Tukar tabel VLSM dengan kelompok sebelah",
+     "isi": "Periksa tabel kelompok lain dengan santun: prefix cukup untuk kebutuhan host, network di kelipatan ukuran blok, broadcast benar, tidak ada yang tumpang tindih, dan sisa alamat dihitung dengan benar. Tulis temuan sebagai saran, bukan ejekan.",
+     "gambar": [],
+     "cek": [
+      "Temuan pemeriksaan silang sudah dibahas bersama kelompok pemilik tabel."
+     ]
+    },
+    {
+     "judul": "Susun dokumen rancangan",
+     "isi": "Gabungkan semua hasil ke satu dokumen (PDF): ringkasan kebutuhan dan asumsi, diagram topologi, tabel VLAN dan VLSM beserta sisa alamat, tabel perangkat dan RAB, hasil validasi Packet Tracer, serta catatan risiko dan rencana pengembangan. Unggah dokumen dan file .pkt di langkah Pengumpulan.",
+     "gambar": [],
+     "cek": [
+      "Dokumen rancangan berisi keenam bagian.",
+      "Dokumen dan file .pkt sudah diunggah ke Mikro-Net dan folder Google Drive kelas."
+     ]
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Tambahkan redundansi pada lapisan core: dua switch core dan dua uplink untuk setiap switch akses. Jelaskan dampaknya terhadap biaya dan keandalan.",
+  "Perluas rancangan untuk Gedung D (satu lab dan satu bengkel) tanpa mengubah alamat yang sudah dipakai, memanfaatkan sisa blok VLSM kelompokmu.",
+  "Proyeksikan kebutuhan host lima tahun ke depan dengan pertumbuhan 15% per tahun, lalu tentukan apakah blok /22 masih mencukupi."
+ ],
+ "masalah": [
+  [
+   "PC mendapat 169.254.x.x",
+   "Pool DHCP untuk VLAN itu belum dibuat; port PC bukan VLAN yang benar; trunk ke switch akses belum aktif",
+   "show ip dhcp pool, show vlan brief di switch akses, show interfaces trunk di core"
+  ],
+  [
+   "Ping antar-VLAN gagal",
+   "ip routing belum aktif; SVI masih shutdown; gateway PC salah",
+   "show ip route, show ip interface brief, ipconfig di PC"
+  ],
+  [
+   "PC tidak bisa ping router tepi",
+   "R-Edge belum punya rute balik ke blok /22; default route core salah",
+   "show ip route di R-Edge dan core"
+  ],
+  [
+   "Subnet tumpang tindih",
+   "Salah hitung VLSM atau alokasi tidak urut dari yang terbesar",
+   "Alokasi ulang dari kebutuhan terbesar dan lakukan pemeriksaan silang"
+  ],
+  [
+   "Konflik IP",
+   "Alamat statis dan rentang DHCP tumpang tindih",
+   "Tabel IP terdokumentasi dan ip dhcp excluded-address"
+  ],
+  [
+   "Jaringan lambat saat ramai",
+   "Broadcast domain terlalu besar, bandwidth kurang",
+   "Segmentasi VLAN dan estimasi bandwidth yang tepat"
+  ],
+  [
+   "Data TU dapat diakses siswa atau tamu",
+   "Semua pengguna dalam satu jaringan",
+   "VLAN terpisah dan aturan akses (ACL/firewall) antar-VLAN"
+  ]
+ ]
+}

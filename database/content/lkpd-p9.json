@@ -1,0 +1,161 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 9",
+ "petunjuk": "Isi hasil perencanaan jaringan Gedung C kelompokmu dan unggah dokumen rancangan serta file Packet Tracer. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas kelompok",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok",
+     "petunjuk": "Contoh: Kelompok 3"
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota dan peran",
+     "petunjuk": "Analis Kebutuhan, Arsitek Topologi, Arsitek Pengalamatan, Penyusun Anggaran"
+    },
+    {
+     "id": "blok",
+     "jenis": "teks",
+     "label": "Blok alamat kelompok",
+     "petunjuk": "172.16.(4 × nomor kelompok).0/22. Contoh kelompok 3: 172.16.12.0/22"
+    }
+   ]
+  },
+  {
+   "judul": "B. Analisis kebutuhan dan bandwidth",
+   "butir": [
+    {
+     "id": "kebutuhan",
+     "jenis": "paragraf",
+     "label": "Tabel inventaris kebutuhan",
+     "petunjuk": "Per baris: ruang/layanan · pengguna · perangkat · layanan · host + cadangan 20%. Contoh: Tata usaha · 8 staf · 10 PC dan printer · aplikasi keuangan, printer · 12"
+    },
+    {
+     "id": "bandwidth",
+     "jenis": "paragraf",
+     "label": "Perhitungan estimasi bandwidth dan rekomendasi langganan internet",
+     "petunjuk": "Tulis perhitungan setiap segmen (perangkat × % aktif × Mbps), totalnya, dan paket langganan yang disarankan."
+    }
+   ]
+  },
+  {
+   "judul": "C. Topologi, perangkat, dan RAB",
+   "butir": [
+    {
+     "id": "topologi",
+     "jenis": "paragraf",
+     "label": "Topologi yang dipilih dan alasannya",
+     "petunjuk": "Bandingkan dengan minimal satu topologi lain."
+    },
+    {
+     "id": "s_topologi",
+     "jenis": "berkas",
+     "label": "Foto atau screenshot sketsa topologi",
+     "petunjuk": "Dari draw.io, Packet Tracer, atau foto sketsa di kertas grafik. Setiap switch akses diberi label VLAN.",
+     "maks_berkas": 2
+    },
+    {
+     "id": "rab",
+     "jenis": "paragraf",
+     "label": "Tabel perangkat dan RAB",
+     "petunjuk": "Per baris: perangkat · spesifikasi minimal · jumlah · harga satuan · subtotal · alasan. Tutup dengan total dan perbandingannya terhadap anggaran."
+    }
+   ]
+  },
+  {
+   "judul": "D. VLAN dan VLSM",
+   "butir": [
+    {
+     "id": "vlsm",
+     "jenis": "paragraf",
+     "label": "Tabel VLAN dan VLSM kelompokmu",
+     "petunjuk": "Per baris: VLAN · segmen · host · prefix · network · rentang host · broadcast · gateway. Urutkan dari kebutuhan terbesar."
+    },
+    {
+     "id": "sisa",
+     "jenis": "teks",
+     "label": "Sisa alamat dari blok /22 kelompokmu",
+     "petunjuk": "Contoh: 172.16.3.44 – 172.16.3.255 (212 alamat)"
+    }
+   ]
+  },
+  {
+   "judul": "E. Validasi di Packet Tracer",
+   "butir": [
+    {
+     "id": "s_uji",
+     "jenis": "berkas",
+     "label": "Screenshot hasil pengujian di Packet Tracer",
+     "petunjuk": "IP dari DHCP di PC Lab, ping antar-VLAN, ping ke router tepi, dan show vlan brief.",
+     "maks_berkas": 4
+    },
+    {
+     "id": "hasil_uji",
+     "jenis": "pilihan",
+     "label": "Hasil keempat pengujian",
+     "opsi": [
+      "Semua berhasil",
+      "Sebagian berhasil",
+      "Belum berhasil"
+     ]
+    },
+    {
+     "id": "f_pkt",
+     "jenis": "berkas",
+     "label": "File .pkt hasil validasi rancangan",
+     "petunjuk": "Nama berkas: Kelompok_X_Pertemuan9.pkt",
+     "maks_berkas": 1
+    }
+   ]
+  },
+  {
+   "judul": "F. Dokumen rancangan",
+   "butir": [
+    {
+     "id": "f_dokumen",
+     "jenis": "berkas",
+     "label": "Dokumen rancangan jaringan Gedung C (PDF)",
+     "petunjuk": "Berisi kebutuhan dan asumsi, diagram topologi, tabel VLAN dan VLSM, tabel perangkat dan RAB, hasil validasi, serta catatan risiko dan pengembangan.",
+     "maks_berkas": 1
+    },
+    {
+     "id": "perlindungan",
+     "jenis": "paragraf",
+     "label": "Segmen yang paling perlu dilindungi dan cara rancangan kalian melindunginya"
+    },
+    {
+     "id": "silang",
+     "jenis": "paragraf",
+     "label": "Temuan pemeriksaan silang dari kelompok lain dan perbaikan yang kalian lakukan",
+     "wajib": false
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Analisis kebutuhan (host + cadangan 20%) dan estimasi bandwidth beserta rekomendasi langganan tepat",
+   "maks": 20
+  },
+  {
+   "kriteria": "Topologi beralasan, sketsa jelas, serta tabel perangkat dan RAB wajar dan sesuai anggaran",
+   "maks": 20
+  },
+  {
+   "kriteria": "Tabel VLAN dan VLSM benar: prefix, network, broadcast, gateway, tanpa tumpang tindih, sisa alamat",
+   "maks": 25
+  },
+  {
+   "kriteria": "Validasi Packet Tracer berhasil dan terdokumentasi (file .pkt dan tangkapan layar)",
+   "maks": 20
+  },
+  {
+   "kriteria": "Kelengkapan dokumen rancangan, pemeriksaan silang, dan kerja sama kelompok",
+   "maks": 15
+  }
+ ]
+}
