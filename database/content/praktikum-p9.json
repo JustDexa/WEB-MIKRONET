@@ -292,7 +292,7 @@
    "langkah": [
     {
      "judul": "Tentukan blok alamat kelompok",
-     "isi": "Setiap kelompok memakai blok /22 sendiri: 172.16.(4 × nomor kelompok).0/22. Blok /22 berisi 1.022 alamat.",
+     "isi": "Setiap kelompok memakai blok /22 sendiri: 172.16.(4 × nomor kelompok).0/22. Blok /22 berisi 1.024 alamat.",
      "gambar": [],
      "tabel": {
       "kolom": [
