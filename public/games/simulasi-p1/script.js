@@ -1,6 +1,15 @@
 /* Mikronet — Simulasi Pertemuan 1 (multi-halaman).
    Misi 1: IP address · Misi 2: subnet mask & subnetting · Misi 3: topologi standar + uji ping.
-   Skor akhir dilaporkan ke MIKRO-NET: parent.postMessage({type:'mikronet:hasil', skor, skorMaks:100}, '*'). */
+   Skor akhir dilaporkan ke MIKRO-NET: parent.postMessage({type:'mikronet:hasil', skor, skorMaks:100}, '*').
+
+   Teknik Desain Multimedia Interaktif yang dipakai:
+   1. Navigasi tombol & halaman : beranda → Misi 1 → Misi 2 → Misi 3 → hasil (tombol Mulai/Selesai/Kembali, misi terkunci berurutan).
+   2. Objek interaktif beranimasi: Misi 1 kartu oktet muncul bergantian; Misi 2 batang subnet & penanda PC; Misi 3 paket ping berjalan.
+   3. Drag & drop               : Misi 1 Bagian B (seret kartu IP ke kotak kelas, sortirKartu);
+                                  Misi 3 (seret PC/switch/router dari palet ke kanvas, lalu seret perangkat di kanvas).
+                                  Cadangan tanpa seret: ketuk kartu lalu ketuk kotak / klik palet lalu klik kanvas.
+   4. Kuis pilihan ganda        : Misi 1 Bagian C dan Misi 2 Bagian C (5 soal, jawaban dikunci).
+   5. Kuis isian singkat        : Misi 2 Bagian B (isianSingkat, 4 soal). */
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
@@ -25,6 +34,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Di MIKRO-NET: kirim progres ke halaman induk supaya tersimpan di server (tidak mengulang dari awal saat dibuka lagi).
     else { try { window.parent.postMessage({ type: 'mikronet:simpan', data: window.name }, '*'); } catch (e) {} }
   }
+  function ambil(k) { return muat()[k]; }
+  function taruh(k, v) { var d = muat(); d[k] = v; simpan(d); }
   function prog() { var d = muat(); return d.prog || {}; }
   function setProg(patch) {
     var d = muat(); d.prog = d.prog || {};
@@ -33,20 +44,31 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function reset() { simpan({}); }
 
+  /* ---------- Skor (total 100) ----------
+     Misi 1: kuis 5 × 3 = 15 + tugas kelompokkan kelas IP 5 = 20
+     Misi 2: kuis 5 × 5 = 25 + tugas isian singkat 5     = 30
+     Misi 3: Tantangan 1 LAN 20 + uji ping 15 + bonus router 15 = 50
+     Tugas baru disimpan sebagai prog.m1_kelas / prog.m2_isian. Progres lama yang belum punya kunci itu tetap termuat:
+     tugasnya tampil belum dikerjakan dan bernilai 0 sampai dikerjakan. */
+  var TUGAS = { m1: ['m1_kelas'], m2: ['m2_isian'] };
+  var NAMA_TUGAS = { m1_kelas: 'kelompokkan kelas IP (Bagian B)', m2_isian: 'isian singkat (Bagian B)' };
+  var POIN_TUGAS = 5, POIN_SOAL = { m1: 3, m2: 5 };
   function skor(p) {
     var r = {
-      m1: (p.m1 ? p.m1.benar : 0) * 4,       // 5 soal x 4 = 20
-      m2: (p.m2 ? p.m2.benar : 0) * 6,       // 5 soal x 6 = 30
+      m1: (p.m1 ? p.m1.benar : 0) * POIN_SOAL.m1,
+      m2: (p.m2 ? p.m2.benar : 0) * POIN_SOAL.m2,
       t1: p.t1 ? 20 : 0,
       ping: p.ping ? 15 : 0,
       t2: p.t2 ? 15 : 0
     };
-    r.total = Math.min(100, r.m1 + r.m2 + r.t1 + r.ping + r.t2);
+    r.tugas = 0;
+    ['m1', 'm2'].forEach(function (m) { TUGAS[m].forEach(function (k) { r[k] = p[k] ? POIN_TUGAS : 0; r.tugas += r[k]; }); });
+    r.total = Math.min(100, r.m1 + r.m2 + r.tugas + r.t1 + r.ping + r.t2);
     return r;
   }
   function segarkanHeader() {
     var p = prog();
-    var langkah = [p.m1 && p.m1.selesai, p.m2 && p.m2.selesai, p.t1, p.ping, p.m3];
+    var langkah = [p.m1 && p.m1.selesai, p.m1_kelas, p.m2 && p.m2.selesai, p.m2_isian, p.t1, p.ping, p.m3];
     var pct = Math.round(langkah.filter(Boolean).length / langkah.length * 100);
     if ($('header-progress-bar')) $('header-progress-bar').style.width = pct + '%';
     if ($('header-progress-text')) $('header-progress-text').textContent = pct + '%';
@@ -173,24 +195,136 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Misi ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
+  }
+
+  /* ---------- Tugas per misi ---------- */
+  function kurangMisi(p, m) {
+    var k = [];
+    TUGAS[m].forEach(function (t) { if (!p[t]) k.push(NAMA_TUGAS[t]); });
+    if (!(p[m] && p[m].selesai)) k.push('kuis 5 soal (Bagian C)');
+    return k;
+  }
+  function centangTugas() {
+    var p = prog();
+    document.querySelectorAll('[data-tugas^="m"]').forEach(function (li) { li.classList.toggle('beres', !!p[li.getAttribute('data-tugas')]); });
+  }
+  // Tombol "Selesai, lanjut" aktif bila kuis + semua tugas misi m beres. Kunci misi berikutnya tetap memakai p[m].selesai (kuis), seperti dulu.
+  function segarkanSelesai(m) {
+    var kurang = kurangMisi(prog(), m), ok = kurang.length === 0;
+    var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
+    if (tombol) tombol.disabled = !ok;
+    if (syarat) syarat.textContent = ok ? '' : 'Untuk lanjut, selesaikan dulu: ' + kurang.join(', ') + '.';
+    centangTugas();
+    return ok;
+  }
+  function isiCek(ul, daftar) {
+    ul.innerHTML = '';
+    daftar.forEach(function (x) { var li = document.createElement('li'); li.className = x[0]; li.innerHTML = x[1]; ul.appendChild(li); });
+  }
+
+  /* ---------- Kuis isian singkat ----------
+     cfg: kunci, wadah, tombol, cekEl, tugas, misi, data[{s, terima:[...], j, ph}].
+     Jawaban dibandingkan tanpa beda huruf besar/kecil, spasi, dan titik di akhir. */
+  function normalJawab(t) { return String(t || '').toLowerCase().replace(/[\s.]+$/, '').replace(/\s+/g, ' ').trim(); }
+  function isianSingkat(cfg) {
+    var jw = ambil(cfg.kunci) || [];
+    $(cfg.wadah).innerHTML = cfg.data.map(function (k, i) {
+      return '<div class="field isian-baris"><label class="field-label" for="' + cfg.kunci + '-' + i + '">' + (i + 1) + '. ' + k.s + '</label><input class="input mono" id="' + cfg.kunci + '-' + i + '" autocomplete="off" spellcheck="false" maxlength="60" placeholder="' + esc(k.ph || 'jawaban singkat') + '" value="' + esc(jw[i] || '') + '"></div>';
+    }).join('');
+    function cek(diam) {
+      var c = [], ok = true;
+      cfg.data.forEach(function (k, i) {
+        var v = normalJawab($(cfg.kunci + '-' + i).value), benar = k.terima.some(function (t) { return normalJawab(t) === v || normalJawab(t).replace(/ /g, '') === v.replace(/ /g, ''); });
+        if (!v) { ok = false; c.push(['err', (i + 1) + ': belum diisi.']); }
+        else if (benar) c.push(['ok', (i + 1) + ': benar. ' + k.j]);
+        else { ok = false; c.push(['err', (i + 1) + ': “' + esc($(cfg.kunci + '-' + i).value.trim()) + '” belum tepat. ' + (k.p || 'Periksa ejaannya atau baca lagi Bagian A.')]); }
+      });
+      if (ok && !prog()[cfg.tugas]) { var pt = {}; pt[cfg.tugas] = true; setProg(pt); }
+      if (ok || !diam) isiCek($(cfg.cekEl), c);
+      segarkanSelesai(cfg.misi);
+    }
+    $(cfg.tombol).addEventListener('click', function () { taruh(cfg.kunci, cfg.data.map(function (k, i) { return $(cfg.kunci + '-' + i).value.trim(); })); cek(false); });
+    $(cfg.wadah).addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $(cfg.tombol).click(); } });
+    if (prog()[cfg.tugas]) cek(true);
+  }
+
+  /* ---------- Sortir kartu ke kotak (drag & drop) ----------
+     Seret & lepas di komputer, atau ketuk kartu lalu ketuk kotak (HP/keyboard).
+     cfg: kunci, wadah, tombol, cekEl, tugas, misi, petunjuk, item[{id,t,k}], bin[{id,t,k}], benar(item)->bin, jelas(item)->teks. */
+  function sortirKartu(cfg) {
+    var el = $(cfg.wadah), letak = ambil(cfg.kunci) || {}, dipilih = null;
+    if (typeof letak !== 'object') letak = {};
+    function kartu(it) {
+      return '<button type="button" class="kartu-dnd" draggable="true" data-id="' + it.id + '" aria-pressed="' + (dipilih === it.id) + '"><b>' + it.t + '</b>' + (it.k ? '<small>' + it.k + '</small>' : '') + '</button>';
+    }
+    function gambar() {
+      var h = '<div class="sortir-kolam" data-bin=""><span class="sortir-kolam-judul">Kartu</span>';
+      cfg.item.forEach(function (it) { if (!letak[it.id]) h += kartu(it); });
+      h += '</div><div class="sortir-bins">';
+      cfg.bin.forEach(function (b) {
+        h += '<div class="sortir-bin" data-bin="' + b.id + '"><button type="button" class="sortir-kepala">' + b.t + (b.k ? '<small>' + b.k + '</small>' : '') + '</button><div class="sortir-isi">';
+        cfg.item.forEach(function (it) { if (letak[it.id] === b.id) h += kartu(it); });
+        h += '</div></div>';
+      });
+      el.innerHTML = h + '</div>';
+      el.classList.toggle('memilih', !!dipilih);
+    }
+    function pindah(id, bin) {
+      if (bin) letak[id] = bin; else delete letak[id];
+      dipilih = null; taruh(cfg.kunci, letak); gambar();
+      if ($(cfg.cekEl).children.length) $(cfg.cekEl).classList.add('usang');
+    }
+    el.addEventListener('click', function (e) {
+      var k = e.target.closest('.kartu-dnd'), t = e.target.closest('[data-bin]');
+      if (k && (!dipilih || dipilih === k.getAttribute('data-id') || !t || t.getAttribute('data-bin') === '')) { var id = k.getAttribute('data-id'); dipilih = dipilih === id ? null : id; gambar(); var f = el.querySelector('[data-id="' + id + '"]'); if (f) f.focus(); return; }
+      if (dipilih && t) pindah(dipilih, t.getAttribute('data-bin'));
+    });
+    el.addEventListener('dragstart', function (e) { var k = e.target.closest('.kartu-dnd'); if (!k) return; e.dataTransfer.setData('text/plain', k.getAttribute('data-id')); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragover', function (e) { var t = e.target.closest('[data-bin]'); if (t) { e.preventDefault(); t.classList.add('over'); } });
+    el.addEventListener('dragleave', function (e) { var t = e.target.closest('[data-bin]'); if (t && !t.contains(e.relatedTarget)) t.classList.remove('over'); });
+    el.addEventListener('drop', function (e) { var t = e.target.closest('[data-bin]'); if (!t) return; e.preventDefault(); var id = e.dataTransfer.getData('text/plain'); if (id) pindah(id, t.getAttribute('data-bin')); });
+    function cek(diam) {
+      var c = [], ok = true, kurang = 0;
+      cfg.item.forEach(function (it) {
+        var b = letak[it.id];
+        if (!b) { kurang++; ok = false; return; }
+        if (b === cfg.benar(it)) c.push(['ok', '<b>' + it.t + '</b>: ' + cfg.jelas(it)]);
+        else { ok = false; c.push(['err', '<b>' + it.t + '</b>: belum tepat. ' + cfg.petunjuk]); }
+      });
+      if (kurang) c.unshift(['err', kurang + ' kartu belum ditempatkan.']);
+      $(cfg.cekEl).classList.remove('usang');
+      if (ok && !prog()[cfg.tugas]) { var pt = {}; pt[cfg.tugas] = true; setProg(pt); }
+      if (ok || !diam) isiCek($(cfg.cekEl), c);
+      segarkanSelesai(cfg.misi);
+    }
+    $(cfg.tombol).addEventListener('click', function () { cek(false); });
+    gambar();
+    if (prog()[cfg.tugas]) cek(true);
   }
 
   /* ============================================================ BERANDA */
   if (halaman === 'beranda') {
     var p = prog();
+    // Misi berikutnya terbuka setelah kuis misi sebelumnya selesai (sama seperti dulu); label "Selesai" menunggu tugas barunya juga.
+    function infoMisi(m) {
+      var b = [];
+      TUGAS[m].forEach(function (t) { b.push(NAMA_TUGAS[t].replace(/ \(.*\)$/, '') + (p[t] ? ' ✓' : ': belum')); });
+      if (p[m]) b.push('kuis ' + p[m].benar + '/5');
+      return b.join(' · ');
+    }
     var kartu = [
-      { id: 'm1', buka: true, selesai: p.m1 && p.m1.selesai, info: p.m1 ? p.m1.benar + '/5 benar' : '' },
-      { id: 'm2', buka: p.m1 && p.m1.selesai, selesai: p.m2 && p.m2.selesai, info: p.m2 ? p.m2.benar + '/5 benar' : '' },
+      { id: 'm1', buka: true, selesai: kurangMisi(p, 'm1').length === 0, info: (p.m1 || p.m1_kelas) ? infoMisi('m1') : '' },
+      { id: 'm2', buka: p.m1 && p.m1.selesai, selesai: kurangMisi(p, 'm2').length === 0, info: (p.m2 || p.m2_isian) ? infoMisi('m2') : '' },
       { id: 'm3', buka: p.m2 && p.m2.selesai, selesai: p.m3, info: [p.t1 ? 'Tantangan 1 ✓' : '', p.ping ? 'Ping ✓' : '', p.t2 ? 'Bonus router ✓' : ''].filter(Boolean).join(' · ') }
     ];
     kartu.forEach(function (k) {
       var btn = $('btn-' + k.id), st = $('status-' + k.id), card = $('card-' + k.id);
       if (k.buka) {
         card.classList.remove('locked'); btn.classList.remove('btn-lock'); btn.classList.add('btn-primary'); btn.removeAttribute('aria-disabled');
-        btn.textContent = k.selesai ? 'Buka lagi' : 'Mulai';
+        btn.textContent = k.selesai ? 'Buka lagi' : (k.info ? 'Lanjutkan' : 'Mulai');
         st.innerHTML = k.selesai ? '<span class="done-badge">Selesai ✓</span> ' + esc(k.info) : (k.info ? esc(k.info) : 'Siap dikerjakan');
       } else {
         btn.addEventListener('click', function (e) { e.preventDefault(); });
@@ -264,16 +398,32 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Angka <span class="mono">192</span> dalam biner adalah…', opsi: ['11000000', '10101000', '11111111', '00001010'], benar: 0,
         jelas: '192 = 128 + 64, jadi bit bernilai 128 dan 64 diisi 1, sisanya 0: 11000000.' }
     ];
+    // Bagian B: kelompokkan kelas IP (seret & lepas)
+    var IP_KELAS = ['10.10.10.1', '192.168.10.11', '150.20.3.4', '127.0.0.1', '120.5.8.1', '210.4.6.8', '224.0.0.9', '172.31.0.9'];
+    function kelasKotak(ip) { var k = kelasIP(parseIP(ip)[0]); return k === 'A' || k === 'B' || k === 'C' ? k : 'x'; }
+    sortirKartu({ kunci: 'srtKelas', wadah: 'srt-kelas', tombol: 'btn-cek-kelas', cekEl: 'cek-kelas', tugas: 'm1_kelas', misi: 'm1',
+      petunjuk: 'Lihat angka pertamanya: 1–126 kelas A, 128–191 kelas B, 192–223 kelas C. 127 dan 224 ke atas bukan untuk PC.',
+      item: IP_KELAS.map(function (ip, i) { return { id: 'k' + i, t: ip }; }),
+      bin: [{ id: 'A', t: 'Kelas A', k: 'mask bawaan /8' }, { id: 'B', t: 'Kelas B', k: 'mask bawaan /16' }, { id: 'C', t: 'Kelas C', k: 'mask bawaan /24' }, { id: 'x', t: 'Bukan untuk PC', k: 'loopback · multicast' }],
+      benar: function (it) { return kelasKotak(it.t); },
+      jelas: function (it) {
+        var o1 = parseIP(it.t)[0], k = kelasKotak(it.t);
+        if (o1 === 127) return '127.x.x.x adalah loopback (alamat “diri sendiri”).';
+        if (k === 'x') return o1 + ' ada di rentang 224–239 (kelas D, multicast), bukan untuk PC.';
+        return 'angka pertama ' + o1 + ' ada di rentang ' + { A: '1–126', B: '128–191', C: '192–223' }[k] + ', jadi kelas ' + k + '.';
+      } });
+
     var tombol1 = $('btn-m1-selesai');
     function mulai1() {
       kuis($('m1-soal'), SOAL1, $('m1-skor'), function (benar) {
         setProg({ m1: { selesai: true, benar: benar } });
-        tombol1.disabled = false;
+        segarkanSelesai('m1');
       }, 'm1');
     }
     var p1 = prog();
-    if (p1.m1 && p1.m1.selesai) { $('m1-skor').textContent = p1.m1.benar + '/5'; tombol1.disabled = false; kuisSudah($('m1-soal'), p1.m1, function () { kuisTulis('m1', null); mulai1(); }); }
+    if (p1.m1 && p1.m1.selesai) { $('m1-skor').textContent = p1.m1.benar + '/5'; kuisSudah($('m1-soal'), p1.m1, function () { kuisTulis('m1', null); mulai1(); }); }
     else mulai1();
+    segarkanSelesai('m1');
     tombol1.addEventListener('click', function () { window.location.href = 'subnetmask.html'; });
   }
 
@@ -344,12 +494,26 @@ document.addEventListener('DOMContentLoaded', function () {
       kuis($('m2-soal'), urut.map(function (x) { return BANK2[x]; }), $('m2-skor'), function (benar) {
         var lama = prog().m2;
         setProg({ m2: { selesai: true, benar: Math.max(benar, lama ? lama.benar : 0) } });
-        tombol2.disabled = false;
+        segarkanSelesai('m2');
       }, 'm2', urut);
     }
+
+    // Bagian B: isian singkat
+    isianSingkat({ kunci: 'isian', wadah: 'isian-soal', tombol: 'btn-cek-isian', cekEl: 'cek-isian', tugas: 'm2_isian', misi: 'm2', data: [
+      { s: 'Subnet mask untuk prefix <span class="mono">/24</span> ditulis dalam desimal adalah …', terima: ['255.255.255.0'], ph: '255.…',
+        j: '/24 = 24 bit angka 1, jadi 255.255.255.0.', p: 'Tulis 4 angka dipisah titik. Buka “Subnet mask untuk prefix ini” di Bagian A dan pilih /24.' },
+      { s: 'Jumlah host (PC) yang bisa dipakai pada prefix <span class="mono">/26</span> adalah …', terima: ['62', '62 host', '62 pc', '62 komputer'], ph: 'angka',
+        j: 'Blok /26 = 64 alamat, dikurangi network dan broadcast = 62.', p: 'Ingat rumus 2^(bit host) − 2. Bagian A menampilkan jumlah PC per subnet.' },
+      { s: 'Lab Bawah memakai <span class="mono">192.168.10.0/25</span>. Broadcast address-nya adalah …', terima: ['192.168.10.127', '.127', '127'], ph: '192.168.10.…',
+        j: 'Blok /25 = 128 alamat (.0–.127), jadi broadcast-nya 192.168.10.127.', p: 'Pilih /25 di Bagian A: broadcast = alamat terakhir subnet pertama.' },
+      { s: 'Alamat <b>pertama</b> setiap subnet, yang tidak boleh dipakai PC, disebut …', terima: ['network address', 'network', 'alamat network', 'alamat jaringan', 'network id', 'net id', 'alamat network address'], ph: 'dua kata',
+        j: 'Network address (alamat jaringan). Alamat terakhir disebut broadcast address.', p: 'Lihat kartu subnet di Bagian A: kotak biru tua di kiri.' }
+    ] });
+
     var p2 = prog();
-    if (p2.m2 && p2.m2.selesai) { $('m2-skor').textContent = p2.m2.benar + '/5'; tombol2.disabled = false; kuisSudah($('m2-soal'), p2.m2, function () { kuisTulis('m2', null); mulai2(); }); }
+    if (p2.m2 && p2.m2.selesai) { $('m2-skor').textContent = p2.m2.benar + '/5'; kuisSudah($('m2-soal'), p2.m2, function () { kuisTulis('m2', null); mulai2(); }); }
     else mulai2();
+    segarkanSelesai('m2');
     tombol2.addEventListener('click', function () { window.location.href = 'topologi.html'; });
   }
 
@@ -445,6 +609,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     ['pc', 'switch', 'router'].forEach(function (t) {
       $('btn-add-' + t).addEventListener('click', function () {
+        if (abaikanKlikPalet) return;
         if (tunggu === t) { batalTunggu(); return; }
         tutupForm(); setModeKabel(false);
         tunggu = t; canvas.classList.add('placing');
@@ -460,6 +625,47 @@ document.addEventListener('DOMContentLoaded', function () {
       batalTunggu(); berubah();
       pesan(n.name + ' ditambahkan. ' + (n.type === 'switch' ? 'Switch tidak perlu IP.' : 'Klik perangkatnya untuk mengatur IP.'), 'ok');
     });
+
+    /* --- seret perangkat dari palet lalu lepas di kanvas (drag & drop, seperti Device pane Packet Tracer).
+           Klik palet lalu klik kanvas tetap bisa dipakai sebagai cadangan (HP/keyboard). --- */
+    var bawa = null, abaikanKlikPalet = false;
+    function diKanvas(x, y) { var r = ukuran(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+    function hentikanBawa() {
+      if (bawa && bawa.hantu) bawa.hantu.remove();
+      bawa = null; canvas.classList.remove('tujuan-lepas');
+    }
+    ['pc', 'switch', 'router'].forEach(function (t) {
+      $('btn-add-' + t).addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        bawa = { t: t, sx: e.clientX, sy: e.clientY, hantu: null };
+      });
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!bawa) return;
+      if (!bawa.hantu) {
+        if (Math.abs(e.clientX - bawa.sx) < 8 && Math.abs(e.clientY - bawa.sy) < 8) return;
+        tutupForm(); setModeKabel(false); batalTunggu(); pilihKabel(null);
+        bawa.hantu = document.createElement('div'); bawa.hantu.className = 'hantu-perangkat';
+        bawa.hantu.innerHTML = IKON[bawa.t] + '<span>' + LABEL[bawa.t] + '</span>';
+        document.body.appendChild(bawa.hantu);
+      }
+      e.preventDefault();
+      bawa.hantu.style.left = e.clientX + 'px'; bawa.hantu.style.top = e.clientY + 'px';
+      canvas.classList.toggle('tujuan-lepas', diKanvas(e.clientX, e.clientY));
+    });
+    document.addEventListener('pointerup', function (e) {
+      if (!bawa) return;
+      var b = bawa;
+      if (!b.hantu) { bawa = null; return; } // tanpa gerakan = klik biasa
+      hentikanBawa();
+      abaikanKlikPalet = true; setTimeout(function () { abaikanKlikPalet = false; }, 80);
+      if (!diKanvas(e.clientX, e.clientY)) { pesan('Lepaskan ' + LABEL[b.t] + ' di dalam kanvas.', 'warn'); return; }
+      var r = ukuran();
+      var n = tambahNode(b.t, Math.max(40, Math.min(r.width - 40, e.clientX - r.left)), Math.max(36, Math.min(r.height - 44, e.clientY - r.top)));
+      berubah();
+      pesan(n.name + ' ditambahkan. ' + (n.type === 'switch' ? 'Switch tidak perlu IP.' : 'Klik perangkatnya untuk mengatur IP.'), 'ok');
+    });
+    document.addEventListener('pointercancel', hentikanBawa);
 
     /* --- kabel --- */
     function setModeKabel(on) {
@@ -772,7 +978,7 @@ document.addEventListener('DOMContentLoaded', function () {
       tersimpan.conns.forEach(function (c) { if (byId(c[0]) && byId(c[1])) tambahKabel(c[0], c[1]); });
     }
     isiPilihanPing(); segarkanTantangan();
-    if (!nodes.length) pesan('Mulai dengan klik <b>PC</b> atau <b>Switch</b> di panel kiri, lalu klik kanvas untuk menaruhnya.', 'ok');
+    if (!nodes.length) pesan('Mulai dengan menyeret <b>PC</b> atau <b>Switch</b> dari panel kiri ke kanvas (atau klik tombolnya, lalu klik kanvas).', 'ok');
 
     window.addEventListener('resize', function () {
       var r = ukuran();
@@ -790,14 +996,21 @@ document.addEventListener('DOMContentLoaded', function () {
     $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap praktik.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     var baris = [
-      ['Misi 1 · IP address (' + (ph.m1 ? ph.m1.benar : 0) + '/5 benar)', s.m1 + ' / 20'],
-      ['Misi 2 · Subnetting (' + (ph.m2 ? ph.m2.benar : 0) + '/5 benar)', s.m2 + ' / 30'],
+      ['Misi 1 · Kuis IP address (' + (ph.m1 ? ph.m1.benar : 0) + '/5 benar)', s.m1 + ' / ' + 5 * POIN_SOAL.m1],
+      ['Misi 1 · Kelompokkan kelas IP', s.m1_kelas + ' / ' + POIN_TUGAS],
+      ['Misi 2 · Kuis subnetting (' + (ph.m2 ? ph.m2.benar : 0) + '/5 benar)', s.m2 + ' / ' + 5 * POIN_SOAL.m2],
+      ['Misi 2 · Isian singkat', s.m2_isian + ' / ' + POIN_TUGAS],
       ['Tantangan 1 · LAN 2 PC + switch', s.t1 + ' / 20'],
       ['Uji ping', s.ping + ' / 15'],
       ['Bonus · Router sebagai gateway', s.t2 + ' / 15']
     ];
     var ul = $('result-breakdown');
     baris.forEach(function (b) { var li = document.createElement('li'); li.innerHTML = '<span>' + esc(b[0]) + '</span><span class="result-value">' + b[1] + '</span>'; ul.appendChild(li); });
+    // Progres lama (sebelum ada tugas baru): beri jalan pintas untuk melengkapinya.
+    [['m1_kelas', 'Kerjakan juga <b>kelompokkan kelas IP</b> di Misi 1.', 'ip-alamat.html', 'Ke Misi 1'], ['m2_isian', 'Kerjakan juga <b>isian singkat</b> di Misi 2.', 'subnetmask.html', 'Ke Misi 2']].forEach(function (x) {
+      if (ph[x[0]]) return;
+      var li = document.createElement('li'); li.className = 'saran'; li.innerHTML = '<span>' + x[1] + '</span><a class="btn btn-ghost" href="' + x[2] + '">' + x[3] + '</a>'; ul.appendChild(li);
+    });
     if (!ph.t2) { var li = document.createElement('li'); li.className = 'saran'; li.innerHTML = '<span>Mau skor penuh? Kembali ke Misi 3 dan coba <b>bonus router</b>.</span><a class="btn btn-ghost" href="topologi.html">Ke Misi 3</a>'; ul.appendChild(li); }
   }
 });

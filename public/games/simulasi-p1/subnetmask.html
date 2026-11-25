@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misi 2: Subnet Mask — Mikronet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-halaman="subnet">
 <header class="topbar">
@@ -81,7 +78,16 @@
   </div>
 
   <div class="card" style="margin-top:20px">
-    <div class="judul-baris"><h2 class="section-title">Bagian B: Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
+    <h2 class="section-title">Bagian B: Isian singkat</h2>
+    <p class="section-note">Ketik jawaban singkatnya, lalu tekan <b>Periksa</b>. Huruf besar/kecil dan spasi tidak berpengaruh. Boleh memakai batang dan kartu subnet di Bagian A.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_isian">Jawab keempat isian dengan benar.</li></ul></div>
+    <div id="isian-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-isian" type="button">Periksa</button></div>
+    <ul class="cek-list cek-tugas" id="cek-isian" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Bagian C: Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
     <p class="section-note">Pakai batang dan kartu subnet di atas untuk membantu menjawab. Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
     <div id="m2-soal"></div>
   </div>
@@ -90,7 +96,8 @@
     <a class="btn btn-ghost" href="index.html">Kembali</a>
     <button class="btn btn-primary" id="btn-m2-selesai" type="button" disabled>Selesai, lanjut ke Misi 3</button>
   </div>
+  <p class="syarat" id="syarat-m2" aria-live="polite"></p>
 </main>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>

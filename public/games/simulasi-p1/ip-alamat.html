@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misi 1: IP Address — Mikronet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-halaman="ip">
 <header class="topbar">
@@ -62,8 +59,17 @@
     <div class="penjelasan" id="ip-penjelasan" hidden></div>
   </div>
 
+  <div class="card" style="margin-top:20px" id="kartu-kelas">
+    <h2 class="section-title">Bagian B: Kelompokkan kelas IP</h2>
+    <p class="section-note">Seret setiap kartu IP ke kotak kelasnya. Di HP: ketuk kartu, lalu ketuk kotak tujuan. Petunjuk: lihat <b>angka pertama</b> IP.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_kelas">Tempatkan kedelapan IP di kotak yang benar.</li></ul></div>
+    <div class="sortir" id="srt-kelas"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-kelas" type="button">Periksa</button></div>
+    <ul class="cek-list cek-tugas" id="cek-kelas" aria-live="polite"></ul>
+  </div>
+
   <div class="card" style="margin-top:20px" id="kartu-tantangan">
-    <div class="judul-baris"><h2 class="section-title">Bagian B: 5 tantangan</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <div class="judul-baris"><h2 class="section-title">Bagian C: 5 tantangan</h2><span class="score-pill" id="m1-skor">0/5</span></div>
     <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci, jawaban tidak bisa diganti, jadi baca penjelasannya.</p>
     <div id="m1-soal"></div>
   </div>
@@ -72,7 +78,8 @@
     <a class="btn btn-ghost" href="index.html">Kembali</a>
     <button class="btn btn-primary" id="btn-m1-selesai" type="button" disabled>Selesai, lanjut ke Misi 2</button>
   </div>
+  <p class="syarat" id="syarat-m1" aria-live="polite"></p>
 </main>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
