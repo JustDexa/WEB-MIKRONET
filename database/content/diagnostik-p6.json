@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 6",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Pada alamat 192.168.10.1/24, bagian /24 menunjukkan …",
+      "opsi": [
+        "Nomor port router",
+        "Jumlah bit network, sama dengan subnet mask 255.255.255.0",
+        "Jumlah komputer di jaringan",
+        "Kecepatan internet 24 Mbps"
+      ],
+      "kunci": 1,
+      "bahas": "Prefix /24 artinya 24 bit pertama adalah network, setara 255.255.255.0.",
+      "topik": "Membaca IP dan prefix"
+    },
+    {
+      "id": "d2",
+      "soal": "Default gateway pada sebuah PC berfungsi untuk …",
+      "opsi": [
+        "Mengirim paket ke network lain atau ke internet",
+        "Menghubungkan PC ke printer",
+        "Memberi nama domain ke PC",
+        "Menyimpan password Wi-Fi"
+      ],
+      "kunci": 0,
+      "bahas": "Paket yang tujuannya di luar network sendiri diserahkan ke gateway, yaitu IP router di network tersebut.",
+      "topik": "Fungsi gateway"
+    },
+    {
+      "id": "d3",
+      "soal": "Di Winbox, aturan NAT (misalnya masquerade) dibuat lewat menu …",
+      "opsi": [
+        "Interfaces > NAT",
+        "IP > Firewall > tab NAT",
+        "Queues > NAT",
+        "System > NAT"
+      ],
+      "kunci": 1,
+      "bahas": "NAT adalah bagian dari firewall RouterOS, jadi letaknya di IP > Firewall pada tab NAT.",
+      "topik": "Menu NAT di Winbox"
+    },
+    {
+      "id": "d4",
+      "soal": "Pada Simple Queue MikroTik, max-limit 10M/20M berarti …",
+      "opsi": [
+        "Kuota 10 MB per 20 menit",
+        "Upload maksimal 10 Mbps dan download maksimal 20 Mbps",
+        "Download 10 Mbps dan upload 20 Mbps",
+        "Maksimal 10 sampai 20 pengguna"
+      ],
+      "kunci": 1,
+      "bahas": "Format max-limit di RouterOS adalah upload/download dari sisi target.",
+      "topik": "Satuan bandwidth"
+    },
+    {
+      "id": "d5",
+      "soal": "Aturan NAT masquerade berfungsi untuk …",
+      "opsi": [
+        "Memblokir semua akses internet",
+        "Memberi IP otomatis ke klien",
+        "Mengganti IP sumber paket dari LAN dengan IP interface keluar agar klien bisa ke internet",
+        "Membagi bandwidth secara adil"
+      ],
+      "kunci": 2,
+      "bahas": "Masquerade adalah src-nat yang otomatis memakai IP interface keluar (WAN).",
+      "topik": "Konsep masquerade"
+    }
+  ]
+}
