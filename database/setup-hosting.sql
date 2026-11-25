@@ -373,7 +373,6 @@ Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (9, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Konfigurasi dan pengujian VLAN pada MikroTik', 'Memisahkan jaringan guru dan siswa dengan VLAN pada satu router MikroTik (bridge VLAN filtering), menghubungkannya lagi lewat inter-VLAN routing dan DHCP per VLAN, lalu menguji dan memperbaiki gangguan sesuai SOP.', 'Menjelaskan konsep VLAN, broadcast domain, tag IEEE 802.1Q, serta perbedaan port access dan trunk.
 Merancang pembagian VLAN dan pengalamatan IP untuk kebutuhan jaringan sekolah.
 Mengonfigurasi bridge VLAN filtering dengan port access dan trunk pada MikroTik.
@@ -398,6 +397,12 @@ Mengonfigurasi internet gateway lengkap pada MikroTik: WAN, default route, DNS, 
 Membedakan dan mengonfigurasi srcnat jenis masquerade dan src-nat sesuai jenis alamat WAN.
 Mengonfigurasi dstnat (port forwarding) agar web server di LAN dapat diakses dari jaringan luar, lalu mengujinya.
 Menganalisis dan memperbaiki permasalahan internet gateway dan konfigurasi NAT sesuai SOP.', '2026-11-23', 'terbit', 'globe', 'simulasi-p8', '2026-11-21 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Evaluasi rancangan topologi, pemanfaatan AI, dan dokumentasi digital', 'Mengaudit rancangan jaringan dari aspek efisiensi, keamanan, dan skalabilitas, memanfaatkan AI generatif secara etis lalu memverifikasi setiap rekomendasinya, kemudian mendokumentasikan rancangan final di Google Drive dan mempresentasikannya.', 'Menjelaskan kriteria evaluasi rancangan topologi dari aspek efisiensi, keamanan, dan skalabilitas beserta indikatornya.
+Mengevaluasi rancangan topologi dan tabel VLSM menggunakan rubrik, serta menentukan kelemahan utamanya disertai alasan.
+Memanfaatkan AI generatif secara etis untuk menganalisis rancangan atau konfigurasi jaringan dan memperoleh rekomendasi perbaikan.
+Memverifikasi rekomendasi AI dengan perhitungan, dokumentasi resmi, dan uji di Packet Tracer, lalu memutuskan rekomendasi yang diterapkan.
+Menyusun dokumentasi digital rancangan final di Google Drive dengan struktur folder, penamaan berkas, dan hak akses yang tepat.
+Mempresentasikan solusi perbaikan rancangan secara kolaboratif menggunakan Google Slides.', '2026-12-07', 'terbit', 'check', 'simulasi-p10', '2026-12-05 00:00:00');
 
 -- ---------- 3. Pretest, post-test, 30 soal (seed-kuis.sql) ----------
 -- Dua kuis (pretest, post-test) dan 30 soal ASLI dari berkas Soal Pretest MIKRO-NET.
