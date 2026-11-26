@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 1: Susun Topologi — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="topologi">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 1 dari 3</span>
+    <h1 class="hero-title">Susun Topologi</h1>
+    <p class="hero-desc">Gedung C berisi dua lab, ruang guru, tata usaha, perpustakaan dengan WiFi siswa dan tamu, ruang server, dan 24 kamera CCTV. Rancang dari <b>kebutuhan</b>, bukan dari perangkat yang kebetulan ada.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Lima langkah perencanaan</h2>
+    <p class="section-note">Pendekatan top-down dimulai dari kebutuhan pengguna. Tentukan setiap kegiatan termasuk langkah ke berapa.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_langkah">Pasangkan kelima kegiatan dengan langkahnya.</li></ul></div>
+    <div id="langkah-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-langkah" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-langkah" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Perangkat ke lapisan</h2>
+    <p class="section-note">Rancangan Gedung C memakai topologi hierarkis collapsed core. Seret setiap perangkat ke lapisannya. Di HP: ketuk kartunya, lalu ketuk kotak tujuannya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_lapis">Tempatkan kesembilan perangkat dengan benar.</li></ul></div>
+    <div class="sortir" id="srt-lapis"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-lapis" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-lapis" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Bandingkan topologi</h2>
+    <p class="section-note">Pilih topologi, lalu kirim broadcast dari laptop tamu. Perhatikan apakah komputer Guru dan TU ikut menerimanya. Setelah itu tentukan topologi yang cocok untuk setiap kasus.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_topo">Pilih topologi untuk keempat kasus.</li></ul></div>
+    <div class="toolbar-baris">
+      <button class="chip" id="btn-topo-star" type="button" aria-pressed="true">Star</button>
+      <button class="chip" id="btn-topo-ext" type="button" aria-pressed="false">Extended star</button>
+      <button class="chip" id="btn-topo-cc" type="button" aria-pressed="false">Collapsed core + VLAN</button>
+    </div>
+    <div class="panggung panggung-topo" id="pg-topo" aria-hidden="true"></div>
+    <div class="toolbar-baris"><button class="btn btn-primary" id="btn-topo-bc" type="button">Kirim broadcast dari laptop tamu</button></div>
+    <p class="section-note" id="topo-info" aria-live="polite"></p>
+    <div id="topo-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-topo" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-topo" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m1-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m1-selesai" type="button" disabled>Selesai, lanjut ke Misi 2</button>
+  </div>
+  <p class="syarat" id="syarat-m1" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
