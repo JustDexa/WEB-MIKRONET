@@ -1,0 +1,114 @@
+{
+ "judul": "Remidi Pertemuan 9 · Perencanaan Jaringan dan Topologi",
+ "petunjuk": "Kerjakan sendiri dengan teliti. Boleh memakai Tabel CIDR. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Sebelum memilih perangkat, perencana jaringan harus lebih dulu …",
+   "opsi": [
+    "Membeli switch termurah",
+    "Menganalisis kebutuhan pengguna dan layanan",
+    "Memasang kabel di semua ruang",
+    "Mengonfigurasi DHCP"
+   ],
+   "kunci": 1,
+   "bahas": "Perencanaan top-down dimulai dari kebutuhan; perangkat dipilih berdasarkan kebutuhan itu.",
+   "topik": "Langkah perencanaan"
+  },
+  {
+   "id": "pg2",
+   "soal": "Kantor desa memiliki 10 PC. Dengan cadangan 20%, jumlah host yang direncanakan adalah …",
+   "opsi": [
+    "10",
+    "8",
+    "20",
+    "12"
+   ],
+   "kunci": 3,
+   "bahas": "10 × 1,2 = 12 host.",
+   "topik": "Analisis kebutuhan"
+  },
+  {
+   "id": "pg3",
+   "soal": "Jumlah host valid pada prefix /28 adalah …",
+   "opsi": [
+    "14",
+    "16",
+    "30",
+    "6"
+   ],
+   "kunci": 0,
+   "bahas": "/28 berukuran blok 16; dikurangi network dan broadcast menjadi 14 host.",
+   "topik": "Jumlah host"
+  },
+  {
+   "id": "pg4",
+   "soal": "Prefix paling hemat untuk kebutuhan 25 host adalah …",
+   "opsi": [
+    "/28",
+    "/26",
+    "/27",
+    "/29"
+   ],
+   "kunci": 2,
+   "bahas": "/27 memberi 30 host (cukup); /28 hanya 14 host.",
+   "topik": "VLSM"
+  },
+  {
+   "id": "pg5",
+   "soal": "Ukuran blok (jumlah alamat) subnet /26 adalah …",
+   "opsi": [
+    "32",
+    "64",
+    "128",
+    "256"
+   ],
+   "kunci": 1,
+   "bahas": "/26 menyisakan 6 bit host: 2⁶ = 64 alamat.",
+   "topik": "Ukuran blok"
+  },
+  {
+   "id": "pg6",
+   "soal": "Broadcast address dari subnet 192.168.1.0/26 adalah …",
+   "opsi": [
+    "192.168.1.64",
+    "192.168.1.62",
+    "192.168.1.1",
+    "192.168.1.63"
+   ],
+   "kunci": 3,
+   "bahas": "Blok 64: 192.168.1.0–192.168.1.63, alamat terakhir adalah broadcast.",
+   "topik": "Broadcast"
+  },
+  {
+   "id": "pg7",
+   "soal": "Kantor dengan 20 pegawai, semuanya aktif dan masing-masing butuh 1 Mbps, membutuhkan bandwidth …",
+   "opsi": [
+    "20 Mbps",
+    "10 Mbps",
+    "40 Mbps",
+    "2 Mbps"
+   ],
+   "kunci": 0,
+   "bahas": "20 × 100% × 1 Mbps = 20 Mbps.",
+   "topik": "Estimasi bandwidth"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Kantor desa mendapat blok 192.168.5.0/24 dengan kebutuhan: WiFi warga 50 host, ruang pelayanan 20 host, dan ruang kepala desa 10 host. Susun tabel VLSM (network, prefix, rentang host, broadcast) mulai dari kebutuhan terbesar.",
+   "kunci": "WiFi warga: 192.168.5.0/26, host .1–.62, broadcast .63. Pelayanan: 192.168.5.64/27, host .65–.94, broadcast .95. Kepala desa: 192.168.5.96/28, host .97–.110, broadcast .111. Skor: urutan dan prefix 5, network dan broadcast 6, rentang host 4.",
+   "maks": 15,
+   "topik": "VLSM"
+  },
+  {
+   "id": "u2",
+   "soal": "Kamu diminta merancang jaringan kantor desa dengan tiga ruang. Tuliskan tiga pertanyaan wawancara yang akan kamu ajukan kepada kepala desa dan jelaskan kegunaan setiap pertanyaan bagi rancangan.",
+   "kunci": "Contoh: (1) berapa pengguna dan perangkat di setiap ruang → menentukan jumlah host dan port; (2) layanan apa yang dipakai (internet, aplikasi kependudukan, printer, WiFi warga) → menentukan bandwidth dan segmen; (3) data apa yang sensitif dan berapa anggarannya → menentukan pemisahan VLAN dan pilihan perangkat. Skor: tiga pertanyaan relevan 9, kegunaan 6.",
+   "maks": 15,
+   "topik": "Analisis kebutuhan"
+  }
+ ]
+}

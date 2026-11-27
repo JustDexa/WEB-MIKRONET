@@ -1,0 +1,175 @@
+{
+ "judul": "LKPD Pertemuan 9 · Perencanaan Jaringan dan Topologi",
+ "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "tujuan": [
+  "Menjelaskan langkah perencanaan jaringan dan menganalisis kebutuhan host serta bandwidth.",
+  "Membandingkan topologi dan memilih perangkat yang sesuai kebutuhan.",
+  "Menyusun dan menganalisis pengalamatan VLSM serta pembagian VLAN."
+ ],
+ "poin_pg": 4,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Langkah pertama dalam perencanaan jaringan adalah …",
+   "opsi": [
+    "Membeli perangkat",
+    "Memasang kabel",
+    "Menganalisis kebutuhan pengguna dan layanan",
+    "Mengonfigurasi router",
+    "Menguji ping"
+   ],
+   "kunci": 2,
+   "bahas": "Pendekatan top-down dimulai dari kebutuhan pengguna dan organisasi; perangkat dipilih belakangan.",
+   "topik": "Langkah perencanaan"
+  },
+  {
+   "id": "pg2",
+   "soal": "Subnet untuk 76 host memerlukan prefix paling efisien …",
+   "opsi": [
+    "/25",
+    "/26",
+    "/27",
+    "/24",
+    "/28"
+   ],
+   "kunci": 0,
+   "bahas": "76 + 2 = 78 alamat; blok terkecil yang cukup adalah 128 (/25, 126 host). /26 hanya 62 host.",
+   "topik": "VLSM"
+  },
+  {
+   "id": "pg3",
+   "soal": "Jumlah host valid pada subnet /27 adalah …",
+   "opsi": [
+    "32",
+    "16",
+    "64",
+    "62",
+    "30"
+   ],
+   "kunci": 4,
+   "bahas": "/27 menyisakan 5 bit host: 2⁵ = 32 alamat, dikurangi network dan broadcast = 30 host.",
+   "topik": "Jumlah host"
+  },
+  {
+   "id": "pg4",
+   "soal": "Pada VLSM, alokasi subnet dimulai dari …",
+   "opsi": [
+    "Subnet dengan kebutuhan terkecil",
+    "Subnet dengan kebutuhan host terbesar",
+    "Urutan abjad nama ruang",
+    "VLAN ID terkecil",
+    "Urutan acak"
+   ],
+   "kunci": 1,
+   "bahas": "Blok besar ditempatkan lebih dulu supaya setiap subnet dapat dimulai di kelipatan ukuran bloknya tanpa tumpang tindih.",
+   "topik": "VLSM"
+  },
+  {
+   "id": "pg5",
+   "soal": "Broadcast address dari subnet 172.16.2.128/26 adalah …",
+   "opsi": [
+    "172.16.2.255",
+    "172.16.2.129",
+    "172.16.2.190",
+    "172.16.2.191",
+    "172.16.2.192"
+   ],
+   "kunci": 3,
+   "bahas": "Blok /26 berukuran 64: 172.16.2.128 sampai 172.16.2.191. Alamat terakhir adalah broadcast.",
+   "topik": "Broadcast"
+  },
+  {
+   "id": "pg6",
+   "soal": "Model hierarki tiga lapis pada jaringan terdiri dari lapisan …",
+   "opsi": [
+    "Core, distribution, access",
+    "Physical, data link, network",
+    "WAN, MAN, LAN",
+    "Server, client, peer",
+    "Star, bus, ring"
+   ],
+   "kunci": 0,
+   "bahas": "Core sebagai tulang punggung, distribution untuk kebijakan dan routing antar-VLAN, access untuk koneksi pengguna.",
+   "topik": "Topologi"
+  },
+  {
+   "id": "pg7",
+   "soal": "Perangkat yang tepat untuk mencatu daya kamera CCTV IP melalui kabel UTP adalah …",
+   "opsi": [
+    "Hub",
+    "Repeater",
+    "Switch PoE",
+    "Modem",
+    "Bridge nirkabel"
+   ],
+   "kunci": 2,
+   "bahas": "Switch PoE (Power over Ethernet) mengirim data sekaligus daya listrik lewat kabel UTP.",
+   "topik": "Pemilihan perangkat"
+  },
+  {
+   "id": "pg8",
+   "soal": "Kebutuhan bandwidth 300 perangkat WiFi dengan 30% aktif dan 0,5 Mbps per pengguna aktif adalah …",
+   "opsi": [
+    "150 Mbps",
+    "90 Mbps",
+    "30 Mbps",
+    "60 Mbps",
+    "45 Mbps"
+   ],
+   "kunci": 4,
+   "bahas": "300 × 30% = 90 pengguna aktif; 90 × 0,5 Mbps = 45 Mbps.",
+   "topik": "Estimasi bandwidth"
+  },
+  {
+   "id": "pg9",
+   "soal": "WiFi tamu ditempatkan pada VLAN terpisah dari jaringan TU dengan tujuan …",
+   "opsi": [
+    "Agar sinyal lebih kuat",
+    "Membatasi akses dan melindungi data administrasi",
+    "Menambah jumlah IP",
+    "Karena WiFi tidak mendukung IP privat",
+    "Agar kabel lebih pendek"
+   ],
+   "kunci": 1,
+   "bahas": "VLAN terpisah memecah broadcast domain dan memungkinkan aturan akses, sehingga tamu tidak dapat menjangkau data TU.",
+   "topik": "Segmentasi VLAN"
+  },
+  {
+   "id": "pg10",
+   "soal": "Blok alamat 172.16.0.0/22 berisi … alamat.",
+   "opsi": [
+    "256",
+    "512",
+    "2.048",
+    "1.024",
+    "4.096"
+   ],
+   "kunci": 3,
+   "bahas": "/22 menyisakan 10 bit host: 2¹⁰ = 1.024 alamat (172.16.0.0–172.16.3.255).",
+   "topik": "Blok alamat"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Sebuah kantor memperoleh blok 192.168.10.0/24 dengan kebutuhan: Divisi A 60 host, Divisi B 28 host, Divisi C 12 host, dan satu link antar-router. Susun tabel VLSM lengkap (network, prefix, rentang host, broadcast).",
+   "kunci": "Divisi A: 192.168.10.0/26, host .1–.62, broadcast .63. Divisi B: 192.168.10.64/27, host .65–.94, broadcast .95. Divisi C: 192.168.10.96/28, host .97–.110, broadcast .111. Link: 192.168.10.112/30, host .113–.114, broadcast .115. Skor: urutan dan prefix 6, network dan broadcast 9, rentang host 6.",
+   "maks": 21,
+   "topik": "VLSM"
+  },
+  {
+   "id": "u2",
+   "soal": "Puskesmas memiliki 40 pegawai (semua aktif, 1 Mbps per orang) dan WiFi pasien 100 perangkat (20% aktif, 0,5 Mbps). Hitung kebutuhan bandwidth, lalu usulkan topologi dan pembagian VLAN beserta alasannya.",
+   "kunci": "Pegawai 40 × 100% × 1 = 40 Mbps; WiFi 100 × 20% × 0,5 = 10 Mbps; total 50 Mbps, rekomendasi langganan sekitar 60 Mbps. Usulan: topologi star atau collapsed core dengan minimal dua VLAN (pegawai dan WiFi pasien), ditambah VLAN server/rekam medis bila ada, karena data pasien harus terpisah dari WiFi publik. Skor: hitungan 6, topologi 6, alasan VLAN 6.",
+   "maks": 18,
+   "topik": "Estimasi bandwidth dan topologi"
+  },
+  {
+   "id": "u3",
+   "soal": "Sebuah sekolah menempatkan 400 perangkat (siswa, guru, TU, CCTV) dalam satu jaringan 10.0.0.0/23 tanpa VLAN dengan satu switch inti. Analisis tiga masalah yang dapat muncul dan usulkan perbaikan rancangannya.",
+   "kunci": "Masalah: (1) broadcast domain sangat besar sehingga jaringan lambat, (2) tidak ada pemisahan akses sehingga data TU dan rekaman CCTV dapat diakses siswa, (3) switch inti menjadi titik gagal tunggal dan gangguan sulit dilacak. Perbaikan: segmentasi VLAN per kelompok pengguna dengan VLSM, aturan akses antar-VLAN, topologi hierarkis dengan switch akses per area, dan cadangan uplink. Skor: tiga masalah 9, perbaikan beralasan 12.",
+   "maks": 21,
+   "topik": "Analisis rancangan"
+  }
+ ]
+}

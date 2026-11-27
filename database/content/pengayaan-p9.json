@@ -1,0 +1,88 @@
+{
+ "judul": "Pengayaan Pertemuan 9 · Rancangan yang Andal dan Siap Berkembang",
+ "petunjuk": "Soal tantangan untuk kamu yang sudah tuntas. Boleh membuka catatan dan materi. Pilihan ganda dinilai otomatis; uraian dinilai gurumu.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Pertumbuhan 15% per tahun selama 5 tahun membuat jumlah host menjadi sekitar … kali lipat.",
+   "opsi": [
+    "1,75",
+    "2,01",
+    "1,15",
+    "1,50"
+   ],
+   "kunci": 1,
+   "bahas": "1,15⁵ ≈ 2,01. Pertumbuhan bersifat majemuk, bukan 5 × 15% = 75%.",
+   "topik": "Proyeksi pertumbuhan"
+  },
+  {
+   "id": "pg2",
+   "soal": "Menambahkan switch core kedua dan dua uplink untuk setiap switch akses terutama bertujuan …",
+   "opsi": [
+    "Menurunkan biaya perangkat",
+    "Menghapus kebutuhan VLAN",
+    "Menghemat alamat IP",
+    "Menghilangkan titik gagal tunggal di lapisan core"
+   ],
+   "kunci": 3,
+   "bahas": "Jika satu core atau satu uplink mati, jalur lain tetap melayani; biaya memang bertambah.",
+   "topik": "Redundansi"
+  },
+  {
+   "id": "pg3",
+   "soal": "Sisa blok Gedung C adalah 172.16.3.44–172.16.3.255. Network yang tepat untuk lab Gedung D (40 host) adalah …",
+   "opsi": [
+    "172.16.3.44/26",
+    "172.16.3.48/26",
+    "172.16.3.64/26",
+    "172.16.3.100/26"
+   ],
+   "kunci": 2,
+   "bahas": "40 host butuh /26 (blok 64) yang harus dimulai di kelipatan 64. Kelipatan pertama di dalam sisa blok adalah .64.",
+   "topik": "VLSM lanjutan"
+  },
+  {
+   "id": "pg4",
+   "soal": "24 kamera @ 6 W dan 6 access point @ 15 W membutuhkan daya PoE total …",
+   "opsi": [
+    "234 W",
+    "144 W",
+    "300 W",
+    "90 W"
+   ],
+   "kunci": 0,
+   "bahas": "24 × 6 = 144 W dan 6 × 15 = 90 W, jumlahnya 234 W. Dua switch PoE 150 W (300 W) masih cukup.",
+   "topik": "PoE budget"
+  },
+  {
+   "id": "pg5",
+   "soal": "Agar perangkat di VLAN WiFi tamu tidak dapat menjangkau VLAN TU pada switch core layer 3, yang perlu ditambahkan adalah …",
+   "opsi": [
+    "VLAN baru untuk TU",
+    "Access control list (ACL) antar-VLAN",
+    "Kabel UTP tambahan",
+    "Pool DHCP baru"
+   ],
+   "kunci": 1,
+   "bahas": "Setelah ip routing aktif, semua VLAN dapat saling terhubung; ACL membatasi lalu lintas antar-VLAN tertentu.",
+   "topik": "Keamanan antar-VLAN"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Proyeksikan kebutuhan host lima tahun ke depan (pertumbuhan 15% per tahun) untuk segmen WiFi (300 host) dan Lab (76 host) Gedung C. Tentukan prefix baru setiap segmen dan simpulkan apakah blok 172.16.0.0/22 masih mencukupi untuk seluruh gedung.",
+   "kunci": "Faktor 1,15⁵ ≈ 2,01. WiFi 300 × 2,01 ≈ 604 host → butuh /22 (1.022 host), sendirian sudah memakai seluruh blok /22. Lab 76 × 2,01 ≈ 153 host → /24. Kesimpulan: /22 tidak lagi cukup; perlu blok /21 atau blok tambahan, atau WiFi dipecah menjadi beberapa VLAN/SSID per area. Skor: proyeksi 8, prefix 8, kesimpulan beralasan 9.",
+   "maks": 25,
+   "topik": "Proyeksi pertumbuhan"
+  },
+  {
+   "id": "u2",
+   "soal": "Rancang redundansi lapisan core Gedung C: dua switch core dan dua uplink untuk setiap switch akses. Jelaskan perubahan topologi, tambahan RAB, dan dampaknya terhadap keandalan serta hal yang perlu dikonfigurasi agar tidak terjadi loop.",
+   "kunci": "Topologi: Core1 dan Core2 saling terhubung, setiap switch akses punya uplink ke kedua core. Tambahan RAB: satu switch core ± Rp 6.000.000 dan kabel/transceiver tambahan, total masih sekitar Rp 53–55 juta (di bawah Rp 60 juta). Dampak: tidak ada titik gagal tunggal di core, layanan tetap berjalan saat satu core mati. Konfigurasi: Spanning Tree (STP/RSTP) atau EtherChannel untuk mencegah loop, dan gateway cadangan (misalnya HSRP) supaya gateway VLAN tetap tersedia. Skor: topologi 8, RAB 7, keandalan dan pencegahan loop 10.",
+   "maks": 25,
+   "topik": "Redundansi"
+  }
+ ]
+}
