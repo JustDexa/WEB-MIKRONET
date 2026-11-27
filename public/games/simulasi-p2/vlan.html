@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misi 1: VLAN &amp; Trunk — Mikronet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body data-halaman="vlan">
 <header class="topbar">
@@ -98,7 +95,16 @@
   </div>
 
   <div class="card" style="margin-top:20px">
-    <div class="judul-baris"><h2 class="section-title">Bagian B: Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <h2 class="section-title">Bagian B: Access atau trunk?</h2>
+    <p class="section-note">Seret setiap kartu ke kotak yang tepat: port <b>access</b> atau port <b>trunk</b>. Di HP: ketuk kartunya, lalu ketuk kotak tujuannya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_port">Tempatkan kedelapan kartu dengan benar.</li></ul></div>
+    <div class="sortir" id="srt-port"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-port" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-port" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Bagian C: Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
     <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
     <div id="m1-soal"></div>
   </div>
@@ -109,6 +115,6 @@
   </div>
   <p class="syarat" id="syarat-m1" aria-live="polite"></p>
 </main>
-<script src="script.js?v=3"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>
