@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misi 2: Pasang IP & Uji Ping — Mikronet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-halaman="ip">
 <header class="topbar">
@@ -126,7 +123,18 @@
   </div>
 
   <div class="card" style="margin-top:20px">
-    <div class="judul-baris"><h2 class="section-title">Bagian D: Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
+    <h2 class="section-title">Bagian D: Isian singkat</h2>
+    <p class="section-note">Ketik jawaban singkatnya, lalu tekan <b>Periksa</b>. Huruf besar/kecil dan spasi tidak berpengaruh.</p>
+    <div class="tugas"><b>Tugas:</b>
+      <ul><li data-tugas="m2_isian">Jawab keempat isian dengan benar.</li></ul>
+    </div>
+    <div id="isian-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-isian" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-isian" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Bagian E: Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
     <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
     <div id="m2-soal"></div>
   </div>
@@ -137,6 +145,6 @@
   </div>
   <p class="syarat" id="syarat-m2" aria-live="polite"></p>
 </main>
-<script src="script.js?v=1"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>
