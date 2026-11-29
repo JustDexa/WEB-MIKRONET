@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 10",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Sebuah ruangan butuh 25 host. Prefix paling hemat yang cukup adalah …",
+      "opsi": [
+        "/28",
+        "/27",
+        "/26",
+        "/29"
+      ],
+      "kunci": 1,
+      "bahas": "/28 hanya 14 host; /27 cukup 30 host; /26 (62 host) terlalu boros.",
+      "topik": "Memilih prefix"
+    },
+    {
+      "id": "d2",
+      "soal": "Berapa jumlah host yang bisa dipakai pada prefix /26?",
+      "opsi": [
+        "30",
+        "62",
+        "64",
+        "126"
+      ],
+      "kunci": 1,
+      "bahas": "2⁶ = 64 alamat, dikurangi network dan broadcast = 62 host.",
+      "topik": "Jumlah host"
+    },
+    {
+      "id": "d3",
+      "soal": "Semua gedung sekolah terhubung ke satu switch core tanpa cadangan. Bagian yang menjadi single point of failure adalah …",
+      "opsi": [
+        "Switch core",
+        "Printer kantor",
+        "PC siswa di lab",
+        "Kabel dari access point ke laptop"
+      ],
+      "kunci": 0,
+      "bahas": "Jika switch core mati, semua gedung terputus. Itulah single point of failure.",
+      "topik": "Single point of failure"
+    },
+    {
+      "id": "d4",
+      "soal": "Fungsi VLAN tamu (guest) di jaringan sekolah adalah …",
+      "opsi": [
+        "Mempercepat internet guru",
+        "Menggantikan password Wi-Fi",
+        "Memisahkan perangkat tamu dari jaringan internal sekolah",
+        "Menambah jumlah IP publik"
+      ],
+      "kunci": 2,
+      "bahas": "VLAN tamu mencegah perangkat tamu mengakses server dan data internal.",
+      "topik": "VLAN tamu"
+    },
+    {
+      "id": "d5",
+      "soal": "Jaringan dikatakan memiliki skalabilitas yang baik bila …",
+      "opsi": [
+        "Memakai kabel paling mahal",
+        "Tidak memakai router",
+        "Mudah ditambah perangkat atau pengguna tanpa merombak total",
+        "Hanya bisa dipakai satu gedung"
+      ],
+      "kunci": 2,
+      "bahas": "Skalabilitas adalah kemampuan jaringan tumbuh mengikuti kebutuhan dengan perubahan kecil.",
+      "topik": "Skalabilitas"
+    }
+  ]
+}

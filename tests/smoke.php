@@ -814,6 +814,26 @@ $r = $g->get('/kelola/modul/8'); cek('guru: kelola Modul 8 menampilkan tombol Li
 $r = $g->get('/kelola/modul/8/slide/pptx'); cek('guru: PPT Modul 8 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
 $r = $g->get('/kelola/modul/8/slide/pdf'); cek('guru: slide PDF Modul 8 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
 $r = $g->get('/kelola/modul/8/dokumen/ajar'); cek('guru: modul ajar P8 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p8.pdf'));
+echo "== Modul 9 ==\n";
+$r = $kx->get('/modul/9'); cek('Modul 9 (Perencanaan jaringan) terbit, keterangan langkah sesuai', $r['kode'] === 200 && str_contains($r['isi'], 'Perencanaan jaringan dan topologi') && str_contains($r['isi'], 'hemat alamat (VLSM)') && str_contains($r['isi'], 'Panduan perencanaan Gedung C') && str_contains($r['isi'], 'Unggah dokumen rancangan, file .pkt'));
+cek('Modul 9: kartu kuis diagnostik tampil', str_contains($r['isi'], 'diagnostik-kartu'));
+cek('Modul 9: halaman simulasi memuat game simulasi-p9', str_contains($kx->get('/modul/9/simulasi')['isi'], '/games/simulasi-p9/index.html'));
+foreach (['index', 'topologi', 'vlsm', 'anggaran', 'hasil'] as $h) cek("Modul 9: game simulasi-p9/$h.html ada, tanpa font CDN", is_file($fg = __DIR__ . "/../public/games/simulasi-p9/$h.html") && !str_contains((string) file_get_contents($fg), 'fonts.googleapis'));
+cek('Modul 9: game memakai kunci simpan sendiri dan melapor skor', str_contains($js9 = (string) file_get_contents(__DIR__ . '/../public/games/simulasi-p9/script.js'), "'mikronet_p9_v1'") && str_contains($js9, "type: 'mikronet:hasil'") && str_contains($js9, "type: 'mikronet:simpan'"));
+cek('Modul 9: materi slide P9 dilayani', ($rm = $kx->get('/modul/9/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 100000 && md5($rm['isi']) === md5_file(__DIR__ . '/../database/content/materi-p9.pdf'));
+cek('Modul 9: bahan bacaan P9 dilayani', ($rb = $kx->get('/modul/9/bacaan'))['tipe'] === 'application/pdf' && md5($rb['isi']) === md5_file(__DIR__ . '/../database/content/bacaan-p9.pdf'));
+$rp = $kx->get('/modul/9/praktikum');
+cek('Modul 9: praktikum 19 langkah (kebutuhan, RAB, VLSM, Packet Tracer)', $rp['kode'] === 200 && substr_count($rp['isi'], 'class="pk-langkah card"') === 19 && str_contains($rp['isi'], 'ip dhcp pool LAB') && str_contains($rp['isi'], 'ip route 172.16.0.0 255.255.252.0 172.16.3.42') && str_contains($rp['isi'], 'Kelompok_X_Pertemuan9.pkt'), (string) substr_count($rp['isi'], 'class="pk-langkah card"'));
+preg_match_all('#/assets/praktikum/p9/(p9-\d+\.png)#', $rp['isi'], $mg9);
+cek('Modul 9: gambar topologi praktikum ada', count($mg9[1]) >= 1 && !array_filter(array_unique($mg9[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p9/' . $f)));
+$r = $kx->get('/modul/9/lkpd'); cek('Modul 9: pengumpulan memuat tabel VLSM, dokumen rancangan, dan berkas .pkt', $r['kode'] === 200 && str_contains($r['isi'], 'Tabel VLAN dan VLSM kelompokmu') && str_contains($r['isi'], 'Dokumen rancangan jaringan Gedung C (PDF)') && str_contains($r['isi'], 'file .pkt atau .zip'));
+$u = unggah($kx, 'f_pkt', 'Kelompok_1_Pertemuan9.pkt', "PKT\x00\x01binary-contoh", 'application/octet-stream', 9);
+cek('Modul 9: unggah file .pkt diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
+cek('Modul 9: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/9/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
+cek('Modul 9: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/9/refleksi')['isi'], 'urutan alokasi VLSM dimulai dari kebutuhan terkecil'));
+$r = $g->get('/kelola/modul/9'); cek('guru: kelola Modul 9 menampilkan tombol Lihat slide dan Unduh PPT', $r['kode'] === 200 && str_contains($r['isi'], '/kelola/modul/9/slide/pdf') && str_contains($r['isi'], '/kelola/modul/9/slide/pptx'));
+$r = $g->get('/kelola/modul/9/slide/pptx'); cek('guru: PPT Modul 9 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
+$r = $g->get('/kelola/modul/9/dokumen/ajar'); cek('guru: modul ajar P9 bawaan (PDF)', $r['kode'] === 200 && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/modul-ajar-p9.pdf'));
 
 $gb->segarkan('/guru/penilaian?k=1&m=2'); $gb->req('POST', '/guru/lkpd-akses', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'kelas_id' => 1, 'modul_id' => 2, 'buka' => '0', 'kembali' => '/guru/penilaian?k=1&m=2'])]);
 cek('guru menutup LKPD: halaman penilaian menampilkan "LKPD ditutup"', str_contains($gb->get('/guru/penilaian?k=1&m=2')['isi'], 'LKPD ditutup'));

@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 9",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Berapa jumlah host yang bisa dipakai pada prefix /26?",
+      "opsi": [
+        "30",
+        "62",
+        "64",
+        "126"
+      ],
+      "kunci": 1,
+      "bahas": "/26 menyisakan 6 bit host: 2⁶ = 64, dikurangi 2 = 62.",
+      "topik": "Jumlah host"
+    },
+    {
+      "id": "d2",
+      "soal": "Berapa jumlah host yang bisa dipakai pada prefix /27?",
+      "opsi": [
+        "32",
+        "62",
+        "14",
+        "30"
+      ],
+      "kunci": 3,
+      "bahas": "/27 menyisakan 5 bit host: 2⁵ = 32, dikurangi 2 = 30.",
+      "topik": "Jumlah host"
+    },
+    {
+      "id": "d3",
+      "soal": "Alamat broadcast dari network 192.168.10.0/26 adalah …",
+      "opsi": [
+        "192.168.10.62",
+        "192.168.10.63",
+        "192.168.10.64",
+        "192.168.10.255"
+      ],
+      "kunci": 1,
+      "bahas": "Blok /26 berisi 64 alamat (0–63); alamat terakhir .63 adalah broadcast.",
+      "topik": "Broadcast address"
+    },
+    {
+      "id": "d4",
+      "soal": "Fungsi utama VLAN adalah …",
+      "opsi": [
+        "Memecah satu jaringan fisik menjadi beberapa jaringan logis (broadcast domain) yang terpisah",
+        "Mengganti fungsi router sepenuhnya",
+        "Mempercepat koneksi internet",
+        "Memberi IP otomatis ke klien"
+      ],
+      "kunci": 0,
+      "bahas": "VLAN memisahkan perangkat ke beberapa jaringan logis walau memakai switch yang sama, sehingga broadcast tidak menyebar ke semua perangkat.",
+      "topik": "Konsep VLAN"
+    },
+    {
+      "id": "d5",
+      "soal": "Switch layer 3 berbeda dengan switch biasa karena bisa …",
+      "opsi": [
+        "Memancarkan Wi-Fi",
+        "Menyimpan berkas",
+        "Mengubah listrik AC ke DC",
+        "Melakukan routing antar-VLAN"
+      ],
+      "kunci": 3,
+      "bahas": "Switch layer 3 punya fungsi routing sehingga bisa menjadi gateway beberapa VLAN sekaligus.",
+      "topik": "Switch layer 3"
+    }
+  ]
+}

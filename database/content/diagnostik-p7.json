@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 7",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Link antar-router memakai network 10.10.10.0/30. Pasangan IP yang bisa dipakai kedua router adalah …",
+      "opsi": [
+        "10.10.10.0 dan 10.10.10.1",
+        "10.10.10.1 dan 10.10.10.2",
+        "10.10.10.2 dan 10.10.10.3",
+        "10.10.10.1 dan 10.10.10.4"
+      ],
+      "kunci": 1,
+      "bahas": "/30 berisi 4 alamat: .0 network, .1 dan .2 host, .3 broadcast.",
+      "topik": "Subnet /30"
+    },
+    {
+      "id": "d2",
+      "soal": "Default gateway pada sebuah PC berfungsi untuk …",
+      "opsi": [
+        "Menghubungkan PC ke printer",
+        "Mengirim paket ke network lain atau ke internet",
+        "Memberi nama domain ke PC",
+        "Menyimpan password Wi-Fi"
+      ],
+      "kunci": 1,
+      "bahas": "Paket yang tujuannya di luar network sendiri diserahkan ke gateway, yaitu IP router di network tersebut.",
+      "topik": "Fungsi gateway"
+    },
+    {
+      "id": "d3",
+      "soal": "Baris tabel routing: dst-address 192.168.30.0/24, gateway 10.10.10.2. Artinya …",
+      "opsi": [
+        "Router memakai IP 192.168.30.0",
+        "Network 10.10.10.2 diblokir",
+        "Semua paket internet lewat 192.168.30.0",
+        "Paket menuju 192.168.30.0/24 dikirim lewat router 10.10.10.2"
+      ],
+      "kunci": 3,
+      "bahas": "dst-address adalah tujuan, gateway adalah router berikutnya (next hop) untuk mencapai tujuan itu.",
+      "topik": "Membaca tabel routing"
+    },
+    {
+      "id": "d4",
+      "soal": "Pada tabel routing Winbox, flag A pada sebuah route berarti …",
+      "opsi": [
+        "Admin: hanya untuk admin",
+        "Automatic: dibuat otomatis oleh DHCP",
+        "Active: route sedang dipakai",
+        "Alert: route bermasalah"
+      ],
+      "kunci": 2,
+      "bahas": "Route aktif ditandai A. Route yang tidak aktif (misalnya gateway tak terjangkau) tidak dipakai.",
+      "topik": "Flag pada route"
+    },
+    {
+      "id": "d5",
+      "soal": "Route dengan tujuan 0.0.0.0/0 disebut …",
+      "opsi": [
+        "Route yang sengaja dimatikan",
+        "Route dinamis dari OSPF",
+        "Static route ke satu network tertentu",
+        "Default route, dipakai untuk semua tujuan yang tidak ada di tabel routing"
+      ],
+      "kunci": 3,
+      "bahas": "0.0.0.0/0 mencakup semua alamat, jadi dipakai bila tidak ada route lain yang lebih spesifik.",
+      "topik": "Static dan default route"
+    }
+  ]
+}

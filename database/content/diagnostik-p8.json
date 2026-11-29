@@ -1,0 +1,72 @@
+{
+  "judul": "Kuis diagnostik Pertemuan 8",
+  "petunjuk": "Kerjakan sendiri tanpa membuka catatan. Hasilnya tidak masuk nilai, hanya untuk memetakan bekal awalmu.",
+  "poin_pg": 20,
+  "pg": [
+    {
+      "id": "d1",
+      "soal": "Manakah yang termasuk IP privat?",
+      "opsi": [
+        "8.8.8.8",
+        "192.168.1.10",
+        "36.86.63.182",
+        "103.10.20.1"
+      ],
+      "kunci": 1,
+      "bahas": "Rentang IP privat: 10.0.0.0/8, 172.16.0.0/12, dan 192.168.0.0/16.",
+      "topik": "IP privat dan publik"
+    },
+    {
+      "id": "d2",
+      "soal": "Default gateway pada sebuah PC berfungsi untuk …",
+      "opsi": [
+        "Menyimpan password Wi-Fi",
+        "Menghubungkan PC ke printer",
+        "Mengirim paket ke network lain atau ke internet",
+        "Memberi nama domain ke PC"
+      ],
+      "kunci": 2,
+      "bahas": "Paket yang tujuannya di luar network sendiri diserahkan ke gateway, yaitu IP router di network tersebut.",
+      "topik": "Fungsi gateway"
+    },
+    {
+      "id": "d3",
+      "soal": "Di Winbox, aturan NAT (misalnya masquerade) dibuat lewat menu …",
+      "opsi": [
+        "System > NAT",
+        "Interfaces > NAT",
+        "IP > Firewall > tab NAT",
+        "Queues > NAT"
+      ],
+      "kunci": 2,
+      "bahas": "NAT adalah bagian dari firewall RouterOS, jadi letaknya di IP > Firewall pada tab NAT.",
+      "topik": "Menu NAT di Winbox"
+    },
+    {
+      "id": "d4",
+      "soal": "Alamat tujuan 0.0.0.0/0 pada route berarti …",
+      "opsi": [
+        "Alamat broadcast",
+        "Semua alamat tujuan (default route)",
+        "Alamat yang tidak sah",
+        "Alamat router sendiri"
+      ],
+      "kunci": 1,
+      "bahas": "0.0.0.0/0 mencakup semua alamat sehingga dipakai sebagai jalan keluar default ke internet.",
+      "topik": "Default route"
+    },
+    {
+      "id": "d5",
+      "soal": "Fungsi DNS adalah …",
+      "opsi": [
+        "Menyambungkan dua VLAN",
+        "Membatasi bandwidth",
+        "Memberi IP otomatis",
+        "Menerjemahkan nama domain menjadi alamat IP"
+      ],
+      "kunci": 3,
+      "bahas": "Tanpa DNS, klien bisa ping 8.8.8.8 tetapi tidak bisa membuka google.com.",
+      "topik": "Fungsi DNS"
+    }
+  ]
+}
