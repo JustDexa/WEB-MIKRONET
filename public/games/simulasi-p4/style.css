@@ -983,3 +983,28 @@ button.wb-tab { cursor:pointer; min-height:34px; }
 .ch-pilih { gap:6px; }
 .ch-pilih .chip-btn { min-width:44px; padding:6px 10px; justify-content:center; }
 .titik-warna { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+
+/* ---------- P4 v3: sortir kartu (seret & lepas) dan isian singkat, sama dengan simulasi P5 ---------- */
+.sortir { display:grid; gap:12px; margin-top:12px; }
+.sortir-kolam { min-height:64px; display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; padding:10px; border:2px dashed var(--line); border-radius:var(--radius-sm); background:#f7fafd; }
+.sortir-kolam-judul { width:100%; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.sortir-kolam-judul:only-child::after { content:" · semua sudah ditempatkan"; text-transform:none; letter-spacing:0; font-weight:500; }
+.sortir-bins { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; }
+.sortir-bin { border:2px solid var(--line); border-radius:var(--radius-sm); background:#fff; display:flex; flex-direction:column; min-height:130px; transition:border-color var(--t), background var(--t); }
+.sortir-bin.over { background:var(--cyan-soft); border-color:var(--cyan); }
+.sortir.memilih .sortir-bin { border-style:dashed; border-color:var(--cyan); }
+.sortir-kepala { font:inherit; font-size:15px; font-weight:700; text-align:left; border:0; background:var(--navy-soft); color:var(--navy); padding:8px 12px; border-radius:8px 8px 0 0; cursor:pointer; min-height:44px; }
+.sortir-kepala small { display:block; font-weight:500; color:var(--muted); font-size:12.5px; }
+.sortir-bin.peran-ap .sortir-kepala { border-left:6px solid var(--cyan); }
+.sortir-bin.peran-sta .sortir-kepala { border-left:6px solid var(--amber); }
+.sortir-bin.peran-dua .sortir-kepala { border-left:6px solid var(--green); }
+.sortir-isi { display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; padding:8px; flex:1; }
+.kartu-dnd { font:inherit; font-size:14px; border:2px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:6px 10px; cursor:grab; min-height:44px; text-align:left; box-shadow:0 1px 4px rgba(11,59,123,.08); max-width:100%; }
+.kartu-dnd b { color:var(--navy); font-weight:600; }
+.kartu-dnd small { display:block; color:var(--muted); font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+.kartu-dnd:hover { border-color:var(--cyan); }
+.kartu-dnd[aria-pressed="true"] { border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-soft); }
+.isian-baris .input { max-width:420px; }
+.wajan-gambar { margin:12px auto 4px; max-width:460px; text-align:center; }
+.wajan-gambar svg { width:100%; height:auto; display:block; }
+.wajan-gambar figcaption { font-size:14px; color:var(--muted); margin-top:6px; }
