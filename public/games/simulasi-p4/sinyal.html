@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misi 1: Sifat Sinyal Nirkabel — Mikronet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body data-halaman="sinyal">
 <header class="topbar">
@@ -87,7 +84,34 @@
   </div>
 
   <div class="card" style="margin-top:20px">
-    <div class="judul-baris"><h2 class="section-title">Bagian D: Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <h2 class="section-title">Bagian D: Isian singkat tentang wajanbolic</h2>
+    <p class="section-note"><b>Wajanbolic</b> (wajan + parabola) adalah antena terarah buatan sendiri. Wajan logam berbentuk cekung tidak memancarkan sinyal dan tidak berdaya; wajan menjadi <b>reflektor</b> yang memantulkan gelombang ke satu titik, yaitu <b>titik fokus</b>. USB WiFi adapter dipasang tepat di titik itu, sejauh <b>F</b> dari dasar wajan. Dua wajanbolic dipasang saling berhadapan tanpa halangan (<i>line of sight</i>).</p>
+    <figure class="wajan-gambar">
+      <svg viewBox="0 0 420 230" role="img" aria-label="Penampang wajanbolic: pantulan gelombang bertemu di titik fokus tempat USB WiFi adapter dipasang">
+        <path d="M30 40 Q210 260 390 40" fill="none" stroke="#5B7086" stroke-width="7" stroke-linecap="round"/>
+        <line x1="30" y1="40" x2="390" y2="40" stroke="#8A99AD" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <g stroke="#009BFF" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9">
+          <path d="M80 12 V92 L210 76"/><path d="M140 12 V133 L210 76"/><path d="M280 12 V133 L210 76"/><path d="M340 12 V92 L210 76"/>
+        </g>
+        <line x1="210" y1="150" x2="210" y2="88" stroke="#C9D3DF" stroke-width="10"/>
+        <rect x="198" y="64" width="24" height="24" rx="4" fill="#0B3B7B"/><circle cx="210" cy="76" r="4" fill="#F7B217"/>
+        <text x="228" y="70" font-size="13" font-weight="700" fill="#0B3B7B" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Poppins, Arial, sans-serif">titik fokus (adapter)</text>
+        <line x1="185" y1="76" x2="185" y2="150" stroke="#16A34A" stroke-width="2"/><text x="166" y="120" font-size="14" font-weight="700" fill="#0c6b31" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Poppins, Arial, sans-serif">F</text>
+        <line x1="395" y1="40" x2="395" y2="150" stroke="#DC2626" stroke-width="1.5"/><text x="403" y="100" font-size="14" font-weight="700" fill="#b91c1c" font-family="Poppins, Arial, sans-serif">d</text>
+        <line x1="30" y1="200" x2="390" y2="200" stroke="#0B3B7B" stroke-width="1.5"/><line x1="30" y1="40" x2="30" y2="208" stroke="#8A99AD" stroke-width="1" stroke-dasharray="3 4"/><line x1="390" y1="160" x2="390" y2="208" stroke="#8A99AD" stroke-width="1" stroke-dasharray="3 4"/><text x="210" y="222" font-size="14" font-weight="700" fill="#0B3B7B" text-anchor="middle" font-family="Poppins, Arial, sans-serif">D (diameter bibir wajan)</text>
+        <text x="40" y="28" font-size="12" fill="#5B7086" font-family="Poppins, Arial, sans-serif">sinyal datang sejajar</text>
+      </svg>
+      <figcaption>Panjang feeder: <b class="mono">F = D² / (16 × d)</b>, dengan D diameter bibir wajan dan d kedalaman wajan (cm).</figcaption>
+    </figure>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_wajan">Jawab keempat isian dengan benar, lalu tekan <b>Periksa</b>.</li></ul></div>
+    <p class="section-note">Ketik jawaban singkatnya. Huruf besar/kecil dan spasi tidak berpengaruh.</p>
+    <div id="isian-wajan"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-wajan" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-wajan" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Bagian E: Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
     <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
     <div id="m1-soal"></div>
   </div>
@@ -98,6 +122,6 @@
   </div>
   <p class="syarat" id="syarat-m1" aria-live="polite"></p>
 </main>
-<script src="script.js?v=16"></script>
+<script src="script.js?v=17"></script>
 </body>
 </html>

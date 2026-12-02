@@ -1,5 +1,11 @@
 /* Mikronet — Simulasi Pertemuan 3 (multi-halaman): MikroTik dan Winbox.
    Misi 1: kenali Winbox · Misi 2: IP router & PC, uji ping · Misi 3: DHCP Client, DNS, NAT, firewall filter.
+   Teknik multimedia interaktif (RPS DMI) yang dipakai:
+   (1) navigasi tombol & halaman: beranda → Misi 1–3 → hasil, tombol Selesai/Kembali, tab dialog Winbox (semua misi);
+   (2) objek interaktif beranimasi: menu Winbox (Misi 1B), restart router (Misi 1C), paket ping bergerak di panggung (Misi 2C, 3D, 3E);
+   (3) drag & drop: kelompokkan pengaturan ke menu Winbox, seret atau ketuk-lalu-ketuk (Misi 3F);
+   (4) kuis pilihan ganda: 5 soal acak per misi (Misi 1D, 2E, 3G);
+   (5) kuis isian singkat: 4 soal jawaban pendek (Misi 2D).
    Skor akhir dilaporkan ke MIKRO-NET: parent.postMessage({type:'mikronet:hasil', skor, skorMaks:100}, '*'). */
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
@@ -36,19 +42,20 @@ document.addEventListener('DOMContentLoaded', function () {
   function reset() { simpan({}); }
 
   /* ---------- Skor ----------
-     Misi 1: tugas 15 (3 × 5) + kuis 5 × 3 = 15 · Misi 2: tugas 15 (3 × 5) + kuis 5 × 3 = 15
-     Misi 3: tugas 20 (4 × 5) + kuis 5 × 4 = 20 · Total 100. */
+     Misi 1: tugas 15 (3 × 5) + kuis 5 × 3 = 15 · Misi 2: tugas 20 (4 × 5) + kuis 5 × 2 = 10
+     Misi 3: tugas 25 (5 × 5) + kuis 5 × 3 = 15 · Total 60 + 40 = 100.
+     Tugas m2_isian dan m3_sortir ditambahkan belakangan; progres lama tanpa kunci itu tetap termuat (dianggap belum dikerjakan). */
   var TUGAS = {
     m1: ['m1_login', 'm1_menu', 'm1_reset'],
-    m2: ['m2_ip', 'm2_pc', 'm2_ping'],
-    m3: ['m3_dhcp', 'm3_dns', 'm3_nat', 'm3_fw']
+    m2: ['m2_ip', 'm2_pc', 'm2_ping', 'm2_isian'],
+    m3: ['m3_dhcp', 'm3_dns', 'm3_nat', 'm3_fw', 'm3_sortir']
   };
   var NAMA_TUGAS = {
     m1_login: 'masuk lewat Neighbors', m1_menu: 'cari 5 menu', m1_reset: 'reset tanpa konfigurasi bawaan',
-    m2_ip: 'IP ether2 & ether3', m2_pc: 'IP PC1 & PC2', m2_ping: 'ping dua arah',
-    m3_dhcp: 'DHCP Client ether1', m3_dns: 'DNS', m3_nat: 'NAT masquerade', m3_fw: 'uji firewall filter'
+    m2_ip: 'IP ether2 & ether3', m2_pc: 'IP PC1 & PC2', m2_ping: 'ping dua arah', m2_isian: 'isian singkat',
+    m3_dhcp: 'DHCP Client ether1', m3_dns: 'DNS', m3_nat: 'NAT masquerade', m3_fw: 'uji firewall filter', m3_sortir: 'kelompokkan pengaturan'
   };
-  var POIN_TUGAS = 5, POIN_SOAL = { m1: 3, m2: 3, m3: 4 };
+  var POIN_TUGAS = 5, POIN_SOAL = { m1: 3, m2: 2, m3: 3 };
   var CHECKPOINT = TUGAS.m1.concat(['m1_kuis'], TUGAS.m2, ['m2_kuis'], TUGAS.m3, ['m3_kuis']);
 
   function skor(p) {
@@ -325,8 +332,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var ok = kurang.length === 0;
     if (ok && !p[m]) { var patch = {}; patch[m] = true; setProg(patch); }
     var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
-    if (tombol) tombol.disabled = !ok;
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
+    // Progres lama: misi yang dulu sudah selesai tetap selesai walau ada tugas baru yang belum dikerjakan.
+    var dulu = !ok && !!p[m];
+    if (tombol) tombol.disabled = !ok && !dulu;
+    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : dulu ? 'Misi ini sudah tercatat selesai. Ada tugas baru yang bisa menambah skormu: ' + kurang.join(', ') + '.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
@@ -340,6 +349,82 @@ document.addEventListener('DOMContentLoaded', function () {
   function isiCek(ul, daftar) {
     ul.innerHTML = '';
     daftar.forEach(function (x) { var li = document.createElement('li'); li.className = x[0]; li.innerHTML = x[1]; ul.appendChild(li); });
+  }
+
+  // Kuis isian singkat. cfg: kunci, wadah, tombol, cekEl, tugas, misi, data[{s, terima:[...], j, ph}].
+  // Jawaban dibandingkan tanpa beda huruf besar/kecil, spasi, dan titik di akhir.
+  function normal(t) { return String(t || '').toLowerCase().replace(/[\s.]+$/, '').replace(/\s+/g, ' ').trim(); }
+  function isian(cfg) {
+    var jw = ambil(cfg.kunci) || [];
+    $(cfg.wadah).innerHTML = cfg.data.map(function (k, i) {
+      return '<div class="field isian-baris"><label class="field-label" for="' + cfg.kunci + '-' + i + '">' + (i + 1) + '. ' + k.s + '</label><input class="input mono" id="' + cfg.kunci + '-' + i + '" autocomplete="off" spellcheck="false" maxlength="60" placeholder="' + esc(k.ph || 'jawaban singkat') + '" value="' + esc(jw[i] || '') + '"></div>';
+    }).join('');
+    function cek(diam) {
+      var c = [], ok = true;
+      cfg.data.forEach(function (k, i) {
+        var v = normal($(cfg.kunci + '-' + i).value), benar = k.terima.some(function (t) { return normal(t) === v || normal(t).replace(/ /g, '') === v.replace(/ /g, ''); });
+        if (!v) { ok = false; c.push(['err', (i + 1) + ': belum diisi.']); }
+        else if (benar) c.push(['ok', (i + 1) + ': ' + k.j]);
+        else { ok = false; c.push(['err', (i + 1) + ': “' + esc($(cfg.kunci + '-' + i).value.trim()) + '” belum tepat. ' + (k.petunjuk || 'Periksa ejaannya atau baca lagi bagian sebelumnya.')]); }
+      });
+      if (ok && !prog()[cfg.tugas]) { var pt = {}; pt[cfg.tugas] = true; setProg(pt); }
+      if (ok || !diam) isiCek($(cfg.cekEl), c);
+      segarkanSelesai(cfg.misi);
+    }
+    $(cfg.tombol).addEventListener('click', function () { taruh(cfg.kunci, cfg.data.map(function (k, i) { return $(cfg.kunci + '-' + i).value.trim(); })); cek(false); });
+    if (prog()[cfg.tugas]) cek(true);
+  }
+
+  // Sortir kartu ke kotak: seret & lepas di komputer, atau klik kartu lalu klik kotak (HP/keyboard).
+  // cfg: kunci, wadah, tombol, cekEl, tugas, misi, petunjuk, item[{id,t,k}], bin[{id,t,k,kelas}], benar(item)->bin, jelas(item)->teks.
+  function sortir(cfg) {
+    var el = $(cfg.wadah), letak = ambil(cfg.kunci) || {}, dipilih = null;
+    function kartu(it) {
+      return '<button type="button" class="kartu-dnd" draggable="true" data-id="' + it.id + '" aria-pressed="' + (dipilih === it.id) + '"><b>' + it.t + '</b>' + (it.k ? '<small>' + it.k + '</small>' : '') + '</button>';
+    }
+    function gambar() {
+      var h = '<div class="sortir-kolam" data-bin=""><span class="sortir-kolam-judul">Kartu</span>';
+      cfg.item.forEach(function (it) { if (!letak[it.id]) h += kartu(it); });
+      h += '</div><div class="sortir-bins">';
+      cfg.bin.forEach(function (b) {
+        h += '<div class="sortir-bin ' + (b.kelas || '') + '" data-bin="' + b.id + '"><button type="button" class="sortir-kepala">' + b.t + (b.k ? '<small>' + b.k + '</small>' : '') + '</button><div class="sortir-isi">';
+        cfg.item.forEach(function (it) { if (letak[it.id] === b.id) h += kartu(it); });
+        h += '</div></div>';
+      });
+      el.innerHTML = h + '</div>';
+      el.classList.toggle('memilih', !!dipilih);
+    }
+    function pindah(id, bin) {
+      if (bin) letak[id] = bin; else delete letak[id];
+      dipilih = null; taruh(cfg.kunci, letak); gambar();
+      if ($(cfg.cekEl).children.length) $(cfg.cekEl).classList.add('usang');
+    }
+    el.addEventListener('click', function (e) {
+      var k = e.target.closest('.kartu-dnd'), t = e.target.closest('[data-bin]');
+      if (k && (!dipilih || dipilih === k.getAttribute('data-id') || !t || t.getAttribute('data-bin') === '')) { var id = k.getAttribute('data-id'); dipilih = dipilih === id ? null : id; gambar(); var f = el.querySelector('[data-id="' + id + '"]'); if (f) f.focus(); return; }
+      if (dipilih && t) pindah(dipilih, t.getAttribute('data-bin'));
+    });
+    el.addEventListener('dragstart', function (e) { var k = e.target.closest('.kartu-dnd'); if (!k) return; e.dataTransfer.setData('text/plain', k.getAttribute('data-id')); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragover', function (e) { var t = e.target.closest('[data-bin]'); if (t) { e.preventDefault(); t.classList.add('over'); } });
+    el.addEventListener('dragleave', function (e) { var t = e.target.closest('[data-bin]'); if (t && !t.contains(e.relatedTarget)) t.classList.remove('over'); });
+    el.addEventListener('drop', function (e) { var t = e.target.closest('[data-bin]'); if (!t) return; e.preventDefault(); var id = e.dataTransfer.getData('text/plain'); if (id) pindah(id, t.getAttribute('data-bin')); });
+    function cek(diam) {
+      var c = [], ok = true, kurang = 0;
+      cfg.item.forEach(function (it) {
+        var b = letak[it.id];
+        if (!b) { kurang++; ok = false; return; }
+        if (b === cfg.benar(it)) c.push(['ok', '<b>' + it.t + '</b>: ' + cfg.jelas(it)]);
+        else { ok = false; c.push(['err', '<b>' + it.t + '</b>: belum tepat. ' + cfg.petunjuk]); }
+      });
+      if (kurang) c.unshift(['err', kurang + ' kartu belum ditempatkan.']);
+      $(cfg.cekEl).classList.remove('usang');
+      if (ok && !prog()[cfg.tugas]) { var pt = {}; pt[cfg.tugas] = true; setProg(pt); }
+      if (ok || !diam) isiCek($(cfg.cekEl), c);
+      segarkanSelesai(cfg.misi);
+    }
+    $(cfg.tombol).addEventListener('click', function () { cek(false); });
+    gambar();
+    if (prog()[cfg.tugas]) cek(true);
   }
 
   /* ============================================================ MODEL JARINGAN (dipakai Misi 2 & 3)
@@ -582,8 +667,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var p = prog(), d0 = muat();
     var kartu = [
       { id: 'm1', buka: true, mulai: d0.menuIdx || (d0.kuis && d0.kuis.m1) },
-      { id: 'm2', buka: !!p.m1, mulai: d0.addr || d0.pc || (d0.kuis && d0.kuis.m2) },
-      { id: 'm3', buka: !!p.m2, mulai: d0.dhcpc || d0.nat || d0.filter || (d0.kuis && d0.kuis.m3) }
+      { id: 'm2', buka: !!p.m1, mulai: d0.addr || d0.pc || d0.isian || (d0.kuis && d0.kuis.m2) },
+      { id: 'm3', buka: !!p.m2, mulai: d0.dhcpc || d0.nat || d0.filter || d0.srtMenu || (d0.kuis && d0.kuis.m3) }
     ];
     kartu.forEach(function (k) {
       var btn = $('btn-' + k.id), st = $('status-' + k.id), card = $('card-' + k.id);
@@ -834,6 +919,18 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
+    // D. Isian singkat
+    isian({ kunci: 'isian', wadah: 'isian-soal', tombol: 'btn-cek-isian', cekEl: 'cek-isian', tugas: 'm2_isian', misi: 'm2', data: [
+      { s: 'Default gateway PC2 pada praktik ini adalah …', terima: ['192.168.22.1'], ph: '192.168.…', petunjuk: 'Gateway PC = IP port router yang tersambung dengan PC itu.',
+        j: '192.168.22.1, IP ether3 yang tersambung ke PC2.' },
+      { s: 'Subnet mask yang sama dengan prefix /24 adalah …', terima: ['255.255.255.0'], ph: '255.…', petunjuk: '/24 berarti 24 bit pertama bernilai 1 (tiga oktet pertama).',
+        j: '255.255.255.0: tiga oktet pertama bernilai 255.' },
+      { s: 'IP router yang ditulis tanpa prefix dianggap RouterOS sebagai prefix …', terima: ['/32', '32', 'slash 32'], ph: '/…', petunjuk: 'Tanpa prefix, jaringannya hanya satu alamat: semua 32 bit dianggap bagian network.',
+        j: '/32: jaringannya hanya satu alamat, jadi PC tidak dianggap satu jaringan dengan gatewaynya.' },
+      { s: 'Perintah di Command Prompt Windows untuk melihat IP, subnet mask, dan gateway PC adalah …', terima: ['ipconfig', 'ipconfig /all', 'ipconfig/all'], ph: 'perintah', petunjuk: 'Perintahnya diawali “ip” dan dipakai di lembar praktikum untuk memeriksa PC.',
+        j: 'ipconfig menampilkan IPv4 Address, Subnet Mask, dan Default Gateway PC.' }
+    ] });
+
     renderAddr();
     pasangKuis('m2', function () { segarkanSelesai('m2'); });
     segarkanSelesai('m2');
@@ -1042,6 +1139,23 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
+    // F. Drag & drop: kelompokkan pengaturan ke menu Winbox
+    var ATUR = [
+      { id: 'a1', t: 'Interface: ether1', k: 'meminta IP otomatis dari ISP', b: 'dhcp', j: 'DHCP Client dipasang di ether1, port yang tersambung ke internet.' },
+      { id: 'a2', t: 'Add Default Route: yes', k: 'jalan ke semua tujuan di internet', b: 'dhcp', j: 'pilihan di jendela DHCP Client; default route ditambahkan otomatis saat bound.' },
+      { id: 'a3', t: 'Servers: 8.8.8.8', k: 'penerjemah nama google.com', b: 'dns', j: 'server DNS diisi di IP → DNS.' },
+      { id: 'a4', t: 'Allow Remote Requests', k: 'PC boleh bertanya nama ke router', b: 'dns', j: 'dicentang di IP → DNS agar PC bisa memakai router sebagai DNS.' },
+      { id: 'a5', t: 'Chain: srcnat', k: 'mengubah alamat pengirim', b: 'nat', j: 'chain milik tab NAT, bukan Filter Rules.' },
+      { id: 'a6', t: 'Action: masquerade', k: 'IP privat PC diganti IP ether1', b: 'nat', j: 'masquerade hanya ada di NAT.' },
+      { id: 'a7', t: 'Chain: forward', k: 'paket yang melewati router', b: 'fl', j: 'chain Filter Rules untuk lalu lintas PC1 ↔ PC2.' },
+      { id: 'a8', t: 'Action: drop', k: 'membuang paket yang cocok', b: 'fl', j: 'drop memblokir lalu lintas, dipakai di Filter Rules.' }
+    ];
+    var BIN_ATUR = { dhcp: 'IP → DHCP Client', dns: 'IP → DNS', nat: 'IP → Firewall → NAT', fl: 'IP → Firewall → Filter Rules' };
+    sortir({ kunci: 'srtMenu', wadah: 'srt-menu', tombol: 'btn-cek-sortir', cekEl: 'cek-sortir', tugas: 'm3_sortir', misi: 'm3',
+      petunjuk: 'Ingat jendela tempat kamu mengisinya di Bagian A sampai E.', item: ATUR,
+      bin: [{ id: 'dhcp', t: BIN_ATUR.dhcp }, { id: 'dns', t: BIN_ATUR.dns }, { id: 'nat', t: BIN_ATUR.nat }, { id: 'fl', t: BIN_ATUR.fl }],
+      benar: function (it) { return it.b; }, jelas: function (it) { return BIN_ATUR[it.b] + ': ' + it.j; } });
+
     renderDc(); renderNat(); renderFl();
     if (dhcpc().length) periksaDc();
     if (natList().length) periksaNat();
@@ -1061,21 +1175,20 @@ document.addEventListener('DOMContentLoaded', function () {
       $('hasil-judul').textContent = 'Simulasi belum selesai';
       $('result-caption').textContent = 'Skor sementara (dari 100). Skor baru dikirim ke MIKRO-NET setelah ketiga misi selesai.';
     }
-    var baris = [
-      ['Misi 1 · Tugas Winbox (' + s.m1.nTugas + '/3)', s.m1.tugas + ' / ' + s.m1.maksTugas],
-      ['Misi 1 · Kuis (' + s.m1.benar + '/5 benar × 3)', s.m1.kuis + ' / ' + s.m1.maksKuis],
-      ['Misi 2 · Tugas IP & ping (' + s.m2.nTugas + '/3)', s.m2.tugas + ' / ' + s.m2.maksTugas],
-      ['Misi 2 · Kuis (' + s.m2.benar + '/5 benar × 3)', s.m2.kuis + ' / ' + s.m2.maksKuis],
-      ['Misi 3 · Tugas internet & firewall (' + s.m3.nTugas + '/4)', s.m3.tugas + ' / ' + s.m3.maksTugas],
-      ['Misi 3 · Kuis (' + s.m3.benar + '/5 benar × 4)', s.m3.kuis + ' / ' + s.m3.maksKuis]
-    ];
+    var baris = [];
+    [['m1', 'Misi 1 · Tugas Winbox'], ['m2', 'Misi 2 · Tugas IP, ping & isian'], ['m3', 'Misi 3 · Tugas internet, firewall & kelompokkan']].forEach(function (x) {
+      var m = x[0];
+      baris.push([x[1] + ' (' + s[m].nTugas + '/' + TUGAS[m].length + ')', s[m].tugas + ' / ' + s[m].maksTugas]);
+      baris.push(['Misi ' + m.charAt(1) + ' · Kuis (' + s[m].benar + '/5 benar × ' + POIN_SOAL[m] + ')', s[m].kuis + ' / ' + s[m].maksKuis]);
+    });
     var ul = $('result-breakdown');
     baris.forEach(function (b) { var li = document.createElement('li'); li.innerHTML = '<span>' + esc(b[0]) + '</span><span class="result-value">' + b[1] + '</span>'; ul.appendChild(li); });
     var HAL = { m1: ['Misi 1', 'winbox.html'], m2: ['Misi 2', 'ip.html'], m3: ['Misi 3', 'internet.html'] };
     ['m1', 'm2', 'm3'].forEach(function (m) {
       if (ph[m] && s[m].tugas === s[m].maksTugas && s[m].benar === 5) return;
       var li = document.createElement('li'); li.className = 'saran';
-      li.innerHTML = '<span>' + (ph[m] ? 'Mau skor penuh? Ulangi kuis ' + HAL[m][0] + '.' : HAL[m][0] + ' belum selesai.') + '</span><a class="btn btn-ghost" href="' + HAL[m][1] + '">Ke ' + HAL[m][0] + '</a>';
+      var saran = !ph[m] ? HAL[m][0] + ' belum selesai.' : s[m].tugas < s[m].maksTugas ? 'Ada tugas ' + HAL[m][0] + ' yang belum dikerjakan.' : 'Mau skor penuh? Ulangi kuis ' + HAL[m][0] + '.';
+      li.innerHTML = '<span>' + saran + '</span><a class="btn btn-ghost" href="' + HAL[m][1] + '">Ke ' + HAL[m][0] + '</a>';
       ul.appendChild(li);
     });
   }

@@ -4,10 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hasil Simulasi Pertemuan 4 — Mikronet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body data-halaman="hasil">
 <header class="topbar">
@@ -50,6 +47,7 @@
     <ul class="ingat-list">
       <li>Makin jauh, makin lemah: setiap jarak dua kali lipat, sinyal turun sekitar <b>6 dB</b>. dBm makin mendekati 0 makin kuat.</li>
       <li>Logam memantulkan sinyal; tembok, pohon, dan tubuh manusia menyerap. Jalur antara pemancar dan penerima sebaiknya bebas halangan.</li>
+      <li>Wajan adalah reflektor pasif. USB WiFi adapter dipasang tepat di <b>titik fokus</b>, sejauh <b>F = D² / (16 × d)</b> dari dasar wajan, dan kedua wajan saling berhadapan tanpa halangan.</li>
       <li>Laptop pemancar menjadi access point lewat Mobile hotspot: SSID yang jelas, password minimal <b>8 karakter</b>, dan band <b>2,4 GHz</b> bila adapter penerima hanya mendukung 2,4 GHz.</li>
       <li>Penerima tersambung dengan benar bila mendapat IP <b>192.168.137.x</b>. IP 169.254.x.x berarti DHCP gagal; <i>No internet</i> berarti pemancar belum membagikan internet.</li>
       <li>Bukti praktik: foto layar Mobile hotspot di laptop pemancar yang menampilkan perangkat terhubung.</li>
@@ -61,6 +59,6 @@
     <button class="btn btn-ghost" id="btn-reset-progress" type="button">Main ulang dari awal</button>
   </div>
 </main>
-<script src="script.js?v=16"></script>
+<script src="script.js?v=17"></script>
 </body>
 </html>
