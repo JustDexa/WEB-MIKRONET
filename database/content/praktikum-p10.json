@@ -1,0 +1,562 @@
+{
+ "judul": "Praktikum Pertemuan 10 · Audit Rancangan, Verifikasi AI, dan Dokumentasi Digital",
+ "sub": "Audit rancangan jaringan kelompok lain dengan rubrik, minta rekomendasi dari layanan AI tanpa data sensitif, buktikan benar-tidaknya setiap rekomendasi, terapkan perbaikan di Packet Tracer, lalu rapikan dokumentasi di Google Drive dan presentasikan dalam 5 slide. Peran: Auditor, Penanya AI, Pemeriksa Fakta, Dokumentator.",
+ "durasi": "± 125 menit",
+ "tanpa_gambar": "Kerjakan di laptop kelompok: Google Drive, layanan AI yang diizinkan sekolah, dan Cisco Packet Tracer.",
+ "tujuan": [
+  "Mengaudit rancangan topologi dan tabel VLSM dengan rubrik efisiensi, keamanan, dan skalabilitas, disertai alasan.",
+  "Menyusun prompt tanpa data sensitif untuk meminta rekomendasi perbaikan dari layanan AI generatif.",
+  "Memverifikasi setiap rekomendasi AI dengan hitung ulang, bahan bacaan, atau uji Packet Tracer, lalu memutuskan diterima atau ditolak.",
+  "Menerapkan dan menguji perbaikan rancangan di Cisco Packet Tracer.",
+  "Menyusun dokumentasi di Google Drive (folder, nama berkas, histori versi, hak akses) dan mempresentasikan hasilnya."
+ ],
+ "alat": [
+  "2 laptop per kelompok dengan Cisco Packet Tracer 8.x dan browser",
+  "Akun belajar.id untuk Google Drive, Google Docs, dan Google Slides",
+  "Layanan AI generatif yang diizinkan sekolah (sesuai ketentuan usia pengguna)",
+  "Berkas rancangan Pertemuan 9 milik kelompok lain, atau rancangan contoh di bawah",
+  "LKPD Pertemuan 10 (lembar evaluasi, lembar verifikasi, ceklis dokumentasi, peer review)"
+ ],
+ "teori": [
+  {
+   "istilah": "Audit jaringan",
+   "arti": "pemeriksaan sistematis terhadap rancangan atau konfigurasi jaringan untuk menilai kesesuaiannya dengan kriteria tertentu."
+  },
+  {
+   "istilah": "Efisiensi alamat IP",
+   "arti": "host dibutuhkan ÷ host tersedia × 100%, dengan host tersedia = 2ⁿ − 2."
+  },
+  {
+   "istilah": "Single point of failure",
+   "arti": "satu perangkat atau jalur yang bila gagal membuat sebagian besar jaringan terputus."
+  },
+  {
+   "istilah": "Skalabilitas",
+   "arti": "kemampuan jaringan berkembang tanpa dirombak total: ada ruang alamat, port cadangan, dan susunan hierarkis."
+  },
+  {
+   "istilah": "Halusinasi AI",
+   "arti": "jawaban AI yang terdengar meyakinkan tetapi tidak sesuai fakta. Karena itu setiap saran AI wajib diverifikasi."
+  },
+  {
+   "istilah": "Histori versi",
+   "arti": "catatan perubahan dokumen yang memperlihatkan siapa mengubah apa dan memungkinkan memulihkan versi lama."
+  },
+  {
+   "istilah": "Hak akses",
+   "arti": "pengaturan kemampuan pengguna terhadap berkas: Pelihat, Pemberi komentar, atau Editor."
+  }
+ ],
+ "topologi": {
+  "gambar": "p10-01.png",
+  "alt": "Rancangan contoh: Internet ke R-Sekolah lewat satu uplink ke SW Inti 24/24 port, lalu ke SW Lab TKJ, SW Lab RPL, SW Kantor, AP WiFi siswa dan tamu, serta Server; kantor, WiFi, dan server berbagi 10.0.3.0/24",
+  "kolom": [
+   "Ruang/segmen",
+   "Kebutuhan host",
+   "Alamat pada rancangan contoh",
+   "Host tersedia"
+  ],
+  "baris": [
+   [
+    "Lab TKJ",
+    "40",
+    "10.0.1.0/24",
+    "254"
+   ],
+   [
+    "Lab RPL",
+    "40",
+    "10.0.2.0/24",
+    "254"
+   ],
+   [
+    "Kantor guru",
+    "25",
+    "10.0.3.0/24 (satu VLAN dengan WiFi dan server)",
+    "254"
+   ],
+   [
+    "WiFi siswa dan tamu",
+    "100",
+    "10.0.3.0/24 (bergabung dengan kantor)",
+    "—"
+   ],
+   [
+    "Server",
+    "6",
+    "10.0.3.0/24 (bergabung dengan kantor)",
+    "—"
+   ]
+  ],
+  "catatan": "Rancangan contoh ini dipakai bila rancangan Pertemuan 9 belum siap. Kelemahannya sengaja disisipkan untuk latihan audit."
+ },
+ "tahap": [
+  {
+   "judul": "Tahap A · Persiapan dan pembagian peran (5 menit)",
+   "langkah": [
+    {
+     "judul": "Tetapkan peran setiap anggota",
+     "isi": "Auditor menilai dengan rubrik, Penanya AI menyusun prompt, Pemeriksa Fakta memverifikasi saran AI, dan Dokumentator mengelola Google Drive. Tulis nama dan peran di identitas LKPD.",
+     "gambar": [],
+     "cek": [
+      "Setiap anggota tahu perannya.",
+      "Kelompok tahu rancangan milik siapa yang akan diaudit."
+     ]
+    },
+    {
+     "judul": "Siapkan folder Drive kelompok",
+     "isi": "Dokumentator membuat folder kelompok di Google Drive dengan lima subfolder berikut. Semua berkas hari ini disimpan di sini.",
+     "gambar": [],
+     "kode_label": "Struktur folder",
+     "kode": "MikroNet_XI-TKJT_Kelompok-X/\n  01-Perencanaan    analisis kebutuhan, topologi, tabel VLSM, RAB dari P9\n  02-Evaluasi       lembar evaluasi, log prompt AI, lembar verifikasi\n  03-Konfigurasi    berkas .pkt, export konfigurasi\n  04-Dokumentasi    foto dan tangkapan layar hasil uji\n  05-Presentasi     Google Slides final"
+    }
+   ]
+  },
+  {
+   "judul": "Tahap B · Audit silang (25 menit)",
+   "langkah": [
+    {
+     "judul": "Tukar rancangan",
+     "isi": "Kelompok A mengaudit rancangan kelompok B, B mengaudit C, dan seterusnya. Buka rancangan kelompok pemilik dengan hak akses Pemberi komentar. Jangan mengaudit rancangan sendiri.",
+     "gambar": [
+      "p10-01.png"
+     ]
+    },
+    {
+     "judul": "Nilai dengan rubrik evaluasi",
+     "isi": "Beri skor 1 (kurang) sampai 4 (sangat baik) untuk setiap indikator di LKPD bagian A. Setiap skor wajib disertai temuan dan alasan.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Aspek",
+       "Indikator"
+      ],
+      "baris": [
+       [
+        "Efisiensi",
+        "Prefix tiap subnet sesuai kebutuhan host (VLSM)"
+       ],
+       [
+        "Efisiensi",
+        "Jumlah dan jenis perangkat sesuai kebutuhan, biaya wajar"
+       ],
+       [
+        "Keamanan",
+        "Segmentasi VLAN per fungsi (siswa, guru, server, tamu)"
+       ],
+       [
+        "Keamanan",
+        "WiFi tamu terisolasi; ada ACL/firewall antarsegmen"
+       ],
+       [
+        "Keamanan",
+        "Tidak ada single point of failure pada bagian penting"
+       ],
+       [
+        "Skalabilitas",
+        "Tersedia ruang alamat dan port cadangan"
+       ],
+       [
+        "Skalabilitas",
+        "Struktur hierarkis (inti, distribusi, akses) mudah dikembangkan"
+       ]
+      ]
+     },
+     "catatan": "Jumlah skor maksimal 7 × 4 = 28."
+    },
+    {
+     "judul": "Hitung efisiensi alamat IP",
+     "isi": "Hitung efisiensi minimal tiga subnet dengan rumus efisiensi = host dibutuhkan ÷ host tersedia × 100%. Host tersedia = 2ⁿ − 2, n = jumlah bit host (32 − prefix).",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Subnet",
+       "Butuh",
+       "Prefix",
+       "Tersedia",
+       "Efisiensi"
+      ],
+      "baris": [
+       [
+        "Kantor guru (rancangan contoh)",
+        "25",
+        "/24",
+        "254",
+        "25 ÷ 254 ≈ 9,8%"
+       ],
+       [
+        "Kantor guru (VLSM)",
+        "25",
+        "/27",
+        "30",
+        "25 ÷ 30 ≈ 83%"
+       ],
+       [
+        "Server (rancangan contoh)",
+        "6",
+        "/24",
+        "254",
+        "6 ÷ 254 ≈ 2,4%"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Tulis temuan sebagai komentar",
+     "isi": "Tulis temuan di LKPD bagian A, lalu tambahkan sebagai komentar di Google Docs milik kelompok pemilik. Kritik rancangannya, bukan orangnya, dan sertakan saran.",
+     "gambar": [],
+     "cek": [
+      "Ketiga aspek sudah dinilai dengan alasan.",
+      "Minimal tiga perhitungan efisiensi selesai.",
+      "Komentar sudah masuk ke dokumen kelompok pemilik."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap C · Analisis dengan AI (20 menit)",
+   "langkah": [
+    {
+     "judul": "Samarkan data sensitif",
+     "isi": "Sebelum menulis prompt, Penanya AI memeriksa deskripsi rancangan. Data berikut tidak boleh dikirim ke layanan AI.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Data asli",
+       "Tulis di prompt sebagai"
+      ],
+      "baris": [
+       [
+        "Password WiFi atau router",
+        "PASSWORD-DISAMARKAN (atau hapus)"
+       ],
+       [
+        "IP publik sekolah",
+        "IP-PUBLIK"
+       ],
+       [
+        "Nama dan NIS siswa, nama guru",
+        "hapus, cukup jumlah host"
+       ],
+       [
+        "Username admin router",
+        "hapus"
+       ],
+       [
+        "Jumlah host, VLAN, prefix, IP privat",
+        "boleh ditulis apa adanya"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Kirim prompt dengan templat",
+     "isi": "Gunakan templat berikut pada layanan AI yang diizinkan sekolah. Minta paling banyak lima rekomendasi beserta alasannya.",
+     "gambar": [],
+     "kode_label": "Templat prompt",
+     "kode": "Peranmu: auditor jaringan untuk sekolah menengah kejuruan.\nKonteks: jaringan SMK dengan kebutuhan Lab TKJ 40 host, Lab RPL 40 host,\nkantor guru 25 host, WiFi siswa 100 host, server 6 host.\nRancangan kami: [tempel deskripsi topologi dan tabel VLSM,\ntanpa password, tanpa IP publik].\nTugas: evaluasi rancangan dari aspek efisiensi alamat IP, keamanan,\ndan skalabilitas. Berikan paling banyak 5 rekomendasi perbaikan.\nFormat: tabel berisi aspek, temuan, rekomendasi, dan alasan.\nTandai bagian yang kamu tidak yakin kebenarannya."
+    },
+    {
+     "judul": "Simpan log prompt dan jawaban",
+     "isi": "Dokumentator menyalin prompt dan jawaban AI apa adanya ke Google Docs bernama misalnya 20261209_Kel3_Log-Prompt-AI_v1 di folder 02-Evaluasi. Catat nama layanan AI dan tanggal pemakaian.",
+     "gambar": [],
+     "cek": [
+      "Prompt tidak memuat password, IP publik, atau data pribadi.",
+      "Log prompt dan jawaban tersimpan di 02-Evaluasi."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap D · Verifikasi rekomendasi AI (20 menit)",
+   "langkah": [
+    {
+     "judul": "Hitung ulang setiap angka",
+     "isi": "Pemeriksa Fakta menghitung ulang semua angka host dan prefix yang disebut AI. Jangan percaya angka hanya karena ditulis dengan yakin.",
+     "gambar": [],
+     "kode_label": "Hitung ulang",
+     "kode": "/26 → n = 32 − 26 = 6 → 2^6 − 2 = 62 host   (bukan 64)\n/27 → n = 5 → 2^5 − 2 = 30 host\n/28 → n = 4 → 2^4 − 2 = 14 host   (tidak cukup untuk 30 host)\n/29 → n = 3 → 2^3 − 2 = 6 host"
+    },
+    {
+     "judul": "Bandingkan dengan sumber tepercaya",
+     "isi": "Cocokkan rekomendasi dengan bahan bacaan, materi Pertemuan 1 sampai 9, atau dokumentasi resmi vendor. Rekomendasi yang mengubah keamanan jaringan, misalnya soal WiFi tamu, harus dibuktikan dengan uji di Packet Tracer.",
+     "gambar": []
+    },
+    {
+     "judul": "Isi lembar verifikasi dan putuskan",
+     "isi": "Isi LKPD bagian B untuk setiap rekomendasi: cara verifikasi, hasil, bukti, dan keputusan (diterima, ditolak, atau perlu diuji). Contoh pengisian:",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Rekomendasi AI",
+       "Cara verifikasi",
+       "Hasil dan bukti",
+       "Keputusan"
+      ],
+      "baris": [
+       [
+        "Kantor guru 25 host memakai /28",
+        "hitung ulang",
+        "salah: /28 hanya 14 host",
+        "ditolak, pakai /27"
+       ],
+       [
+        "Server 6 host memakai /29",
+        "hitung ulang",
+        "benar: 2^3 − 2 = 6",
+        "diterima"
+       ],
+       [
+        "Tamu cukup diberi password berbeda",
+        "uji ping tamu ke server di PT",
+        "salah: ping tetap berhasil bila satu VLAN",
+        "ditolak"
+       ],
+       [
+        "Pisahkan WiFi tamu ke VLAN sendiri dengan ACL",
+        "bahan bacaan + uji PT",
+        "benar: ping tamu ke server gagal, internet tetap jalan",
+        "diterima"
+       ]
+      ]
+     },
+     "cek": [
+      "Setiap rekomendasi punya cara verifikasi dan bukti.",
+      "Minimal satu rekomendasi diuji di Packet Tracer."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap E · Perbaikan dan uji di Packet Tracer (15 menit)",
+   "langkah": [
+    {
+     "judul": "Terapkan perbaikan yang diterima",
+     "isi": "Kelompok pemilik menerapkan rekomendasi yang diterima pada berkas Packet Tracer, misalnya VLAN terpisah untuk tamu, siswa, guru, dan server, alokasi VLSM baru, serta ACL yang memblok tamu ke jaringan internal.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Segmen",
+       "Host",
+       "Prefix",
+       "Alamat jaringan"
+      ],
+      "baris": [
+       [
+        "WiFi siswa (VLAN 40)",
+        "100",
+        "/25",
+        "192.168.20.0"
+       ],
+       [
+        "Lab TKJ (VLAN 10)",
+        "40",
+        "/26",
+        "192.168.20.128"
+       ],
+       [
+        "Lab RPL (VLAN 20)",
+        "40",
+        "/26",
+        "192.168.20.192"
+       ],
+       [
+        "Kantor guru (VLAN 30)",
+        "25",
+        "/27",
+        "192.168.21.0"
+       ],
+       [
+        "Server (VLAN 50)",
+        "6",
+        "/29",
+        "192.168.21.32"
+       ],
+       [
+        "WiFi tamu (VLAN 60)",
+        "sesuai kebutuhan",
+        "dari ruang cadangan",
+        "192.168.21.64 dst."
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Uji hasil perbaikan",
+     "isi": "Uji dari Command Prompt PC di Packet Tracer dan catat hasilnya di LKPD bagian C apa adanya, termasuk yang gagal.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Pengujian",
+       "Hasil yang diharapkan"
+      ],
+      "baris": [
+       [
+        "Ping PC Lab TKJ ke PC kantor (antar-VLAN)",
+        "berhasil lewat gateway"
+       ],
+       [
+        "Ping PC tamu ke server",
+        "gagal (diblokir ACL)"
+       ],
+       [
+        "Ping PC tamu ke server internet simulasi",
+        "berhasil"
+       ],
+       [
+        "Ping PC kantor ke server",
+        "berhasil"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Simpan berkas dengan nama baku",
+     "isi": "Simpan berkas Packet Tracer sebagai 20261209_KelX_Rancangan-Perbaikan_v1.pkt di folder 03-Konfigurasi, dan tangkapan layar hasil uji di folder 04-Dokumentasi.",
+     "gambar": [],
+     "cek": [
+      "Berkas .pkt perbaikan tersimpan di 03-Konfigurasi.",
+      "Tangkapan layar uji ping tersimpan di 04-Dokumentasi."
+     ]
+    }
+   ]
+  },
+  {
+   "judul": "Tahap F · Dokumentasi dan presentasi (40 menit)",
+   "langkah": [
+    {
+     "judul": "Rapikan folder dan nama berkas",
+     "isi": "Dokumentator memeriksa bahwa semua berkas berada di subfolder yang tepat dan memakai format TanggalKelompok_Isi_Versi, misalnya 20261209_Kel3_Evaluasi-Topologi_v2. Ganti nama seperti \"final fix banget\" atau \"Untitled document\".",
+     "gambar": []
+    },
+    {
+     "judul": "Beri nama versi penting",
+     "isi": "Di Google Docs buka File > Histori versi > Beri nama versi saat ini. Beri nama misalnya \"Sebelum audit\" dan \"Final\". Kalau ada bagian yang terhapus, pulihkan dari histori versi.",
+     "gambar": []
+    },
+    {
+     "judul": "Atur hak akses",
+     "isi": "Klik Bagikan pada folder kelompok, lalu atur hak akses sesuai peran. Akses umum tetap Dibatasi.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Pengguna",
+       "Hak akses"
+      ],
+      "baris": [
+       [
+        "Anggota kelompok",
+        "Editor"
+       ],
+       [
+        "Guru dan kelompok reviewer",
+        "Pemberi komentar"
+       ],
+       [
+        "Pihak lain yang hanya perlu membaca",
+        "Pelihat"
+       ],
+       [
+        "Akses umum (siapa saja yang memiliki link)",
+        "Dibatasi, jangan Editor"
+       ]
+      ]
+     },
+     "cek": [
+      "Tidak ada tautan publik yang dapat mengedit.",
+      "Guru bisa memberi komentar."
+     ]
+    },
+    {
+     "judul": "Susun 5 slide bersama",
+     "isi": "Seluruh anggota menyusun presentasi di satu Google Slides yang sama, disimpan di folder 05-Presentasi.",
+     "gambar": [],
+     "tabel": {
+      "kolom": [
+       "Slide",
+       "Isi"
+      ],
+      "baris": [
+       [
+        "1",
+        "Kebutuhan dan rancangan awal (topologi dan tabel VLSM)"
+       ],
+       [
+        "2",
+        "Temuan audit pada tiga aspek beserta skor"
+       ],
+       [
+        "3",
+        "Rekomendasi AI: diterima, ditolak, dan alasannya"
+       ],
+       [
+        "4",
+        "Rancangan perbaikan dan hasil uji di Packet Tracer"
+       ],
+       [
+        "5",
+        "Kesimpulan, keterbatasan, dan rencana pengembangan"
+       ]
+      ]
+     }
+    },
+    {
+     "judul": "Presentasi dan peer review",
+     "isi": "Kelompok terpilih presentasi 4 menit. Kelompok lain mengisi LKPD bagian E: satu hal yang sudah baik, satu saran perbaikan, dan satu pertanyaan.",
+     "gambar": []
+    },
+    {
+     "judul": "Kumpulkan di Mikro-Net",
+     "isi": "Dokumentator mengunggah tautan folder Drive, berkas .pkt perbaikan, dan bukti lainnya ke menu Pengumpulan Pertemuan 10.",
+     "gambar": [],
+     "cek": [
+      "Ceklis dokumentasi LKPD bagian D sudah lengkap.",
+      "Tautan folder dan berkas final sudah diunggah."
+     ]
+    }
+   ]
+  }
+ ],
+ "tantangan": [
+  "Rancang redundansi lapisan inti (dua switch inti dan dua uplink) untuk menghilangkan single point of failure, lalu uji dengan memutus satu link di Packet Tracer.",
+  "Baca grafik lalu lintas harian contoh, tandai pola anomali, dan tulis dugaan penyebabnya seperti cara kerja machine learning pada analitik jaringan.",
+  "Susun panduan singkat (maksimal 1 halaman) \"Aturan Penggunaan AI untuk Teknisi Jaringan Sekolah\"."
+ ],
+ "masalah": [
+  [
+   "Semua ping berhasil sehingga rancangan dianggap sudah baik",
+   "Ping hanya membuktikan konektivitas",
+   "Nilai juga efisiensi alamat, segmentasi keamanan, single point of failure, dan port/alamat cadangan"
+  ],
+  [
+   "Jawaban AI terlalu umum atau tidak sesuai kebutuhan",
+   "Prompt kurang konteks atau tanpa format",
+   "Lengkapi peran, kebutuhan host, tugas, jumlah rekomendasi, dan format tabel"
+  ],
+  [
+   "AI menyebut angka host atau prefix yang berbeda dengan hitunganmu",
+   "Halusinasi atau salah hitung",
+   "Hitung ulang dengan 2ⁿ − 2 dan tulis buktinya di lembar verifikasi"
+  ],
+  [
+   "Prompt terlanjur memuat password atau IP publik",
+   "Lupa menyamarkan data",
+   "Hapus percakapan bila bisa, laporkan ke guru, dan ganti password yang terlanjur terkirim"
+  ],
+  [
+   "PC tamu masih bisa ping server setelah perbaikan",
+   "Tamu masih satu VLAN atau ACL belum dipasang/salah arah",
+   "Periksa VLAN port AP tamu, lalu ACL dan interface tempat ACL dipasang"
+  ],
+  [
+   "Guru tidak bisa membuka folder Drive",
+   "Hak akses belum diberikan",
+   "Bagikan folder ke akun guru sebagai Pemberi komentar"
+  ],
+  [
+   "Tulisan anggota terhapus atau tertimpa",
+   "Mengedit tanpa mode Saran",
+   "Pulihkan dari File > Histori versi, lalu gunakan komentar atau mode Saran"
+  ]
+ ]
+}

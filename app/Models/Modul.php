@@ -199,6 +199,7 @@ final class Modul
         6 => '3 misi: bagi bandwidth, dua jalur ISP, web proxy di Winbox',
         7 => '3 misi: pilih rute terbaik, kabel putus, IP Routes dan OSPF di Winbox',
         8 => '3 misi: antar paket pulang (NAT), buka pintu server (port forwarding), gateway sekolah di Winbox',
+        10 => '3 misi: auditor jaringan, periksa fakta AI, dokumentator Drive',
     ];
 
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
@@ -211,6 +212,7 @@ final class Modul
         6 => 'Panduan web proxy, simple queue dan PCQ, serta load balancing ECMP di MikroTik',
         7 => 'Panduan routing statis, floating static, dan OSPF di tiga router MikroTik',
         8 => 'Panduan internet gateway, NAT, dan port forwarding di MikroTik',
+        10 => 'Panduan audit rancangan, verifikasi saran AI, dan dokumentasi di Google Drive',
     ];
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
@@ -221,6 +223,7 @@ final class Modul
         6 => 'Unggah screenshot proxy, queue, dan route, data kecepatan, serta berkas .rsc',
         7 => 'Unggah screenshot tabel routing, neighbor OSPF, data failover, dan file .rsc',
         8 => 'Unggah data uji NAT, screenshot route, DNS, dan NAT, bukti port forwarding, dan berkas .rsc',
+        10 => 'Unggah hasil audit, log prompt AI dan verifikasinya, berkas .pkt perbaikan, dan tautan folder Drive',
     ];
 
     /** Pertanyaan refleksi (sama untuk semua modul). Skala paham 1-5. */

@@ -1,0 +1,153 @@
+{
+ "judul": "Pengumpulan Praktikum Pertemuan 10",
+ "petunjuk": "Isi hasil audit, verifikasi AI, perbaikan, dan dokumentasi kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "bagian": [
+  {
+   "judul": "A. Identitas kelompok",
+   "butir": [
+    {
+     "id": "kelompok",
+     "jenis": "teks",
+     "label": "Nama kelompok",
+     "petunjuk": "Contoh: Kelompok 3"
+    },
+    {
+     "id": "anggota",
+     "jenis": "paragraf",
+     "label": "Anggota dan peran",
+     "petunjuk": "Auditor, Penanya AI, Pemeriksa Fakta, Dokumentator"
+    },
+    {
+     "id": "diaudit",
+     "jenis": "teks",
+     "label": "Rancangan yang diaudit milik kelompok",
+     "petunjuk": "Contoh: Kelompok 4, atau rancangan contoh"
+    }
+   ]
+  },
+  {
+   "judul": "B. Hasil audit rancangan",
+   "butir": [
+    {
+     "id": "temuan",
+     "jenis": "paragraf",
+     "label": "Temuan utama pada aspek efisiensi, keamanan, dan skalabilitas beserta alasannya",
+     "petunjuk": "Minimal satu temuan per aspek. Contoh: Keamanan · WiFi tamu satu jaringan dengan server · tamu bisa menjangkau server"
+    },
+    {
+     "id": "skor_audit",
+     "jenis": "teks",
+     "label": "Jumlah skor rubrik evaluasi (… / 28)",
+     "petunjuk": "Contoh: 15 / 28"
+    },
+    {
+     "id": "efisiensi",
+     "jenis": "paragraf",
+     "label": "Perhitungan efisiensi alamat IP (minimal tiga subnet)",
+     "petunjuk": "Contoh: Kantor · 25 host · /24 · 254 tersedia · 9,8%"
+    }
+   ]
+  },
+  {
+   "judul": "C. Analisis AI dan verifikasi",
+   "butir": [
+    {
+     "id": "prompt",
+     "jenis": "paragraf",
+     "label": "Prompt yang digunakan (salin lengkap, tanpa data sensitif)"
+    },
+    {
+     "id": "s_log_ai",
+     "jenis": "berkas",
+     "label": "Bukti log prompt dan jawaban AI",
+     "petunjuk": "Tangkapan layar percakapan atau PDF dari dokumen log di folder 02-Evaluasi.",
+     "maks_berkas": 3
+    },
+    {
+     "id": "verifikasi",
+     "jenis": "paragraf",
+     "label": "Rekomendasi AI yang diterima dan ditolak beserta buktinya",
+     "petunjuk": "Contoh: Ditolak · \"/26 = 64 host\" · 2^6 − 2 = 62"
+    }
+   ]
+  },
+  {
+   "judul": "D. Perbaikan dan uji",
+   "butir": [
+    {
+     "id": "f_pkt",
+     "jenis": "berkas",
+     "label": "Berkas .pkt rancangan perbaikan",
+     "petunjuk": "Contoh nama: 20261209_Kel3_Rancangan-Perbaikan_v1.pkt",
+     "maks_berkas": 1
+    },
+    {
+     "id": "uji_tamu",
+     "jenis": "pilihan",
+     "label": "Hasil ping PC tamu ke server setelah perbaikan",
+     "opsi": [
+      "Gagal (tamu sudah terisolasi)",
+      "Masih berhasil (perlu diperbaiki)",
+      "Belum sempat diuji"
+     ]
+    },
+    {
+     "id": "s_uji",
+     "jenis": "berkas",
+     "label": "Screenshot hasil uji ping di Packet Tracer",
+     "petunjuk": "Ping antar-VLAN internal dan ping tamu ke server.",
+     "maks_berkas": 3
+    }
+   ]
+  },
+  {
+   "judul": "E. Dokumentasi dan presentasi",
+   "butir": [
+    {
+     "id": "tautan_drive",
+     "jenis": "teks",
+     "label": "Tautan folder Google Drive kelompok",
+     "petunjuk": "Pastikan guru sudah diberi akses Pemberi komentar."
+    },
+    {
+     "id": "s_drive",
+     "jenis": "berkas",
+     "label": "Screenshot struktur folder Drive dan pengaturan hak akses",
+     "maks_berkas": 2
+    },
+    {
+     "id": "s_slide",
+     "jenis": "berkas",
+     "label": "Bukti presentasi 5 slide (PDF dari Google Slides)",
+     "maks_berkas": 1
+    }
+   ]
+  }
+ ],
+ "rubrik": [
+  {
+   "kriteria": "Audit rancangan: kelemahan pada ketiga aspek dengan alasan teknis dan perhitungan efisiensi benar",
+   "maks": 20
+  },
+  {
+   "kriteria": "Penggunaan AI: prompt jelas, lengkap, tanpa data sensitif, dan log tersimpan",
+   "maks": 15
+  },
+  {
+   "kriteria": "Verifikasi rekomendasi AI: setiap rekomendasi diverifikasi dengan bukti dan keputusan tepat",
+   "maks": 20
+  },
+  {
+   "kriteria": "Perbaikan diterapkan di Packet Tracer dan lolos uji",
+   "maks": 15
+  },
+  {
+   "kriteria": "Dokumentasi Google Drive: struktur folder, penamaan, histori versi, dan hak akses sesuai standar",
+   "maks": 15
+  },
+  {
+   "kriteria": "Presentasi 5 slide runtut, didukung data, dan kerja sama kelompok",
+   "maks": 15
+  }
+ ]
+}
