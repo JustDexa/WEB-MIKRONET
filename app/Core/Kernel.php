@@ -44,11 +44,25 @@ final class Kernel
             self::$jalan = '/';
         }
 
-        Auth::mulaiSesi();
-
         $router = new Router();
         require ROOT . '/app/rute.php';
-        $router->jalankan($_SERVER['REQUEST_METHOD'] ?? 'GET', self::$jalan);
+        $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+        if (Respon::untukApi()) {
+            // REST API memakai token, bukan cookie sesi, jadi aman dibuka dari asal mana pun (CORS) dan tidak memulai sesi.
+            header('Access-Control-Allow-Origin: *');
+            header('Access-Control-Allow-Headers: Authorization, Content-Type');
+            header('Access-Control-Expose-Headers: Location');
+            header('Cache-Control: no-store');
+            if ($method === 'OPTIONS') { // preflight browser
+                $boleh = $router->metodeUntuk(self::$jalan);
+                header('Access-Control-Allow-Methods: ' . implode(', ', array_merge($boleh, ['OPTIONS'])));
+                Respon::kosong($boleh ? 204 : 404);
+            }
+        } else {
+            Auth::mulaiSesi();
+        }
+        $router->jalankan($method, self::$jalan);
     }
 
     private static function pasangPenanganGalat(): void

@@ -1,6 +1,9 @@
 Options -Indexes -MultiViews
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # REST API: teruskan header Authorization (token) ke PHP; sebagian hosting CGI/FastCGI membuangnya.
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
   # Berkas asli (css, js, gambar, game) dilayani langsung; sisanya lewat index.php
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
