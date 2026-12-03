@@ -9,7 +9,7 @@ final class Token
     public static function buat(int $userId, string $perangkat): array
     {
         $token = bin2hex(random_bytes(32));
-        $habis = date('Y-m-d H:i:s', time() + self::MASA_HARI * 3600);
+        $habis = date('Y-m-d H:i:s', time() + self::MASA_HARI * 86400);
         DB::sisip(
             'INSERT INTO api_token (user_id, token_hash, perangkat, dibuat_pada, dipakai_pada, kedaluwarsa_pada) VALUES (?, ?, ?, ?, ?, ?)',
             [$userId, hash('sha256', $token), mb_substr(trim($perangkat), 0, 100) ?: 'Aplikasi', sekarang(), sekarang(), $habis]
