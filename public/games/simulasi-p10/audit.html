@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 1: Auditor Jaringan — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="audit">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 1 dari 3</span>
+    <h1 class="hero-title">Auditor Jaringan</h1>
+    <p class="hero-desc">Rancangan contoh: Lab TKJ 40 host, Lab RPL 40 host, kantor guru 25 host, WiFi siswa dan tamu 100 host, serta server 6 host. Semua ruang memakai /24, dan kantor, WiFi, serta server berbagi 10.0.3.0/24. Nilailah dari aspek <b>efisiensi</b>, <b>keamanan</b>, dan <b>skalabilitas</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Ping berhasil, lalu?</h2>
+    <p class="section-note">Uji ping dari R-Sekolah ke kelima ruang. Setelah itu matikan perangkat satu per satu dan uji lagi untuk melihat akibatnya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_spof">Tentukan bagian yang menjadi single point of failure.</li></ul></div>
+    <div class="toolbar-baris">
+      <label class="sr-only" for="matikan-pilih">Perangkat yang dimatikan</label>
+      <select class="input input-pendek" id="matikan-pilih">
+        <option value="">Semua menyala</option><option value="inti">Matikan SW Inti</option><option value="uplink">Putuskan uplink R-Sekolah–SW Inti</option>
+        <option value="tkj">Matikan SW Lab TKJ</option><option value="ap">Matikan AP WiFi</option><option value="server">Matikan Server</option>
+      </select>
+      <button class="btn btn-primary" id="btn-ping-semua" type="button">Uji ping ke semua ruang</button>
+    </div>
+    <div class="panggung tinggi" id="pg-audit" aria-hidden="true"></div>
+    <p class="section-note" id="audit-info" aria-live="polite"></p>
+    <fieldset class="cek-pilih"><legend>Bagian yang bila gagal membuat kelima ruang terputus:</legend>
+      <label for="spof-inti"><input type="checkbox" id="spof-inti"> SW Inti</label>
+      <label for="spof-uplink"><input type="checkbox" id="spof-uplink"> Uplink R-Sekolah–SW Inti</label>
+      <label for="spof-tkj"><input type="checkbox" id="spof-tkj"> SW Lab TKJ</label>
+      <label for="spof-ap"><input type="checkbox" id="spof-ap"> AP WiFi</label>
+      <label for="spof-server"><input type="checkbox" id="spof-server"> Server</label>
+    </fieldset>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-spof" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-spof" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Kelompokkan temuan audit</h2>
+    <p class="section-note">Seret setiap temuan ke aspek yang tepat. Di HP: ketuk kartunya, lalu ketuk kotak tujuannya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_temuan">Tempatkan kedelapan temuan pada aspeknya.</li></ul></div>
+    <div class="sortir sortir-teks" id="srt-temuan"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-temuan" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-temuan" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Hitung efisiensi, pilih prefix VLSM</h2>
+    <p class="section-note">Efisiensi = host dibutuhkan ÷ host tersedia × 100%, dengan host tersedia = 2<sup>n</sup> − 2. Pilih prefix terkecil yang masih cukup untuk setiap segmen.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m1_vlsm">Pilih prefix VLSM yang paling efisien untuk kelima segmen.</li></ul></div>
+    <div class="tabel-gulir"><table class="tabel-isi">
+      <thead><tr><th>Segmen</th><th>Butuh</th><th>Rancangan contoh</th><th>Prefix VLSM</th><th>Host tersedia</th><th>Efisiensi</th></tr></thead>
+      <tbody id="vlsm-baris"></tbody></table></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-vlsm" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-vlsm" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m1-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m1-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m1-selesai" type="button" disabled>Selesai, lanjut ke Misi 2</button>
+  </div>
+  <p class="syarat" id="syarat-m1" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
