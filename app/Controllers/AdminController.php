@@ -48,6 +48,7 @@ final class AdminController extends Kontroler
         }
         $sandi = sandi_acak(10);
         Pengguna::setSandi((int) $u['id'], $sandi, true);
+        Token::hapusMilik((int) $u['id']);
         flash('sukses', "Password {$u['nama']} direset.\nPassword sementara: $sandi\n(Catat sekarang, karena tidak akan ditampilkan lagi.)");
         Respon::alihkan('/admin/pengguna');
     }
