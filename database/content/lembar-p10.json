@@ -1,0 +1,175 @@
+{
+ "judul": "LKPD Pertemuan 10 · Evaluasi Rancangan, AI, dan Dokumentasi Digital",
+ "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "tujuan": [
+  "Menjelaskan kriteria evaluasi rancangan topologi dari aspek efisiensi, keamanan, dan skalabilitas.",
+  "Mengevaluasi rancangan dan menghitung efisiensi alamat IP.",
+  "Memverifikasi rekomendasi AI dan menerapkan prinsip dokumentasi digital."
+ ],
+ "poin_pg": 4,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Sebuah ruang membutuhkan 25 host. Prefix yang paling efisien adalah …",
+   "opsi": [
+    "/24",
+    "/26",
+    "/27",
+    "/28",
+    "/29"
+   ],
+   "kunci": 2,
+   "bahas": "/27 menyediakan 2⁵ − 2 = 30 host, cukup untuk 25 host dengan sisa paling sedikit. /28 hanya 14 host.",
+   "topik": "Efisiensi alamat IP"
+  },
+  {
+   "id": "pg2",
+   "soal": "Yang dimaksud single point of failure adalah …",
+   "opsi": [
+    "Satu perangkat atau jalur yang bila gagal membuat sebagian besar jaringan terputus",
+    "Router dengan banyak port",
+    "Satu VLAN untuk setiap ruang",
+    "Switch yang memiliki port cadangan",
+    "Link ganda antara dua switch"
+   ],
+   "kunci": 0,
+   "bahas": "Single point of failure adalah titik tunggal yang menjadi tumpuan banyak bagian jaringan, misalnya satu switch inti tanpa cadangan.",
+   "topik": "Keamanan dan ketersediaan"
+  },
+  {
+   "id": "pg3",
+   "soal": "Cara paling tepat mengamankan WiFi tamu di sekolah adalah …",
+   "opsi": [
+    "Memakai password yang panjang saja",
+    "Menggabungkannya dengan VLAN kantor",
+    "Menambah access point",
+    "Memberi IP statis kepada tamu",
+    "Menempatkannya pada VLAN terpisah dengan ACL atau firewall yang memblok akses ke jaringan internal"
+   ],
+   "kunci": 4,
+   "bahas": "Password hanya mengatur siapa yang bisa masuk. Pemisahan jaringan membutuhkan VLAN tersendiri dan ACL/firewall.",
+   "topik": "Keamanan"
+  },
+  {
+   "id": "pg4",
+   "soal": "Skalabilitas jaringan berarti …",
+   "opsi": [
+    "Jaringan berbiaya paling murah",
+    "Kemampuan jaringan berkembang tanpa harus dirombak total",
+    "Jaringan tanpa VLAN",
+    "Jaringan dengan satu router",
+    "Kecepatan internet yang tinggi"
+   ],
+   "kunci": 1,
+   "bahas": "Jaringan yang skalabel masih punya ruang alamat, port cadangan, dan susunan hierarkis sehingga mudah ditambah.",
+   "topik": "Skalabilitas"
+  },
+  {
+   "id": "pg5",
+   "soal": "Data yang tidak boleh dimasukkan ke layanan AI adalah …",
+   "opsi": [
+    "Jumlah host setiap ruang",
+    "Nama VLAN",
+    "Contoh alamat IP privat",
+    "Password router dan IP publik sekolah",
+    "Jenis topologi yang dipakai"
+   ],
+   "kunci": 3,
+   "bahas": "Password dan IP publik adalah data sensitif. Samarkan, misalnya PASSWORD-DISAMARKAN dan IP-PUBLIK.",
+   "topik": "Privasi data"
+  },
+  {
+   "id": "pg6",
+   "soal": "AI menyatakan \"prefix /26 menyediakan 64 host yang dapat dipakai\". Sikap yang tepat adalah …",
+   "opsi": [
+    "Memverifikasi dengan rumus 2ⁿ − 2 sehingga diketahui hanya 62 host",
+    "Langsung menerapkannya",
+    "Mengganti semua subnet menjadi /26",
+    "Menanyakan ulang sampai AI setuju",
+    "Mengabaikan seluruh jawaban AI"
+   ],
+   "kunci": 0,
+   "bahas": "Saran AI diverifikasi dulu. 2⁶ − 2 = 62 karena alamat network dan broadcast tidak bisa dipakai host.",
+   "topik": "Verifikasi AI"
+  },
+  {
+   "id": "pg7",
+   "soal": "Deteksi anomali berbasis machine learning bekerja dengan …",
+   "opsi": [
+    "Memblokir semua lalu lintas",
+    "Mengganti router secara otomatis",
+    "Mempelajari pola lalu lintas normal lalu menandai yang menyimpang",
+    "Menambah bandwidth",
+    "Menghitung subnet"
+   ],
+   "kunci": 2,
+   "bahas": "Model membentuk baseline perilaku normal, lalu menandai perilaku yang jauh menyimpang sebagai anomali.",
+   "topik": "Machine learning"
+  },
+  {
+   "id": "pg8",
+   "soal": "Hak akses Google Drive yang tepat untuk guru penilai yang hanya memberi masukan adalah …",
+   "opsi": [
+    "Pemilik",
+    "Editor",
+    "Siapa saja yang memiliki link dapat mengedit",
+    "Tanpa akses",
+    "Pemberi komentar"
+   ],
+   "kunci": 4,
+   "bahas": "Pemberi komentar dapat memberi masukan tanpa mengubah isi dokumen.",
+   "topik": "Hak akses"
+  },
+  {
+   "id": "pg9",
+   "soal": "Fitur Google Docs untuk melihat siapa yang mengubah dokumen dan memulihkan versi lama adalah …",
+   "opsi": [
+    "Ekspor PDF",
+    "Histori versi",
+    "Hitungan kata",
+    "Pemeriksa ejaan",
+    "Mode layar penuh"
+   ],
+   "kunci": 1,
+   "bahas": "File > Histori versi menampilkan perubahan setiap anggota dan dapat memulihkan versi sebelumnya.",
+   "topik": "Histori versi"
+  },
+  {
+   "id": "pg10",
+   "soal": "Nama berkas yang paling sesuai dengan konvensi dokumentasi adalah …",
+   "opsi": [
+    "laporan fix banget.docx",
+    "final2.docx",
+    "Untitled document",
+    "20261209_Kel3_Evaluasi-Topologi_v2",
+    "tugas jaringan.docx"
+   ],
+   "kunci": 3,
+   "bahas": "Format TanggalKelompok_Isi_Versi memudahkan pencarian, pengurutan, dan pelacakan versi.",
+   "topik": "Penamaan berkas"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Perhatikan rancangan contoh pada bahan bacaan (semua ruang memakai /24; kantor, WiFi siswa dan tamu, serta server berada di 10.0.3.0/24; satu switch inti 24/24 port dengan satu uplink). Tentukan satu kelemahan untuk masing-masing aspek efisiensi, keamanan, dan skalabilitas, lalu berikan rekomendasi perbaikan beserta alasannya.",
+   "kunci": "Efisiensi: semua ruang /24, server 6 host hanya memakai 2,4% alamat; rekomendasi VLSM sesuai kebutuhan. Keamanan: WiFi siswa/tamu, kantor, dan server satu jaringan; rekomendasi VLAN terpisah dan ACL (atau switch inti tunggal sebagai single point of failure dengan rekomendasi redundansi). Skalabilitas: switch inti 24/24 port; rekomendasi switch dengan port cadangan dan struktur hierarkis. Skor: tiap aspek 6 (kelemahan 3, rekomendasi beralasan 3), kerapian argumen 3.",
+   "maks": 21,
+   "topik": "Audit rancangan"
+  },
+  {
+   "id": "u2",
+   "soal": "Hitung efisiensi pemakaian alamat IP untuk kantor guru (25 host) dan server (6 host) pada rancangan contoh (/24) dan pada rancangan VLSM (/27 dan /29). Simpulkan rancangan mana yang lebih efisien.",
+   "kunci": "Rancangan contoh: kantor 25 ÷ 254 × 100% ≈ 9,8%; server 6 ÷ 254 × 100% ≈ 2,4%. VLSM: kantor 25 ÷ 30 × 100% ≈ 83,3%; server 6 ÷ 6 × 100% = 100%. Kesimpulan: rancangan VLSM jauh lebih efisien dan menyisakan ruang alamat untuk pengembangan. Skor: empat perhitungan benar 12 (masing-masing 3), kesimpulan 6.",
+   "maks": 18,
+   "topik": "Efisiensi alamat IP"
+  },
+  {
+   "id": "u3",
+   "soal": "Jelaskan langkah memverifikasi rekomendasi AI sebelum diterapkan pada jaringan sekolah. Berikan satu contoh rekomendasi AI yang harus ditolak beserta buktinya.",
+   "kunci": "Langkah: hitung ulang angka, bandingkan dengan bahan bacaan atau dokumentasi resmi, uji di Packet Tracer, lalu putuskan dan catat bukti. Contoh ditolak: \"/26 menyediakan 64 host\" (bukti 2⁶ − 2 = 62) atau \"tamu cukup diberi password berbeda\" (bukti ping tamu ke server tetap berhasil bila satu VLAN). Skor: langkah runtut 12, contoh dan bukti 9.",
+   "maks": 21,
+   "topik": "Verifikasi AI"
+  }
+ ]
+}

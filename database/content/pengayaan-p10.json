@@ -1,0 +1,88 @@
+{
+ "judul": "Pengayaan Pertemuan 10 · Redundansi, Analitik Lalu Lintas, dan Aturan AI",
+ "petunjuk": "Soal tantangan untuk kamu yang sudah tuntas. Boleh membuka catatan dan materi. Pilihan ganda dinilai otomatis; uraian dinilai gurumu.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Untuk menghilangkan single point of failure di lapisan inti, rancangan yang paling tepat adalah …",
+   "opsi": [
+    "Menambah access point di setiap ruang",
+    "Dua switch inti dengan uplink ganda ke setiap switch distribusi atau akses",
+    "Mengganti kabel UTP dengan kabel yang lebih panjang",
+    "Menggabungkan semua VLAN menjadi satu"
+   ],
+   "kunci": 1,
+   "bahas": "Dua switch inti dan dua jalur membuat jaringan tetap berjalan ketika salah satu perangkat atau link putus.",
+   "topik": "Redundansi"
+  },
+  {
+   "id": "pg2",
+   "soal": "Saat dua switch dihubungkan dengan dua jalur (redundan), protokol yang mencegah loop broadcast adalah …",
+   "opsi": [
+    "DHCP",
+    "NAT",
+    "Spanning Tree Protocol (STP)",
+    "DNS"
+   ],
+   "kunci": 2,
+   "bahas": "STP memblok salah satu jalur sampai jalur utama putus, sehingga tidak terjadi broadcast storm.",
+   "topik": "Redundansi"
+  },
+  {
+   "id": "pg3",
+   "soal": "Grafik lalu lintas satu PC lab menunjukkan lonjakan besar pukul 02.00 setiap malam, padahal lab kosong. Dugaan yang paling masuk akal adalah …",
+   "opsi": [
+    "PC terinfeksi malware atau menjalankan proses yang tidak sah",
+    "Siswa sedang praktikum",
+    "Pembaruan jadwal pelajaran",
+    "Kabel UTP terlalu panjang"
+   ],
+   "kunci": 0,
+   "bahas": "Lalu lintas tinggi di luar pola normal (lab kosong) adalah anomali yang perlu diperiksa, misalnya dengan pemindaian malware.",
+   "topik": "Deteksi anomali"
+  },
+  {
+   "id": "pg4",
+   "soal": "Dalam deteksi anomali, baseline adalah …",
+   "opsi": [
+    "Batas kecepatan internet dari ISP",
+    "Alamat IP gateway",
+    "Daftar password admin",
+    "Gambaran perilaku normal jaringan yang dijadikan pembanding"
+   ],
+   "kunci": 3,
+   "bahas": "Tanpa baseline, sistem tidak tahu mana perilaku yang menyimpang.",
+   "topik": "Machine learning"
+  },
+  {
+   "id": "pg5",
+   "soal": "Aturan yang paling tepat dimasukkan ke panduan penggunaan AI untuk teknisi jaringan sekolah adalah …",
+   "opsi": [
+    "Konfigurasi dari AI boleh langsung ditempel ke router produksi",
+    "Setiap saran AI diuji di lingkungan simulasi dan dicatat sebelum diterapkan",
+    "Password boleh dikirim asal layanannya berbayar",
+    "Penggunaan AI tidak perlu dicantumkan"
+   ],
+   "kunci": 1,
+   "bahas": "Verifikasi di Packet Tracer atau lab, pencatatan, dan tanggung jawab tetap pada teknisi.",
+   "topik": "Etika AI"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Rancang perbaikan lapisan inti rancangan contoh agar tidak lagi memiliki single point of failure. Jelaskan perangkat dan link yang ditambahkan, protokol yang diperlukan, dan cara mengujinya di Packet Tracer.",
+   "kunci": "Dua switch inti (SW Inti 1 dan 2) yang saling terhubung, setiap switch akses/distribusi memiliki uplink ke kedua switch inti, router atau uplink ke router ganda bila memungkinkan; STP aktif untuk mencegah loop. Uji: ping terus-menerus (ping -t) dari PC lab ke server, lalu putus satu link atau matikan satu switch inti; ping sempat terputus sebentar lalu tersambung lagi. Skor: rancangan 10, protokol 5, cara uji 10.",
+   "maks": 25,
+   "topik": "Redundansi"
+  },
+  {
+   "id": "u2",
+   "soal": "Susun panduan singkat \"Aturan Penggunaan AI untuk Teknisi Jaringan Sekolah\" berisi minimal lima aturan beserta alasan setiap aturan.",
+   "kunci": "Contoh: pakai layanan yang diizinkan sekolah; jangan kirim password, IP publik, atau data pribadi; samarkan data; verifikasi setiap angka dan konfigurasi; uji di simulasi sebelum di perangkat nyata; catat prompt, layanan, dan tanggal; keputusan dan tanggung jawab tetap pada teknisi. Skor: lima aturan relevan 15, alasan 10.",
+   "maks": 25,
+   "topik": "Etika AI"
+  }
+ ]
+}

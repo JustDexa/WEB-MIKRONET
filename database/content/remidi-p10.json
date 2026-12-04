@@ -1,0 +1,114 @@
+{
+ "judul": "Remidi Pertemuan 10 · Evaluasi Rancangan, AI, dan Dokumentasi Digital",
+ "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "poin_pg": 10,
+ "pg": [
+  {
+   "id": "pg1",
+   "soal": "Jumlah host yang dapat dipakai pada prefix /27 adalah …",
+   "opsi": [
+    "32",
+    "30",
+    "14",
+    "62"
+   ],
+   "kunci": 1,
+   "bahas": "n = 32 − 27 = 5, jadi 2⁵ − 2 = 30 host.",
+   "topik": "Menghitung host"
+  },
+  {
+   "id": "pg2",
+   "soal": "Ruang server membutuhkan 6 host. Prefix paling efisien adalah …",
+   "opsi": [
+    "/24",
+    "/28",
+    "/30",
+    "/29"
+   ],
+   "kunci": 3,
+   "bahas": "/29 menyediakan 2³ − 2 = 6 host, pas dengan kebutuhan (efisiensi 100%).",
+   "topik": "Efisiensi alamat IP"
+  },
+  {
+   "id": "pg3",
+   "soal": "Lab membutuhkan 40 host dan memakai /24 (254 host). Efisiensinya sekitar …",
+   "opsi": [
+    "16%",
+    "40%",
+    "65%",
+    "100%"
+   ],
+   "kunci": 0,
+   "bahas": "40 ÷ 254 × 100% ≈ 15,7%, dibulatkan sekitar 16%. Dengan /26 efisiensinya naik menjadi sekitar 65%.",
+   "topik": "Efisiensi alamat IP"
+  },
+  {
+   "id": "pg4",
+   "soal": "Pada audit dengan rubrik ceklis, pertanyaan \"Apakah WiFi tamu berada di VLAN terpisah?\" termasuk aspek …",
+   "opsi": [
+    "Efisiensi",
+    "Skalabilitas",
+    "Keamanan",
+    "Biaya"
+   ],
+   "kunci": 2,
+   "bahas": "Pemisahan tamu dari jaringan internal melindungi data dan layanan, jadi termasuk aspek keamanan.",
+   "topik": "Kriteria evaluasi"
+  },
+  {
+   "id": "pg5",
+   "soal": "Switch inti dengan 24 port yang semuanya sudah terpakai merupakan kelemahan aspek …",
+   "opsi": [
+    "Skalabilitas",
+    "Efisiensi",
+    "Privasi",
+    "Kecepatan"
+   ],
+   "kunci": 0,
+   "bahas": "Tanpa port cadangan, ruang baru tidak dapat ditambahkan tanpa mengganti perangkat inti.",
+   "topik": "Skalabilitas"
+  },
+  {
+   "id": "pg6",
+   "soal": "AI menyarankan \"Untuk 30 host gunakan /28\". Kesimpulan yang benar setelah diverifikasi adalah …",
+   "opsi": [
+    "Benar, /28 cukup",
+    "Salah, /28 hanya 14 host; yang tepat /27",
+    "Benar, karena AI dilatih dengan banyak data",
+    "Salah, yang tepat /24"
+   ],
+   "kunci": 1,
+   "bahas": "2⁴ − 2 = 14 host, tidak cukup. /27 menyediakan 30 host.",
+   "topik": "Verifikasi AI"
+  },
+  {
+   "id": "pg7",
+   "soal": "Sebelum mengirim deskripsi rancangan ke layanan AI, password WiFi sebaiknya …",
+   "opsi": [
+    "Ditulis lengkap agar AI paham",
+    "Diganti dengan IP publik",
+    "Disamarkan, misalnya PASSWORD-DISAMARKAN",
+    "Dikirim lewat pesan terpisah"
+   ],
+   "kunci": 2,
+   "bahas": "Data sensitif tidak boleh keluar dari sekolah. AI tidak memerlukan password untuk menilai rancangan.",
+   "topik": "Privasi data"
+  }
+ ],
+ "uraian": [
+  {
+   "id": "u1",
+   "soal": "Sebuah rancangan memakai /24 untuk ruang guru (25 host). Hitung host tersedia dan efisiensinya, lalu tentukan prefix VLSM yang lebih tepat beserta efisiensi barunya. Tuliskan langkah hitungnya.",
+   "kunci": "/24: 2⁸ − 2 = 254 host; efisiensi 25 ÷ 254 × 100% ≈ 9,8%. Prefix tepat /27: 2⁵ − 2 = 30 host; efisiensi 25 ÷ 30 × 100% ≈ 83,3%. Skor: host dan efisiensi /24 (5), prefix /27 (5), efisiensi baru dan langkah (5).",
+   "maks": 15,
+   "topik": "Efisiensi alamat IP"
+  },
+  {
+   "id": "u2",
+   "soal": "AI menulis: \"Tamu cukup diberi password WiFi berbeda agar aman.\" Jelaskan mengapa pernyataan ini keliru dan bagaimana membuktikannya di Packet Tracer.",
+   "kunci": "Password berbeda tidak memisahkan jaringan; tamu yang satu VLAN tetap dapat menjangkau perangkat internal. Bukti: ping dari PC tamu ke server berhasil sebelum VLAN dipisah, dan gagal setelah tamu dipindah ke VLAN sendiri dengan ACL. Skor: alasan 7, cara pembuktian 8.",
+   "maks": 15,
+   "topik": "Verifikasi AI"
+  }
+ ]
+}
