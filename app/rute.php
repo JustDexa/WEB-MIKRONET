@@ -171,3 +171,10 @@ $router->post('/api/v1/modul/{id}/pengumpulan/kirim', [ApiPengumpulanController:
 $router->post('/api/v1/modul/{id}/pengumpulan/berkas', [ApiPengumpulanController::class, 'unggah'], $apiS);
 $router->delete('/api/v1/modul/{id}/pengumpulan/berkas/{berkas}', [ApiPengumpulanController::class, 'hapusBerkas'], $apiS);
 $router->get('/api/v1/berkas/{id}', [ApiPengumpulanController::class, 'berkas'], ['token']);
+$router->get('/api/v1/kelas', [ApiGuruController::class, 'kelas'], $apiG);
+$router->get('/api/v1/kelas/{id}/pengumpulan', [ApiGuruController::class, 'pengumpulan'], $apiG);
+$router->get('/api/v1/soal', [ApiGuruController::class, 'soalDaftar'], $apiG);
+$router->post('/api/v1/soal', [ApiGuruController::class, 'soalTambah'], $apiG);
+$router->get('/api/v1/soal/{id}', [ApiGuruController::class, 'soalLihat'], $apiG);
+$router->put('/api/v1/soal/{id}', [ApiGuruController::class, 'soalUbah'], $apiG);
+$router->delete('/api/v1/soal/{id}', [ApiGuruController::class, 'soalHapus'], $apiG);
