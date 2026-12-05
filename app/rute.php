@@ -165,3 +165,9 @@ $router->get('/api/v1/modul/{id}/materi', [ApiController::class, 'materi'], $api
 $router->get('/api/v1/modul/{id}/bacaan', [ApiController::class, 'bacaan'], $apiS);
 $router->get('/api/v1/modul/{id}/praktikum', [ApiController::class, 'praktikum'], $apiS);
 $router->patch('/api/v1/modul/{id}/praktikum', [ApiController::class, 'praktikumProgres'], $apiS);
+$router->get('/api/v1/modul/{id}/pengumpulan', [ApiPengumpulanController::class, 'tampil'], $apiS);
+$router->put('/api/v1/modul/{id}/pengumpulan', [ApiPengumpulanController::class, 'simpan'], $apiS);
+$router->post('/api/v1/modul/{id}/pengumpulan/kirim', [ApiPengumpulanController::class, 'kirimkan'], $apiS);
+$router->post('/api/v1/modul/{id}/pengumpulan/berkas', [ApiPengumpulanController::class, 'unggah'], $apiS);
+$router->delete('/api/v1/modul/{id}/pengumpulan/berkas/{berkas}', [ApiPengumpulanController::class, 'hapusBerkas'], $apiS);
+$router->get('/api/v1/berkas/{id}', [ApiPengumpulanController::class, 'berkas'], ['token']);
