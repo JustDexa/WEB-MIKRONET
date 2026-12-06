@@ -24,7 +24,6 @@ Merakit antena wajanbolic sesuai perhitungan dan prosedur keselamatan kerja.
 Mengonfigurasi laptop pemancar sebagai hotspot dan laptop penerima sebagai klien.
 Menguji link dengan ipconfig, ping, dan netsh wlan show interfaces pada jarak berbeda.
 Membandingkan data tanpa dan dengan wajan, lalu menganalisis penyebab link yang lemah.', '2026-10-21', 'terbit', 'dish', 'simulasi-p4', '2026-10-20 00:00:00');
-INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Segera hadir', NULL, NULL, NULL, 'terkunci', 'lock', NULL, '2026-09-30 00:00:00');
 INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (5, 'Konfigurasi dan pengujian VLAN pada MikroTik', 'Memisahkan jaringan guru dan siswa dengan VLAN pada satu router MikroTik (bridge VLAN filtering), menghubungkannya lagi lewat inter-VLAN routing dan DHCP per VLAN, lalu menguji dan memperbaiki gangguan sesuai SOP.', 'Menjelaskan konsep VLAN, broadcast domain, tag IEEE 802.1Q, serta perbedaan port access dan trunk.
 Merancang pembagian VLAN dan pengalamatan IP untuk kebutuhan jaringan sekolah.
 Mengonfigurasi bridge VLAN filtering dengan port access dan trunk pada MikroTik.
@@ -55,3 +54,9 @@ Mengidentifikasi kebutuhan perangkat jaringan beserta spesifikasi dan perkiraan 
 Membandingkan beberapa topologi dan memilih arsitektur yang sesuai kebutuhan.
 Merancang topologi hierarkis dan pembagian VLAN untuk kasus yang diberikan.
 Menyusun tabel pengalamatan VLSM yang benar dari blok alamat yang diberikan dan memvalidasinya di Packet Tracer.', '2026-11-30', 'terbit', 'grid', 'simulasi-p9', '2026-11-28 00:00:00');
+INSERT INTO modul (nomor, judul, ringkasan, tujuan, tanggal, status, ikon, game_folder, diperbarui_pada) VALUES (10, 'Evaluasi rancangan topologi, pemanfaatan AI, dan dokumentasi digital', 'Mengaudit rancangan jaringan dari aspek efisiensi, keamanan, dan skalabilitas, memanfaatkan AI generatif secara etis lalu memverifikasi setiap rekomendasinya, kemudian mendokumentasikan rancangan final di Google Drive dan mempresentasikannya.', 'Menjelaskan kriteria evaluasi rancangan topologi dari aspek efisiensi, keamanan, dan skalabilitas beserta indikatornya.
+Mengevaluasi rancangan topologi dan tabel VLSM menggunakan rubrik, serta menentukan kelemahan utamanya disertai alasan.
+Memanfaatkan AI generatif secara etis untuk menganalisis rancangan atau konfigurasi jaringan dan memperoleh rekomendasi perbaikan.
+Memverifikasi rekomendasi AI dengan perhitungan, dokumentasi resmi, dan uji di Packet Tracer, lalu memutuskan rekomendasi yang diterapkan.
+Menyusun dokumentasi digital rancangan final di Google Drive dengan struktur folder, penamaan berkas, dan hak akses yang tepat.
+Mempresentasikan solusi perbaikan rancangan secara kolaboratif menggunakan Google Slides.', '2026-12-07', 'terbit', 'check', 'simulasi-p10', '2026-12-05 00:00:00');

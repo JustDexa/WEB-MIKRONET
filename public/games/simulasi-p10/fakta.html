@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 2: Periksa Fakta AI — Mikronet</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-halaman="fakta">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Mikronet — Beranda simulasi">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#003B7A"/>
+        <circle cx="24" cy="16" r="7" fill="#009BFF"/>
+        <path d="M24 26 C16 26 10 31 8 42 L40 42 C38 31 32 26 24 26 Z" fill="#0B3B7B"/>
+        <circle cx="24" cy="16" r="2.5" fill="#F7B217"/>
+      </svg>
+      Mikronet
+    </a>
+    <div class="progress-pill" title="Kemajuan simulasi">
+      <div class="progress-track"><div class="progress-fill" id="header-progress-bar"></div></div>
+      <span class="progress-label" id="header-progress-text">0%</span>
+    </div>
+  </div>
+</header>
+<main class="page">
+
+  <div class="hero">
+    <span class="misi-no">Misi 2 dari 3</span>
+    <h1 class="hero-title">Periksa Fakta AI</h1>
+    <p class="hero-desc">AI generatif menyusun jawaban dari pola bahasa, jadi bisa <b>keliru dengan nada yakin</b>. Tugasmu: jaga data sensitif, lalu buktikan setiap rekomendasinya sebelum dipakai.</p>
+  </div>
+  <div class="banner-urut" id="banner-urut" hidden></div>
+
+  <div class="card">
+    <h2 class="section-title">Bagian A: Apa yang boleh masuk prompt?</h2>
+    <p class="section-note">Penanya AI menyiapkan deskripsi rancangan. Seret setiap data ke kotak yang tepat.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_privasi">Pisahkan data yang aman dari data yang harus disamarkan.</li></ul></div>
+    <div class="sortir sortir-teks" id="srt-privasi"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-privasi" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-privasi" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian B: Rekomendasi AI, benar atau keliru?</h2>
+    <p class="section-note">Kirim prompt ke asisten AI tiruan, lalu periksa setiap rekomendasinya. Pakai kalkulator host untuk menghitung ulang.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_fakta">Putuskan kelima rekomendasi AI dengan tepat.</li></ul></div>
+    <div class="toolbar-baris"><button class="btn btn-primary" id="btn-kirim-prompt" type="button">Kirim prompt</button></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="kalk">
+      <label class="field-label" for="kalk-prefix">Kalkulator host</label>
+      <select class="input input-pendek mono" id="kalk-prefix"><option>/24</option><option>/25</option><option selected>/26</option><option>/27</option><option>/28</option><option>/29</option><option>/30</option></select>
+      <span class="kalk-hasil mono" id="kalk-hasil" aria-live="polite"></span>
+    </div>
+    <div id="fakta-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-fakta" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-fakta" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian C: Mesin yang belajar pola</h2>
+    <p class="section-note">Sistem machine learning sudah mempelajari pola normal lalu lintas satu PC lab (garis putus-putus). Muat data hari ini, lalu ketuk batang jam yang menyimpang jauh dari pola normalnya.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_anomali">Tandai anomali dan pilih tindakan yang tepat.</li></ul></div>
+    <div class="toolbar-baris"><button class="btn btn-primary" id="btn-muat-grafik" type="button">Muat data lalu lintas</button><span class="legenda"><i class="lg-batang"></i>hari ini <i class="lg-normal"></i>pola normal</span></div>
+    <div class="grafik" id="grafik"></div>
+    <p class="grafik-sumbu">Pukul (data per 2 jam, satuan GB)</p>
+    <div class="field" style="margin-top:12px"><label class="field-label" for="anomali-tindakan">Setelah anomali ditandai, tindakan yang tepat adalah…</label>
+      <select class="input" id="anomali-tindakan"><option value="">— pilih tindakan —</option><option value="0">Mematikan seluruh jaringan sekolah</option><option value="1">Administrator memeriksa PC tersebut dan memindai malware</option><option value="2">Menambah bandwidth internet</option><option value="3">Mengabaikannya karena terjadi malam hari</option></select></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-anomali" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-anomali" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2 class="section-title">Bagian D: Isian singkat</h2>
+    <p class="section-note">Ketik jawaban singkatnya. Huruf besar/kecil tidak berpengaruh.</p>
+    <div class="tugas"><b>Tugas:</b><ul><li data-tugas="m2_isian">Jawab keempat isian dengan benar.</li></ul></div>
+    <div id="isian-soal"></div>
+    <div class="toolbar-baris"><button class="btn btn-success" id="btn-cek-isian" type="button">Periksa</button></div>
+    <ul class="cek-list" id="cek-isian" aria-live="polite"></ul>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="judul-baris"><h2 class="section-title">Kuis 5 soal</h2><span class="score-pill" id="m2-skor">0/5</span></div>
+    <p class="section-note">Klik pilihanmu, lalu tekan <b>Kunci jawaban</b>. Setelah dikunci tidak bisa diganti.</p>
+    <div id="m2-soal"></div>
+  </div>
+
+  <div class="aksi-bawah">
+    <a class="btn btn-ghost" href="index.html">Kembali</a>
+    <button class="btn btn-primary" id="btn-m2-selesai" type="button" disabled>Selesai, lanjut ke Misi 3</button>
+  </div>
+  <p class="syarat" id="syarat-m2" aria-live="polite"></p>
+</main>
+<script src="script.js?v=1"></script>
+</body>
+</html>
