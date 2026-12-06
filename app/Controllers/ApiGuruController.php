@@ -109,7 +109,7 @@ final class ApiGuruController extends ApiKontroler
             $this->galat(409, 'Kuis yang dituju sudah dikerjakan siswa, jadi soal baru tidak bisa ditambahkan ke sana.');
         }
         $id = Kuis::tambahSoal($d);
-        $this->kirim($this->soalJson(Kuis::soalById($id)));
+        $this->dibuat($this->soalJson(Kuis::soalById($id)), 'api/v1/soal/' . $id);
     }
 
     /** PUT /api/v1/soal/{id} — ganti seluruh isi soal. */
