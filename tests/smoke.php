@@ -488,6 +488,122 @@ cek('simulasi yang tidak dipakai bisa dihapus admin', !is_dir(__DIR__ . '/../pub
 $ad->req('POST', '/kelola/simulasi/simulasi-p1/hapus', ['post' => http_build_query(['_csrf' => $ad->tokenTerakhir])]);
 cek('simulasi yang masih dipakai modul tidak bisa dihapus', is_dir(__DIR__ . '/../public/games/simulasi-p1'));
 
+echo "== REST API (/api/v1) ==\n";
+/** Panggil REST API dengan token Bearer (tanpa cookie). $isi: array = JSON, atau ['multipart' => [...]] untuk unggah berkas. */
+function api(string $method, string $path, ?string $token = null, ?array $isi = null, array $header = []): array
+{
+    global $base;
+    $ch = curl_init($base . $path);
+    $h = array_merge($header, $token ? ['Authorization: Bearer ' . $token] : []);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_CUSTOMREQUEST => $method, CURLOPT_TIMEOUT => 30]);
+    if (isset($isi['multipart'])) {
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $isi['multipart']);
+    } elseif ($isi !== null) {
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($isi)); $h[] = 'Content-Type: application/json';
+    }
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $h);
+    $r = (string) curl_exec($ch); $kode = curl_getinfo($ch, CURLINFO_HTTP_CODE); $hs = curl_getinfo($ch, CURLINFO_HEADER_SIZE); curl_close($ch);
+    $head = substr($r, 0, $hs); $badan = substr($r, $hs);
+    return ['kode' => $kode, 'head' => $head, 'isi' => $badan, 'j' => json_decode($badan, true) ?? [],
+        'tipe' => preg_match('/^Content-Type:\s*([^\r\n;]+)/mi', $head, $m) ? trim($m[1]) : ''];
+}
+$r = api('GET', '/api/v1'); cek('API: GET /api/v1 menjelaskan API (JSON)', $r['kode'] === 200 && $r['tipe'] === 'application/json' && ($r['j']['data']['versi'] ?? '') === '1');
+$r = api('GET', '/api/v1/modul'); cek('API: tanpa token -> 401 JSON + WWW-Authenticate', $r['kode'] === 401 && ($r['j']['ok'] ?? true) === false && stripos($r['head'], 'WWW-Authenticate: Bearer') !== false);
+$r = api('GET', '/api/v1/modul', str_repeat('a', 64)); cek('API: token palsu -> 401', $r['kode'] === 401);
+$r = api('POST', '/api/v1/token', null, ['email' => 'siswa1@mikronet.test', 'password' => 'salah']); cek('API: login salah -> 401', $r['kode'] === 401);
+$r = api('POST', '/api/v1/token', null, ['email' => '']); cek('API: login tanpa isian -> 422 beserta rincian', $r['kode'] === 422 && isset($r['j']['galat']['email'], $r['j']['galat']['password']));
+$r = api('POST', '/api/v1/token', null, ['email' => 'siswa1@mikronet.test', 'password' => 'Siswa12345', 'perangkat' => 'HP uji']);
+$tS = $r['j']['data']['token'] ?? '';
+cek('API: login siswa -> 201 + token 64 heksadesimal', $r['kode'] === 201 && preg_match('/^[a-f0-9]{64}$/', $tS) === 1 && ($r['j']['data']['pengguna']['peran'] ?? '') === 'siswa', $r['isi']);
+cek('API: token tidak membuat cookie sesi', stripos($r['head'], 'Set-Cookie') === false);
+$r = api('GET', '/api/v1/saya', $tS); cek('API: GET /saya memuat kelas siswa, tanpa hash sandi', $r['kode'] === 200 && ($r['j']['data']['kelas']['id'] ?? 0) > 0 && !str_contains($r['isi'], 'password'));
+$r = api('GET', '/api/v1/modul', $tS); cek('API: GET /modul memuat 10 modul terbit beserta persen kemajuan', $r['kode'] === 200 && count(array_filter($r['j']['data'] ?? [], fn($m) => $m['status'] === 'terbit' && is_int($m['persen']))) === 10, $r['isi']);
+$r = api('GET', '/api/v1/modul/9', $tS); cek('API: GET /modul/9 memuat tujuan dan 6 langkah', $r['kode'] === 200 && count($r['j']['data']['langkah'] ?? []) === 6 && count($r['j']['data']['tujuan'] ?? []) >= 3);
+$r = api('GET', '/api/v1/modul/999', $tS); cek('API: modul tidak ada -> 404 JSON', $r['kode'] === 404 && $r['tipe'] === 'application/json');
+$r = api('GET', '/api/v1/modul/9/materi', $tS); cek('API: slide materi P9 (PDF)', $r['kode'] === 200 && $r['tipe'] === 'application/pdf' && md5($r['isi']) === md5_file(__DIR__ . '/../database/content/materi-p9.pdf'));
+$r = api('GET', '/api/v1/modul/9/bacaan', $tS); cek('API: bahan bacaan P9 (PDF)', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
+$r = api('GET', '/api/v1/modul/9/pengumpulan', $tS); cek('API: langkah masih terkunci (LANGKAH_URUT=1) -> 403', $r['kode'] === 403, (string) $r['kode']);
+$r = api('DELETE', '/api/v1/modul/9', $tS); cek('API: metode salah -> 405 + header Allow', $r['kode'] === 405 && preg_match('/^Allow: GET, HEAD/mi', $r['head']) === 1);
+$r = api('OPTIONS', '/api/v1/modul/9/pengumpulan'); cek('API: preflight CORS OPTIONS -> 204', $r['kode'] === 204 && stripos($r['head'], 'Access-Control-Allow-Methods: GET, PUT') !== false && stripos($r['head'], 'Access-Control-Allow-Origin: *') !== false);
+$r = api('GET', '/api/v1/soal', $tS); cek('API: siswa tidak boleh ke bank soal (403)', $r['kode'] === 403);
+
+$envApi = dirname(__DIR__) . '/.env'; $envApiAsli = (string) file_get_contents($envApi);
+file_put_contents($envApi, preg_replace('/^LANGKAH_URUT=.*$/m', '', $envApiAsli) . "\nLANGKAH_URUT=0\n");
+$r = api('GET', '/api/v1/modul/9/praktikum', $tS);
+$pk = $r['j']['data'] ?? [];
+cek('API: praktikum P9 dengan URL gambar lengkap', $r['kode'] === 200 && ($pk['kemajuan']['total'] ?? 0) === 19 && str_starts_with((string) ($pk['topologi']['gambar'] ?? ''), 'http') && str_ends_with((string) $pk['topologi']['gambar'], '/assets/praktikum/p9/p9-01.png'));
+$r = api('PATCH', '/api/v1/modul/9/praktikum', $tS, ['langkah' => 5]); cek('API: PATCH kemajuan praktikum', $r['kode'] === 200 && ($r['j']['data']['langkah'] ?? 0) === 5);
+$r = api('PATCH', '/api/v1/modul/9/praktikum', $tS, ['langkah' => 2]); cek('API: kemajuan praktikum tidak mundur', ($r['j']['data']['langkah'] ?? 0) === 5);
+$r = api('PATCH', '/api/v1/modul/9/praktikum', $tS, ['selesai' => true]); cek('API: belum sampai langkah terakhir -> 422', $r['kode'] === 422);
+$r = api('PATCH', '/api/v1/modul/9/praktikum', $tS, ['langkah' => 19, 'selesai' => true]); cek('API: praktikum selesai', $r['kode'] === 200 && ($r['j']['data']['selesai'] ?? false) === true);
+
+$r = api('GET', '/api/v1/modul/9/pengumpulan', $tS);
+$form = $r['j']['data'] ?? [];
+cek('API: GET pengumpulan P9 (butir, jenis berkas, status belum)', $r['kode'] === 200 && ($form['status'] ?? '') === 'belum' && in_array('pkt', $form['jenis_berkas'] ?? [], true) && count($form['bagian'] ?? []) >= 3);
+$jawab = []; $butirBerkas = [];
+foreach ($form['bagian'] ?? [] as $bg) {
+    foreach ($bg['butir'] as $bt) {
+        if ($bt['jenis'] === 'berkas') { if ($bt['wajib']) { $butirBerkas[] = $bt['id']; } continue; }
+        $jawab[$bt['id']] = $bt['jenis'] === 'pilihan' ? $bt['opsi'][0] : 'Isian lewat aplikasi mobile';
+    }
+}
+$r = api('PUT', '/api/v1/modul/9/pengumpulan', $tS, ['jawaban' => ['tidak_ada' => 'x']]); cek('API: PUT dengan id butir asing -> 422', $r['kode'] === 422 && in_array('tidak_ada', $r['j']['galat']['jawaban'] ?? [], true));
+$r = api('PUT', '/api/v1/modul/9/pengumpulan', $tS, ['jawaban' => $jawab]); cek('API: PUT isian pengumpulan tersimpan', $r['kode'] === 200 && ($r['j']['data']['status'] ?? '') === 'draf' && str_contains($r['isi'], 'Isian lewat aplikasi mobile'));
+$r = api('POST', '/api/v1/modul/9/pengumpulan/kirim', $tS); cek('API: kirim sebelum foto lengkap -> 422 beserta daftar kurang', $r['kode'] === 422 && count($r['j']['galat']['kurang'] ?? []) === count($butirBerkas), $r['isi']);
+$tmpApi = tempnam(sys_get_temp_dir(), 'api'); file_put_contents($tmpApi, $png);
+$r = api('POST', '/api/v1/modul/9/pengumpulan/berkas', $tS, ['multipart' => ['butir' => $butirBerkas[0], 'berkas' => new CURLFile($tmpApi, 'image/png', 'bukti.png')]]);
+$idBerkas = (int) ($r['j']['data']['id'] ?? 0);
+cek('API: unggah foto -> 201 + Location', $r['kode'] === 201 && $idBerkas > 0 && preg_match('#^Location: http\S+/api/v1/berkas/' . $idBerkas . '\s*$#mi', $r['head']) === 1, $r['isi']);
+file_put_contents($tmpApi, 'bukan gambar');
+$r = api('POST', '/api/v1/modul/9/pengumpulan/berkas', $tS, ['multipart' => ['butir' => $butirBerkas[0], 'berkas' => new CURLFile($tmpApi, 'image/png', 'palsu.png')]]);
+cek('API: berkas palsu (isi bukan PNG) -> 422', $r['kode'] === 422);
+$r = api('GET', '/api/v1/berkas/' . $idBerkas, $tS); cek('API: pemilik bisa mengunduh fotonya', $r['kode'] === 200 && $r['tipe'] === 'image/png' && $r['isi'] === $png);
+$r = api('DELETE', '/api/v1/modul/9/pengumpulan/berkas/' . $idBerkas, $tS); cek('API: DELETE berkas -> 204', $r['kode'] === 204 && $r['isi'] === '');
+$r = api('GET', '/api/v1/berkas/' . $idBerkas, $tS); cek('API: berkas terhapus -> 404', $r['kode'] === 404);
+file_put_contents($tmpApi, $png);
+foreach ($butirBerkas as $bt) {
+    $r = api('POST', '/api/v1/modul/9/pengumpulan/berkas', $tS, ['multipart' => ['butir' => $bt, 'berkas' => new CURLFile($tmpApi, 'image/png', "$bt.png")]]);
+    $idBerkas = (int) ($r['j']['data']['id'] ?? $idBerkas);
+}
+unlink($tmpApi);
+$r = api('POST', '/api/v1/modul/9/pengumpulan/kirim', $tS); cek('API: pengumpulan lengkap terkirim', $r['kode'] === 200 && ($r['j']['data']['status'] ?? '') === 'dikumpulkan');
+$r = api('PUT', '/api/v1/modul/9/pengumpulan', $tS, ['jawaban' => $jawab]); cek('API: sesudah dikirim, isian dikunci (409)', $r['kode'] === 409);
+cek('API: hasil kiriman lewat API tampil di web siswa', str_contains($a->get('/modul/9/lkpd')['isi'], 'Isian lewat aplikasi mobile'));
+file_put_contents($envApi, $envApiAsli);
+
+$r = api('POST', '/api/v1/token', null, ['email' => 'guru1@mikronet.test', 'password' => 'Guru12345', 'perangkat' => 'Tablet guru']);
+$tG = $r['j']['data']['token'] ?? ''; cek('API: login guru -> 201', $r['kode'] === 201 && $tG !== '');
+$r = api('GET', '/api/v1/kelas', $tG); $kelasApi = $r['j']['data'] ?? [];
+cek('API: guru melihat kelas yang diajar', $r['kode'] === 200 && count($kelasApi) >= 1 && isset($kelasApi[0]['kode'], $kelasApi[0]['jumlah_siswa']));
+$r = api('GET', '/api/v1/kelas/' . $kelasApi[0]['id'] . '/pengumpulan?modul=9', $tG);
+$baris = array_values(array_filter($r['j']['data']['siswa'] ?? [], fn($x) => $x['siswa']['nis'] === '2025001'));
+cek('API: rekap pengumpulan kelas memuat foto siswa', $r['kode'] === 200 && ($baris[0]['status'] ?? '') === 'dikumpulkan' && count($baris[0]['berkas'] ?? []) === count($butirBerkas));
+$r = api('GET', '/api/v1/kelas/' . $kelasApi[0]['id'] . '/pengumpulan', $tG); cek('API: rekap tanpa ?modul -> 422', $r['kode'] === 422);
+$r = api('GET', '/api/v1/kelas/99999/pengumpulan?modul=9', $tG); cek('API: kelas orang lain -> 404', $r['kode'] === 404);
+$r = api('GET', '/api/v1/berkas/' . $idBerkas, $tG); cek('API: guru pengampu bisa membuka foto siswa', $r['kode'] === 200 && $r['tipe'] === 'image/png');
+$lain = new Klien($base);
+$lain->kirim('/daftar', ['nama' => 'Citra Lestari', 'nis' => '2025190', 'email' => 'citra.api@contoh.id', 'password' => 'rahasia123', 'password2' => 'rahasia123', 'kode' => 'TKJ1-7K2Q'], '/daftar');
+$r = api('POST', '/api/v1/token', null, ['email' => 'citra.api@contoh.id', 'password' => 'rahasia123']); $tLain = $r['j']['data']['token'] ?? '';
+$r = api('GET', '/api/v1/berkas/' . $idBerkas, $tLain); cek('API: siswa lain sekelas tidak bisa membuka foto (404)', $tLain !== '' && $r['kode'] === 404, $tLain === '' ? 'login siswa lain gagal' : (string) $r['kode']);
+
+$r = api('GET', '/api/v1/soal?modul=1', $tG); $jumlahM1 = count($r['j']['data'] ?? []);
+cek('API: GET /soal?modul=1 (bank soal Modul 1)', $r['kode'] === 200 && $jumlahM1 > 0 && !array_filter($r['j']['data'], fn($x) => $x['modul_nomor'] !== 1));
+$r = api('POST', '/api/v1/soal', $tG, ['teks' => 'Soal uji API', 'modul_nomor' => 1, 'opsi' => ['A', 'A'], 'kunci' => 0]);
+cek('API: POST soal tidak valid -> 422 beserta alasan', $r['kode'] === 422 && count($r['j']['galat']['soal'] ?? []) >= 1);
+$r = api('POST', '/api/v1/soal', $tG, ['teks' => 'Perangkat yang meneruskan paket antarjaringan berbeda adalah ...', 'modul_nomor' => 1, 'opsi' => ['Hub', 'Router', 'Repeater', 'Kabel'], 'kunci' => 'B', 'untuk' => 'post']);
+$idSoal = (int) ($r['j']['data']['id'] ?? 0);
+cek('API: POST soal -> 201 + Location, kunci huruf jadi indeks', $r['kode'] === 201 && $idSoal > 0 && ($r['j']['data']['kunci'] ?? -1) === 1 && preg_match('#^Location: \S+/api/v1/soal/' . $idSoal . '\s*$#mi', $r['head']) === 1, $r['isi']);
+$r = api('PUT', '/api/v1/soal/' . $idSoal, $tG, ['teks' => 'Perangkat lapisan 3 yang meneruskan paket antarjaringan adalah ...', 'modul_nomor' => 1, 'opsi' => ['Hub', 'Router', 'Switch'], 'kunci' => 1, 'untuk' => 'post']);
+cek('API: PUT soal mengganti isi', $r['kode'] === 200 && count($r['j']['data']['opsi'] ?? []) === 3 && str_contains($r['j']['data']['teks'] ?? '', 'lapisan 3'));
+$r = api('GET', '/api/v1/soal/' . $idSoal, $tG); cek('API: GET soal hasil ubahan', $r['kode'] === 200 && ($r['j']['data']['untuk'] ?? '') === 'post');
+cek('API: soal dari API tampil di halaman Kelola Kuis', str_contains($g->get('/kelola/kuis')['isi'], 'Perangkat lapisan 3 yang meneruskan paket'));
+$r = api('DELETE', '/api/v1/soal/' . $idSoal, $tG); cek('API: DELETE soal -> 204', $r['kode'] === 204);
+$r = api('GET', '/api/v1/soal/' . $idSoal, $tG); cek('API: soal terhapus -> 404', $r['kode'] === 404);
+cek('API: jumlah soal Modul 1 kembali seperti semula', count(api('GET', '/api/v1/soal?modul=1', $tG)['j']['data'] ?? []) === $jumlahM1);
+
+$r = api('DELETE', '/api/v1/token', $tS); cek('API: DELETE /token (keluar) -> 204', $r['kode'] === 204);
+$r = api('GET', '/api/v1/saya', $tS); cek('API: token yang sudah dicabut ditolak (401)', $r['kode'] === 401);
+$r = api('GET', '/api/v1/saya', $tG); cek('API: token guru tetap berlaku', $r['kode'] === 200);
 echo "== Pretest & post-test ==\n";
 // Jalur database untuk menguji pengatur waktu (opsional). Beri sebagai argumen ke-2 atau lewat DB_SQLITE.
 $jalurDb = $argv[2] ?? getenv('DB_SQLITE') ?: '';
