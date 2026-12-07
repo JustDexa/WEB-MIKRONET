@@ -604,6 +604,7 @@ cek('API: jumlah soal Modul 1 kembali seperti semula', count(api('GET', '/api/v1
 $r = api('DELETE', '/api/v1/token', $tS); cek('API: DELETE /token (keluar) -> 204', $r['kode'] === 204);
 $r = api('GET', '/api/v1/saya', $tS); cek('API: token yang sudah dicabut ditolak (401)', $r['kode'] === 401);
 $r = api('GET', '/api/v1/saya', $tG); cek('API: token guru tetap berlaku', $r['kode'] === 200);
+
 echo "== Pretest & post-test ==\n";
 // Jalur database untuk menguji pengatur waktu (opsional). Beri sebagai argumen ke-2 atau lewat DB_SQLITE.
 $jalurDb = $argv[2] ?? getenv('DB_SQLITE') ?: '';
@@ -1193,6 +1194,17 @@ foreach ([2, 3, 4, 5, 6, 7, 8, 9, 10] as $n) {
     $okKunci = is_array($d) && count($d['pg']) >= 3 && count($d['pg']) <= 10 && !array_filter($d['pg'], fn($s) => !isset($s['opsi'][$s['kunci']]) || ($s['topik'] ?? '') === '');
     cek("berkas diagnostik-p$n.json sah (3-10 soal, kunci dan topik ada)", $okKunci);
 }
+
+echo "== Game simulasi: lima teknik RPS DMI ==\n";
+// Setiap game memuat navigasi halaman, objek beranimasi, kuis PG, seret-lepas (dragstart), dan kuis isian singkat (isian-baris), tanpa sumber daring.
+for ($n = 1; $n <= 10; $n++) {
+    $dir = __DIR__ . "/../public/games/simulasi-p$n";
+    $js = (string) @file_get_contents("$dir/script.js");
+    $html = implode('', array_map('file_get_contents', glob("$dir/*.html") ?: []));
+    cek("game P$n: seret-lepas, isian singkat, kuis PG, tanpa CDN", str_contains($js, 'dragstart') && str_contains($js . $html, 'isian-baris')
+        && str_contains($js . $html, 'opsi-btn') && !preg_match('#<(link|script)[^>]+(src|href)="https?://#i', $html) && count(glob("$dir/*.html") ?: []) >= 5);
+}
+
 echo "== Berkas internal tidak bocor ==\n";
 foreach (['/.env', '/app/rute.php', '/database/schema.sql', '/storage/logs/app.log', '/public/index.php'] as $p) {
     $r = $tamu->get($p);
