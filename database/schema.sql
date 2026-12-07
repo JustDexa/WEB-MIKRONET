@@ -310,3 +310,17 @@ CREATE TABLE diagnostik_jawaban (
   FOREIGN KEY (siswa_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_diagnostik_modul_siswa ON diagnostik_jawaban (modul_id, siswa_id);
+
+-- Token akses REST API (aplikasi mobile). Hanya hash SHA-256 yang disimpan; token asli dikirim sekali saat login.
+CREATE TABLE api_token (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  perangkat VARCHAR(100) NOT NULL DEFAULT 'Aplikasi',     -- nama perangkat yang dikirim aplikasi, mis. "HP Andi"
+  dibuat_pada DATETIME NOT NULL,
+  dipakai_pada DATETIME NOT NULL,
+  kedaluwarsa_pada DATETIME NOT NULL,                     -- 30 hari setelah dibuat
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE UNIQUE INDEX ux_api_token_hash ON api_token (token_hash);
+CREATE INDEX ix_api_token_user ON api_token (user_id);

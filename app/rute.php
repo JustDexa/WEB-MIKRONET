@@ -149,3 +149,32 @@ $router->post('/admin/pengguna/{id}/siswa', [AdminController::class, 'ubahSiswa'
 $router->get('/admin/kelas', [AdminController::class, 'kelas'], $a);
 $router->post('/kelola/simulasi', [KontenController::class, 'unggahSimulasi'], $ap);
 $router->post('/kelola/simulasi/{folder}/hapus', [KontenController::class, 'hapusSimulasi'], $ap);
+
+// --- REST API v1 (aplikasi mobile & integrasi) ---
+// Otentikasi dengan token: POST /api/v1/token, lalu header "Authorization: Bearer <token>". Tanpa cookie, tanpa CSRF.
+// Balasan selalu JSON. Rincian setiap alamat ada di docs/API.md.
+$apiS = ['token', 'peran:siswa'];
+$apiG = ['token', 'peran:guru,admin'];
+$router->get('/api/v1', [ApiController::class, 'info']);
+$router->post('/api/v1/token', [ApiController::class, 'buatToken']);
+$router->delete('/api/v1/token', [ApiController::class, 'hapusToken'], ['token']);
+$router->get('/api/v1/saya', [ApiController::class, 'saya'], ['token']);
+$router->get('/api/v1/modul', [ApiController::class, 'daftarModul'], $apiS);
+$router->get('/api/v1/modul/{id}', [ApiController::class, 'detailModul'], $apiS);
+$router->get('/api/v1/modul/{id}/materi', [ApiController::class, 'materi'], $apiS);
+$router->get('/api/v1/modul/{id}/bacaan', [ApiController::class, 'bacaan'], $apiS);
+$router->get('/api/v1/modul/{id}/praktikum', [ApiController::class, 'praktikum'], $apiS);
+$router->patch('/api/v1/modul/{id}/praktikum', [ApiController::class, 'praktikumProgres'], $apiS);
+$router->get('/api/v1/modul/{id}/pengumpulan', [ApiPengumpulanController::class, 'tampil'], $apiS);
+$router->put('/api/v1/modul/{id}/pengumpulan', [ApiPengumpulanController::class, 'simpan'], $apiS);
+$router->post('/api/v1/modul/{id}/pengumpulan/kirim', [ApiPengumpulanController::class, 'kirimkan'], $apiS);
+$router->post('/api/v1/modul/{id}/pengumpulan/berkas', [ApiPengumpulanController::class, 'unggah'], $apiS);
+$router->delete('/api/v1/modul/{id}/pengumpulan/berkas/{berkas}', [ApiPengumpulanController::class, 'hapusBerkas'], $apiS);
+$router->get('/api/v1/berkas/{id}', [ApiPengumpulanController::class, 'berkas'], ['token']);
+$router->get('/api/v1/kelas', [ApiGuruController::class, 'kelas'], $apiG);
+$router->get('/api/v1/kelas/{id}/pengumpulan', [ApiGuruController::class, 'pengumpulan'], $apiG);
+$router->get('/api/v1/soal', [ApiGuruController::class, 'soalDaftar'], $apiG);
+$router->post('/api/v1/soal', [ApiGuruController::class, 'soalTambah'], $apiG);
+$router->get('/api/v1/soal/{id}', [ApiGuruController::class, 'soalLihat'], $apiG);
+$router->put('/api/v1/soal/{id}', [ApiGuruController::class, 'soalUbah'], $apiG);
+$router->delete('/api/v1/soal/{id}', [ApiGuruController::class, 'soalHapus'], $apiG);

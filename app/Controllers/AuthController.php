@@ -3,7 +3,7 @@
 final class AuthController extends Kontroler
 {
     private const BATAS_GAGAL = 5;      // percobaan gagal
-    private const JENDELA_MENIT = 15;   // dalam rentang waktu ini
+    public const JENDELA_MENIT = 15;    // dalam rentang waktu ini
 
     public function landing(array $p): void
     {
@@ -34,15 +34,29 @@ final class AuthController extends Kontroler
     public function masuk(array $p): void
     {
         $email = strtolower($this->teks('email', 190));
-        $sandi = (string) ($_POST['password'] ?? '');
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
         simpan_lama(['email' => $email]);
+        [$u, $galat] = self::periksaMasuk($email, (string) ($_POST['password'] ?? ''), $_SERVER['REMOTE_ADDR'] ?? '0');
+        if (!$u) {
+            flash('galat', $galat);
+            Respon::alihkan('/masuk');
+        }
+        hapus_lama();
+        Auth::masuk((int) $u['id']);
+        Respon::alihkan(Auth::beranda($u));
+    }
 
+    /**
+     * Periksa email + sandi dengan pembatas percobaan (dipakai halaman masuk dan REST API).
+     * Mengembalikan [pengguna, null] bila benar, atau [null, pesan galat]. $terbatas bernilai true bila terkena batas percobaan.
+     */
+    public static function periksaMasuk(string $email, string $sandi, string $ip, bool &$terbatas = false): array
+    {
+        $email = strtolower(trim($email));
         $batas = date('Y-m-d H:i:s', time() - self::JENDELA_MENIT * 60);
         $gagal = (int) DB::nilai('SELECT COUNT(*) FROM login_percobaan WHERE (email = ? OR ip = ?) AND dibuat_pada > ?', [$email, $ip, $batas]);
         if ($gagal >= self::BATAS_GAGAL * 3 || (int) DB::nilai('SELECT COUNT(*) FROM login_percobaan WHERE email = ? AND dibuat_pada > ?', [$email, $batas]) >= self::BATAS_GAGAL) {
-            flash('galat', 'Terlalu banyak percobaan gagal. Coba lagi dalam ' . self::JENDELA_MENIT . ' menit.');
-            Respon::alihkan('/masuk');
+            $terbatas = true;
+            return [null, 'Terlalu banyak percobaan gagal. Coba lagi dalam ' . self::JENDELA_MENIT . ' menit.'];
         }
 
         $u = Pengguna::byEmail($email);
@@ -51,17 +65,14 @@ final class AuthController extends Kontroler
         $benar = password_verify($sandi, $hash) && $u && (int) $u['aktif'] === 1;
         if (!$benar) {
             DB::jalankan('INSERT INTO login_percobaan (email, ip, dibuat_pada) VALUES (?, ?, ?)', [$email, $ip, sekarang()]);
-            flash('galat', 'Email atau password salah.');
-            Respon::alihkan('/masuk');
+            return [null, 'Email atau password salah.'];
         }
         DB::jalankan('DELETE FROM login_percobaan WHERE email = ?', [$email]);
         DB::jalankan('DELETE FROM login_percobaan WHERE dibuat_pada < ?', [$batas]);
         if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) {
             Pengguna::setSandi((int) $u['id'], $sandi, (int) $u['harus_ganti_password'] === 1);
         }
-        hapus_lama();
-        Auth::masuk((int) $u['id']);
-        Respon::alihkan(Auth::beranda($u));
+        return [$u, null];
     }
 
     public function keluar(array $p): void
@@ -173,6 +184,7 @@ final class AuthController extends Kontroler
             Respon::alihkan('/akun/password');
         }
         Pengguna::setSandi((int) $u['id'], $baru, false);
+        Token::hapusMilik((int) $u['id']); // aplikasi mobile harus masuk lagi dengan sandi baru
         session_regenerate_id(true);
         flash('sukses', 'Password berhasil diganti.');
         Respon::alihkan(Auth::beranda($u));

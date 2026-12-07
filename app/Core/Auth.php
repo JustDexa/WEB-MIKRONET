@@ -27,6 +27,13 @@ final class Auth
         session_start();
     }
 
+    /** Dipakai REST API: pengguna diambil dari token akses, bukan dari sesi cookie. */
+    public static function pakaiToken(array $u): void
+    {
+        self::$pengguna = $u;
+        self::$sudahCek = true;
+    }
+
     public static function pengguna(): ?array
     {
         if (self::$sudahCek) {

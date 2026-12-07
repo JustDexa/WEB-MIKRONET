@@ -29,6 +29,18 @@ final class Middleware
                 }
                 break;
 
+            case 'token': // REST API: "Authorization: Bearer <token>" dari POST /api/v1/token
+                $ut = Token::pengguna(Token::dariHeader());
+                if (!$ut) {
+                    header('WWW-Authenticate: Bearer realm="mikronet"');
+                    Respon::galat(401, 'Token tidak ada, salah, atau kedaluwarsa. Minta token baru lewat POST /api/v1/token.');
+                }
+                if ((int) $ut['harus_ganti_password'] === 1) {
+                    Respon::galat(403, 'Akun ini masih memakai sandi sementara. Ganti sandi dulu lewat situs MIKRO-NET.');
+                }
+                Auth::pakaiToken($ut);
+                break;
+
             case 'peran':
                 $boleh = explode(',', $arg);
                 if (!$u || !in_array($u['peran'], $boleh, true)) {
