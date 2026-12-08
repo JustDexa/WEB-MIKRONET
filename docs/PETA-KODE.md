@@ -85,9 +85,13 @@ lewat cabang Git sendiri. Ketua meninjau Pull Request.
 | 11 | Pretest & post-test | `Models/Kuis`, `KuisController`, `KelolaKuisController`, `kuis.js` | tampilkan grafik N-gain per siswa |
 | 10 | Tampilan & pengujian | `app.css`, `tests/smoke.php` | tambah 5 pemeriksaan baru di `smoke.php`; uji di HP |
 
-Sprint berikutnya (belum dikerjakan): **API REST untuk aplikasi Flutter** (login token, unggah foto praktikum P3/P4),
-halaman guru untuk foto praktikum dan penilaian kelompok, ekspor nilai. Tabel dan rute API akan ditambahkan dengan pola yang sama
-(`rute.php` → Controller → Model) dan respons JSON.
+**REST API v1** (`/api/v1`, rincian di `docs/API.md`) memakai pola yang sama (`rute.php` → Controller → Model) dengan respons JSON:
+`ApiKontroler` (induk: format balasan, kode status), `ApiController` (token, profil, modul, materi, praktikum),
+`ApiPengumpulanController` (isian + unggah foto praktikum), `ApiGuruController` (kelas, rekap pengumpulan, CRUD bank soal).
+Token di `Models/Token.php` (tabel `api_token`, migrasi 021), middleware `token`. `Router` mendukung GET, POST, PUT, PATCH, DELETE
+dan membalas 405 + header `Allow` bila metodenya salah. Validasi unggahan ada di `Lkpd::simpanBerkas`, dipakai web dan API.
+
+Sprint berikutnya (belum dikerjakan): halaman guru untuk penilaian kelompok, ekspor nilai LKPD.
 
 ## Aturan tim
 
@@ -111,7 +115,9 @@ halaman guru untuk foto praktikum dan penilaian kelompok, ekspor nilai. Tabel da
 | `app/views/siswa/refleksi.php`, `SiswaController::refleksi/simpanRefleksi` | langkah 5; disimpan sebagai JSON di `modul_siswa.refleksi`, tampil juga di halaman penilaian guru |
 | `app/views/partials/ingat-pretest.php` | pengingat pretest di Beranda dan halaman modul |
 | `app/Core/View.php` | catatan: variabel internal berawalan `__` supaya data view (mis. `berkas`, `nama`) tidak tertimpa `extract()` |
-| `database/content/praktikum-p1.json`, `lkpd-p1.json`, `materi-p1.pdf` | konten Modul 1 |
-| `public/games/simulasi-p1/` | game DMI Modul 1 |
+| `database/content/*-pN.json`, `materi-pN.pdf/.pptx`, `bacaan-pN.pdf`, `modul-ajar-pN.pdf` | konten bawaan Modul 1–10 (rincian di `KONTRAK-KONTEN.md`) |
+| `public/games/simulasi-p1/` … `simulasi-p10/` | game DMI tiap modul |
+| `app/Models/Diagnostik.php`, `views/siswa/diagnostik.php` | kuis diagnostik 5 soal per modul; tabel `diagnostik_jawaban`; rekap di halaman guru |
+| `AdminController::slide` | `/kelola/modul/{id}/slide/{pdf|pptx}`: guru melihat slide dan mengunduh PPT |
 | `public/assets/vendor/` | PDF.js lokal |
-| `database/migrations/003_praktikum.sql`, `004_soal-asli.sql` | migrasi untuk database yang sudah berjalan |
+| `database/migrations/002_…` sampai `020_modul10.sql` | migrasi untuk database yang sudah berjalan (jalankan berurutan) |

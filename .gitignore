@@ -6,3 +6,5 @@ storage/logs/*
 storage/*.sqlite
 public/assets/vendor/pdf*.js
 .DS_Store
+.well-known/
+cgi-bin/

@@ -24,7 +24,12 @@ final class Auth
             'httponly' => true,     // tidak bisa dibaca JavaScript
             'samesite' => 'Lax',    // membantu melawan CSRF
         ]);
-        session_start();
+        // Data sesi rusak (mis. berkas sesi terpotong di server) membuat session_start() gagal dengan peringatan
+        // "Failed to decode session object". Jangan sampai jadi halaman galat 500: mulai saja sesi baru yang kosong.
+        if (@session_start() === false || session_status() !== PHP_SESSION_ACTIVE) {
+            session_id(session_create_id());
+            session_start();
+        }
     }
 
     /** Dipakai REST API: pengguna diambil dari token akses, bukan dari sesi cookie. */

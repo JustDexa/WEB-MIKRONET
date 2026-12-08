@@ -4,9 +4,9 @@ Ikuti berurutan. Setiap langkah ada tanda **✅ Berhasil kalau...** supaya kamu 
 Total waktu sekitar 45–60 menit untuk pertama kali.
 
 Yang kamu punya: aplikasi web PHP lengkap (masuk/daftar dengan kode kelas, 10 modul, materi PDF, simulasi,
-praktikum, pengumpulan hasil dengan simpan otomatis + unggah, penilaian rubrik guru, panel admin). Modul 1 sudah berisi
-**konten asli**: slide ajar, game simulasi (tim DMI), panduan praktikum Packet Tracer, form pengumpulan, dan 30 soal pretest/post-test.
-Modul 2-4 menyusul.
+praktikum, pengumpulan hasil dengan simpan otomatis + unggah, LKPD, kuis diagnostik, penilaian rubrik guru, panel admin).
+**Modul 1 sampai 10 sudah berisi konten asli**: slide materi (guru juga bisa mengunduh PPT-nya), bahan bacaan, modul ajar untuk guru,
+game simulasi (tim DMI), panduan praktikum, form pengumpulan, LKPD, remidi/pengayaan, refleksi, serta 30 soal pretest/post-test.
 
 ---
 
@@ -64,13 +64,13 @@ Di phpMyAdmin: klik database **mikronet** → tab **Import** → *Choose file* �
 | Urutan | Berkas (di folder `database/`) | Isinya |
 |---|---|---|
 | 1 | `schema.sql` | membuat semua tabel |
-| 2 | `seed-modul.sql` | 10 modul (Modul 1 terbuka; 2–4 "segera"; 5–10 terkunci) |
+| 2 | `seed-modul.sql` | 10 modul, semuanya *Terbit* dengan tanggal pertemuannya |
 | 3 | `seed-kuis.sql` | pretest + post-test (status Draf) dan 30 soal asli |
 | 4 | `seed-dev.sql` | **hanya laptop:** akun uji + satu kelas uji |
 
-✅ Berhasil kalau: di database mikronet ada 11 tabel (users, kelas, kelas_anggota, modul, modul_siswa, lkpd_pengumpulan, lkpd_berkas, login_percobaan, kuis, kuis_soal, kuis_percobaan).
+✅ Berhasil kalau: di database mikronet ada 22 tabel (users, kelas, kelas_guru, kelas_anggota, modul, modul_konten, modul_konten_riwayat, tindak_lanjut, modul_siswa, lkpd_pengumpulan, lkpd_berkas, diskusi_topik, diskusi_balasan, diskusi_ikut, login_percobaan, kuis, kuis_soal, kuis_percobaan, lembar_kerja, lembar_akses, diagnostik_jawaban, api_token).
 
-**Sudah punya database dari versi sebelumnya?** Jangan impor `schema.sql` lagi. Impor migrasi yang belum pernah kamu jalankan, berurutan: `002_kuis.sql` (kuis), `003_praktikum.sql` (kemajuan praktikum + pasang game Modul 1), `004_soal-asli.sql` (ganti 12 soal contoh dengan 30 soal asli), lalu `005_lembar_kerja.sql` (tabel LKPD), lalu `006_progres_game.sql` (simpan progres game simulasi), lalu `007_modul2_guru_lkpd.sql` (Modul 2, guru pendamping kelas, NIS per kelas, buka/tutup LKPD). Kalau database kuis belum ada sama sekali, impor `seed-kuis.sql` (bukan 004). Pesan "Duplicate column" artinya migrasi itu sudah pernah jalan; aman diabaikan.
+**Sudah punya database dari versi sebelumnya?** Jangan impor `schema.sql` lagi. Impor migrasi yang belum pernah kamu jalankan, berurutan: `002_kuis.sql` (kuis), `003_praktikum.sql` (kemajuan praktikum + pasang game Modul 1), `004_soal-asli.sql` (ganti 12 soal contoh dengan 30 soal asli), lalu `005_lembar_kerja.sql` (tabel LKPD), lalu `006_progres_game.sql` (simpan progres game simulasi), lalu `007_modul2_guru_lkpd.sql` (Modul 2, guru pendamping kelas, NIS per kelas, buka/tutup LKPD), lalu `008` sampai `013` (Modul 3–4, editor konten guru, penilaian, diskusi, dokumen modul), `014_modul5.sql`, `015_diagnostik.sql` (kuis diagnostik), `016` sampai `020` (Modul 6–10), dan `021_api_token.sql` (REST API). Kalau database kuis belum ada sama sekali, impor `seed-kuis.sql` (bukan 004). Pesan "Duplicate column" artinya migrasi itu sudah pernah jalan; aman diabaikan.
 ❌ Pesan error saat impor `schema.sql` → **jangan diutak-atik**; foto layarnya dan kirim ke ketua tim. (Struktur ini diuji otomatis di SQLite, belum di MySQL sungguhan — jadi langkah ini adalah uji MySQL pertamanya.)
 
 ---
@@ -132,9 +132,11 @@ Detail format ada di `docs/KONTRAK-KONTEN.md`. Ringkasnya:
 | PDF materi | Modul 1 sudah memakai `database/content/materi-p1.pdf` (slide dari materi tim). Untuk mengganti: login guru/admin → Kelola Modul → Edit → **Unggah PDF** |
 | Game HTML5 | Modul 1 sudah memakai `public/games/simulasi-p1/`. Game baru: salin folder ke `public/games/<nama>/` → Kelola Modul → pilih folder game → Simpan |
 | Soal pretest dan post-test | menu **Kuis** (guru/admin) → Tambah soal atau Impor massal → ubah status kuis menjadi *Dibuka* (30 soal asli sudah terpasang; modul "Umum" = materi umum jaringan) |
-| Form pengumpulan + rubrik | edit `database/content/lkpd-p1.json` (sudah form asli P1) |
-| Panduan praktikum | edit `database/content/praktikum-p1.json`; gambar di `public/assets/praktikum/p1/` |
-| Membuka Modul 2, 3, 4 | Kelola Modul → ubah **Status** menjadi *Terbit* (pada tanggal pertemuannya) |
+| Form pengumpulan + rubrik | `database/content/lkpd-pN.json` (N = nomor modul), atau Kelola Modul → **Edit isi** |
+| Panduan praktikum | `database/content/praktikum-pN.json`; gambar di `public/assets/praktikum/pN/` |
+| Kuis diagnostik | `database/content/diagnostik-pN.json` (5 soal PG, Modul 2–10) |
+| Slide PPT untuk guru | `database/content/materi-pN.pptx`; guru membukanya lewat Kelola Modul → **Unduh PPT** |
+| Menutup/membuka modul | Kelola Modul → ubah **Status** (*Terbit*, *Segera*, *Terkunci*) |
 
 Penampil materi memakai PDF.js yang sudah disertakan di `public/assets/vendor/` (v3.11.174), jadi tidak perlu internet.
 Kalau berkas itu terhapus, aplikasi mengambilnya dari cdnjs; bila itu juga gagal, dipakai penampil PDF bawaan browser (siswa lalu menekan tombol "Saya sudah selesai membaca").
@@ -176,9 +178,8 @@ Ikuti `docs/DEPLOY-CPANEL.md` (langkah demi langkah, termasuk daftar centang kea
 
 ## Apa yang belum ada di sprint ini (jujur)
 
-- **API untuk aplikasi mobile** (login, unggah foto praktikum P3/P4) — sprint berikutnya, target ± 9 Oktober.
-- Halaman guru untuk melihat foto praktikum dan penilaian kelompok — menunggu API di atas.
-- Konten Modul 2-4 (materi, game, soal praktik) belum ada; Modul 1 sudah lengkap. Cara memasangnya ada di `docs/KONTRAK-KONTEN.md`.
+- Aplikasi mobile Flutter-nya sendiri (REST API-nya sudah ada: `docs/API.md`).
+- Penilaian kelompok (praktiknya per kelompok, nilai masih per siswa).
 - Pengumpulan praktikum bersifat per siswa (praktiknya per kelompok), jadi tiap anggota mengumpulkan file yang sama.
 - Ekspor nilai LKPD ke Excel — belum (hasil kuis sudah bisa diunduh CSV).
 - Aplikasi ini diuji otomatis dengan SQLite dan server bawaan PHP; **belum diuji di MySQL/Apache sungguhan**.

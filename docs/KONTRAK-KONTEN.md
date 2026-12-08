@@ -1,7 +1,8 @@
 # Kontrak konten (untuk tim materi, tim DMI, dan tim mobile)
 
-Aplikasi sudah jalan **tanpa menunggu** konten. **Modul 1 sudah berisi konten asli** (slide, game DMI, panduan praktikum,
-form pengumpulan, 30 soal kuis). Modul lain memakai format yang sama; kotak kuning "Konten contoh" muncul bila ada yang belum diganti. Batas waktu yang disarankan:
+Aplikasi sudah jalan **tanpa menunggu** konten. **Modul 1 sampai 10 sudah berisi konten asli** (slide + PPT guru, bahan bacaan,
+modul ajar, game DMI, panduan praktikum, form pengumpulan, LKPD, remidi/pengayaan, refleksi, kuis diagnostik Modul 2–10, dan 30 soal
+pretest/post-test). Modul baru memakai format yang sama; kotak kuning "Konten contoh" muncul bila ada yang belum diganti. Batas waktu yang disarankan:
 **Sabtu, 3 Oktober**, supaya ada satu hari uji sebelum P1 (Senin, 5 Oktober).
 
 | # | Konten | Dari siapa | Format | Dipasang oleh | Cara pasang |
@@ -123,8 +124,8 @@ Aturan:
 
 ## Untuk tim mobile
 
-API untuk aplikasi Flutter belum dibuat di sprint ini (target sekitar 9 Oktober). Sementara itu tim mobile bisa
-membangun antarmuka dengan data tiruan. P3 dan P4 (foto praktikum) memakai aplikasi mobile, bukan web.
+REST API untuk aplikasi Flutter sudah tersedia di `/api/v1` (login token, modul, materi PDF, panduan praktikum, isian dan unggah
+foto pengumpulan, rekap untuk guru). Rincian alamat, kode status, dan contoh kode Dart ada di `docs/API.md`.
 
 ## Alur 6 langkah per modul (urut, terkunci)
 
@@ -222,3 +223,19 @@ Semua isi langkah modul sekarang bisa diubah guru dari **Kelola modul → Edit m
 - Menu **Diskusi** untuk siswa, guru, dan admin. Setiap pertanyaan punya *ruang* (Semua kelas = lintas kelas, atau satu kelas saja) dan *topik* (Umum atau Modul tertentu).
 - Siswa lain bisa membalas atau menekan **Saya juga ingin tahu**. Balasan guru diberi lencana *Guru*; penanya atau guru bisa menandai satu balasan sebagai **Jawaban** (topik otomatis selesai).
 - Guru pengajar dan admin bisa menyematkan, menandai selesai, dan menghapus pertanyaan/balasan. Batas kirim 12 pesan per 10 menit per akun.
+
+## Berkas bawaan per modul (`database/content/`, N = nomor modul)
+
+| Berkas | Dipakai di | Catatan |
+|---|---|---|
+| `materi-pN.pdf` | langkah Materi (PDF.js) | slide yang dibaca siswa |
+| `materi-pN.pptx` | Kelola Modul → **Unduh PPT** | hanya guru/admin; tanpa berkas ini tombolnya tidak muncul |
+| `bacaan-pN.pdf` | tombol bahan bacaan siswa | ringkasan materi untuk dibaca ulang |
+| `modul-ajar-pN.pdf` | Kelola Modul → dokumen ajar | hanya guru/admin |
+| `praktikum-pN.json`, `lkpd-pN.json`, `lembar-pN.json` | Praktikum, Pengumpulan, LKPD | total skor LKPD dan rubrik = 100 |
+| `remidi-pN.json`, `pengayaan-pN.json`, `refleksi-pN.json` | tindak lanjut dan refleksi | remidi 7 PG + 2 uraian, pengayaan 5 PG + 2 uraian |
+| `diagnostik-pN.json` | kartu "Kuis diagnostik" di halaman modul | 5 PG, bukan langkah, tidak mengunci apa pun |
+
+Game simulasi ada di `public/games/simulasi-pN/` (beranda, tiga misi, hasil). Kunci simpan `mikronet_pN_v1`; skor dikirim lewat
+`mikronet:hasil` dengan skor maksimal 100. Setiap game memuat navigasi antarhalaman, objek interaktif beranimasi, seret-lepas,
+kuis pilihan ganda, dan kuis isian singkat. Pengumpulan menerima jpg, png, webp, pdf, pkt, zip, dan `.rsc` (teks hasil `/export` MikroTik).
