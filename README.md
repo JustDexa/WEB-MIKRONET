@@ -12,6 +12,4 @@ Dibuat dengan PHP 8 (tanpa framework), MySQL/MariaDB, dan JavaScript biasa.
 - [docs/API.md](docs/API.md): REST API v1.
 - [docs/DEPLOY-CPANEL.md](docs/DEPLOY-CPANEL.md): memasang di hosting cPanel.
 
-## Catatan riwayat
 
-Repositori lama terhapus beserta riwayatnya. Riwayat commit di sini disusun ulang dari kode yang berjalan di server dan dibagi sesuai bagian yang dikerjakan tiap anggota tim.
