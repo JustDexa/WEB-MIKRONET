@@ -178,3 +178,8 @@ $router->post('/api/v1/soal', [ApiGuruController::class, 'soalTambah'], $apiG);
 $router->get('/api/v1/soal/{id}', [ApiGuruController::class, 'soalLihat'], $apiG);
 $router->put('/api/v1/soal/{id}', [ApiGuruController::class, 'soalUbah'], $apiG);
 $router->delete('/api/v1/soal/{id}', [ApiGuruController::class, 'soalHapus'], $apiG);
+$router->get('/api/v1/diskusi', [ApiDiskusiController::class, 'daftar'], ['token']);
+$router->post('/api/v1/diskusi', [ApiDiskusiController::class, 'buat'], ['token']);
+$router->get('/api/v1/diskusi/{id}', [ApiDiskusiController::class, 'lihat'], ['token']);
+$router->post('/api/v1/diskusi/{id}/balas', [ApiDiskusiController::class, 'balas'], ['token']);
+$router->post('/api/v1/diskusi/{id}/ikut', [ApiDiskusiController::class, 'ikut'], ['token']);
