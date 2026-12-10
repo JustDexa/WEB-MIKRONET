@@ -56,7 +56,7 @@ API ini dipakai aplikasi mobile (Flutter) dan integrasi lain. Alamat dasarnya `h
 | GET | `/api/v1/modul/{id}/bacaan` | bahan bacaan (PDF) |
 | GET | `/api/v1/modul/{id}/praktikum` | panduan praktikum per tahap dan langkah; gambar sudah berupa URL lengkap; `kemajuan` |
 | PATCH | `/api/v1/modul/{id}/praktikum` | `{langkah?, selesai?}`: kemajuan hanya maju; `selesai` hanya bila sudah sampai langkah terakhir |
-| GET | `/api/v1/modul/{id}/pengumpulan` | form pengumpulan: bagian, butir (jenis `teks`/`paragraf`/`pilihan`/`berkas`), jawaban, berkas, status, nilai |
+| GET | `/api/v1/modul/{id}/pengumpulan` | form pengumpulan: bagian, butir (jenis `teks`/`paragraf`/`pilihan`/`angka`/`berkas`; isian `angka` dikirim sebagai string), jawaban, berkas, status, nilai |
 | PUT | `/api/v1/modul/{id}/pengumpulan` | `{jawaban: {id_butir: "isi"}}` menyimpan isian (bukan berkas) |
 | POST | `/api/v1/modul/{id}/pengumpulan/berkas` | multipart `butir`, `berkas` → `201`; jenis: jpg, jpeg, png, webp, pdf, pkt, zip, rsc; maks. 20 MB |
 | DELETE | `/api/v1/modul/{id}/pengumpulan/berkas/{berkas}` | hapus berkas sebelum dikirim → `204` |
@@ -73,6 +73,30 @@ API ini dipakai aplikasi mobile (Flutter) dan integrasi lain. Alamat dasarnya `h
 | GET | `/api/v1/soal/{id}` | satu soal |
 | PUT | `/api/v1/soal/{id}` | ganti seluruh isi soal (`409` bila soal dipakai kuis yang sudah dikerjakan) |
 | DELETE | `/api/v1/soal/{id}` | hapus soal → `204` |
+
+### Diskusi dan notifikasi (semua peran)
+
+| Metode | Alamat | Keterangan |
+|---|---|---|
+| GET | `/api/v1/diskusi?modul={id}&status=&q=&hal=` | topik yang boleh dilihat (30 per halaman); `status`: `belum`/`selesai`/`saya`; balasan juga berisi `halaman`, `total`, dan `ruang` (pilihan ruang untuk menulis) |
+| POST | `/api/v1/diskusi` | `{judul (≥5), isi (≥5), ruang: "umum" atau id kelas, modul_id?}` → `201`; `429` bila terlalu sering mengirim |
+| GET | `/api/v1/diskusi/{id}` | topik + `balasan[]` (jawaban terpilih paling atas) |
+| POST | `/api/v1/diskusi/{id}/balas` | `{isi (≥2)}` → `201`; peserta topik lain otomatis mendapat notifikasi |
+| POST | `/api/v1/diskusi/{id}/ikut` | "Saya juga ingin tahu", tekan lagi untuk berhenti → `{ikut: true/false}`; `409` untuk penulis topik |
+| GET | `/api/v1/notifikasi?sejak={id}` | notifikasi yang id-nya > `sejak` (maks. 50, terbaru dulu) + `belum_dibaca` |
+| PATCH | `/api/v1/notifikasi/{id}` | tandai satu notifikasi dibaca → `204` |
+| POST | `/api/v1/notifikasi/baca` | tandai semua dibaca → `{diubah}` |
+
+Notifikasi dibuat otomatis oleh server (tabel `notifikasi`, migrasi 022):
+
+| `jenis` | Kapan | Penerima | `tautan` |
+|---|---|---|---|
+| `balasan` | ada balasan baru di topik diskusi | penulis topik, pengikut, dan pembalas sebelumnya (kecuali yang membalas) | `{jenis: "diskusi", id}` |
+| `modul` | admin mengubah status modul menjadi terbit | semua siswa di kelas aktif | `{jenis: "modul", id}` |
+| `tugas` | guru membuka LKPD sebuah modul untuk kelasnya | siswa kelas itu | `{jenis: "modul", id}` |
+| `nilai` | guru menilai pengumpulan, LKPD, remidi, atau pengayaan | siswa yang dinilai | `{jenis: "modul", id}` |
+
+Aplikasi mobile cukup menyimpan id notifikasi terbesar yang sudah diterima, lalu memanggil `GET /notifikasi?sejak=<id itu>` secara berkala (mis. tiap 15 menit di latar belakang) dan menampilkan yang baru sebagai notifikasi HP.
 
 ## Contoh (curl)
 
@@ -114,6 +138,6 @@ final kirim = await req.send(); // 201 bila berhasil
 
 ## Catatan pemasangan
 
-- Jalankan migrasi `database/migrations/021_api_token.sql` (tabel `api_token`) di database yang sudah berjalan.
+- Jalankan migrasi `database/migrations/021_api_token.sql` (tabel `api_token`) lalu `022_notifikasi.sql` (tabel `notifikasi`) di database yang sudah berjalan.
 - `public/.htaccess` meneruskan header `Authorization` ke PHP; tanpa baris itu sebagian hosting CGI/FastCGI membuangnya dan semua permintaan dibalas `401`.
 - Uji otomatis seluruh alamat ada di `tests/smoke.php` bagian "REST API (/api/v1)".

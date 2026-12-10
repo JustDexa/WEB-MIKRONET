@@ -183,3 +183,6 @@ $router->post('/api/v1/diskusi', [ApiDiskusiController::class, 'buat'], ['token'
 $router->get('/api/v1/diskusi/{id}', [ApiDiskusiController::class, 'lihat'], ['token']);
 $router->post('/api/v1/diskusi/{id}/balas', [ApiDiskusiController::class, 'balas'], ['token']);
 $router->post('/api/v1/diskusi/{id}/ikut', [ApiDiskusiController::class, 'ikut'], ['token']);
+$router->get('/api/v1/notifikasi', [ApiDiskusiController::class, 'notifikasi'], ['token']);
+$router->post('/api/v1/notifikasi/baca', [ApiDiskusiController::class, 'bacaSemua'], ['token']);
+$router->patch('/api/v1/notifikasi/{id}', [ApiDiskusiController::class, 'baca'], ['token']);

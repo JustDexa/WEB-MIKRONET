@@ -18,6 +18,7 @@ final class ApiController extends ApiKontroler
                 'GET /api/v1/kelas', 'GET /api/v1/kelas/{id}/pengumpulan?modul={id}',
                 'GET /api/v1/soal', 'POST /api/v1/soal', 'GET /api/v1/soal/{id}', 'PUT /api/v1/soal/{id}', 'DELETE /api/v1/soal/{id}',
                 'GET /api/v1/diskusi', 'POST /api/v1/diskusi', 'GET /api/v1/diskusi/{id}', 'POST /api/v1/diskusi/{id}/balas', 'POST /api/v1/diskusi/{id}/ikut',
+                'GET /api/v1/notifikasi?sejak={id}', 'PATCH /api/v1/notifikasi/{id}', 'POST /api/v1/notifikasi/baca',
             ],
         ]);
     }

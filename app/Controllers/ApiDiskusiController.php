@@ -1,5 +1,5 @@
 <?php
-// REST API v1: ruang diskusi (semua peran) untuk aplikasi mobile.
+// REST API v1: ruang diskusi (semua peran) dan notifikasi untuk aplikasi mobile.
 // Aturan sama dengan halaman /diskusi di web: ruang 'umum' = semua kelas, selain itu id kelas.
 final class ApiDiskusiController extends ApiKontroler
 {
@@ -146,5 +146,35 @@ final class ApiDiskusiController extends ApiKontroler
             $this->galat(409, 'Kamu penulis topik ini, jadi otomatis mendapat notifikasi balasan.');
         }
         $this->kirim(['ikut' => Diskusi::ikut((int) $t['id'], (int) $u['id'])]);
+    }
+
+    // ---------- Notifikasi ----------
+
+    /** GET /api/v1/notifikasi?sejak={id} — notifikasi yang lebih baru dari id itu (maks. 50, terbaru dulu). */
+    public function notifikasi(array $p): void
+    {
+        $sejak = (string) ($_GET['sejak'] ?? '0');
+        if (!ctype_digit($sejak)) {
+            $this->galat(422, 'Parameter sejak harus angka.', ['sejak' => 'angka >= 0']);
+        }
+        $uid = Auth::id();
+        $this->kirim(Notifikasi::daftar($uid, (int) $sejak), 200, ['belum_dibaca' => Notifikasi::belumDibaca($uid)]);
+    }
+
+    /** PATCH /api/v1/notifikasi/{id} — tandai satu notifikasi sudah dibaca. */
+    public function baca(array $p): void
+    {
+        $uid = Auth::id();
+        if (!Notifikasi::milik($uid, $this->id($p))) {
+            $this->galat(404, 'Notifikasi tidak ditemukan.');
+        }
+        Notifikasi::tandaiDibaca($uid, $this->id($p));
+        Respon::kosong();
+    }
+
+    /** POST /api/v1/notifikasi/baca — tandai semua sudah dibaca. */
+    public function bacaSemua(array $p): void
+    {
+        $this->kirim(['diubah' => Notifikasi::tandaiDibaca(Auth::id())]);
     }
 }
