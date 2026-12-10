@@ -8,6 +8,7 @@
 -- =====================================================================
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS notifikasi;
 DROP TABLE IF EXISTS api_token;
 DROP TABLE IF EXISTS diagnostik_jawaban;
 DROP TABLE IF EXISTS lembar_akses;
@@ -359,6 +360,21 @@ CREATE TABLE api_token (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE UNIQUE INDEX ux_api_token_hash ON api_token (token_hash);
 CREATE INDEX ix_api_token_user ON api_token (user_id);
+
+-- Notifikasi untuk aplikasi mobile: balasan diskusi, modul terbit, LKPD dibuka, nilai keluar.
+CREATE TABLE notifikasi (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  pengguna_id INT UNSIGNED NOT NULL,
+  jenis VARCHAR(20) NOT NULL,                             -- balasan | modul | tugas | nilai
+  judul VARCHAR(160) NOT NULL,
+  isi VARCHAR(300) NOT NULL,
+  tautan_jenis VARCHAR(20) NULL,                          -- diskusi | modul (yang dibuka saat notifikasi diketuk)
+  tautan_id INT UNSIGNED NULL,
+  dibaca_pada DATETIME NULL,
+  dibuat_pada DATETIME NOT NULL,
+  FOREIGN KEY (pengguna_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE INDEX ix_notifikasi_pengguna ON notifikasi (pengguna_id, id);
 
 -- ---------- 2. Data 10 modul (seed-modul.sql) ----------
 -- Data 10 modul (dipakai di semua lingkungan, termasuk hosting).
