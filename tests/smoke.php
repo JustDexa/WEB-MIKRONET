@@ -620,6 +620,24 @@ cek('API: tandai notifikasi dibaca -> 204', api('PATCH', '/api/v1/notifikasi/' .
 cek('API: notifikasi orang lain -> 404', api('PATCH', '/api/v1/notifikasi/' . ($nBaru['id'] ?? 0), $tG)['kode'] === 404);
 cek('API: tidak ada notifikasi baru sesudah id terakhir', (api('GET', '/api/v1/notifikasi?sejak=' . ($nBaru['id'] ?? 0), $tS)['j']['data'] ?? [1]) === []);
 
+// Tautan masuk web sekali pakai: aplikasi membuka simulasi/LKPD/refleksi di web tanpa login ulang.
+$r = api('POST', '/api/v1/tautan-web', $tS, ['ke' => '/modul/1']); $urlTautan = (string) ($r['j']['data']['url'] ?? '');
+cek('API: tautan-web -> 201 + url /masuk/tautan', $r['kode'] === 201 && str_contains($urlTautan, '/masuk/tautan?kode='), $r['isi']);
+$jalurTautan = substr($urlTautan, (int) strpos($urlTautan, '/masuk/tautan'));
+$w = new Klien($base); $r = $w->get($jalurTautan); cek('tautan web: masuk lalu dialihkan ke halaman tujuan', $r['kode'] === 302 && str_ends_with($r['lokasi'], '/modul/1'), $r['lokasi']);
+cek('tautan web: sesi web sudah login sebagai pemilik token', $w->get('/modul/1')['kode'] === 200 && $w->get('/siswa')['kode'] === 200);
+$r = (new Klien($base))->get($jalurTautan); cek('tautan web: dipakai kedua kali ditolak (kembali ke /masuk)', $r['kode'] === 302 && str_ends_with($r['lokasi'], '/masuk'), $r['lokasi']);
+cek('API: tautan-web ke situs lain -> 422', api('POST', '/api/v1/tautan-web', $tS, ['ke' => '//contoh.com/x'])['kode'] === 422);
+cek('API: tautan-web tanpa token -> 401', api('POST', '/api/v1/tautan-web', null, ['ke' => '/modul/1'])['kode'] === 401);
+preg_match('/kode=([a-f0-9]{64})/', (string) (api('POST', '/api/v1/tautan-web', $tS, ['ke' => '/siswa'])['j']['data']['url'] ?? ''), $mKode);
+cek('API: kode tautan tidak bisa dipakai sebagai token API', api('GET', '/api/v1/saya', $mKode[1] ?? 'x')['kode'] === 401);
+
+// Unduhan APK: tombol hanya tampil bila berkasnya ada di storage/apk/.
+$adaApk = (bool) glob(__DIR__ . '/../storage/apk/MIKRONET-*.apk');
+$r = (new Klien($base))->get('/unduh/android');
+cek('unduh APK: ' . ($adaApk ? '200 + tipe APK + attachment' : 'belum ada berkas -> 404'), $adaApk ? ($r['kode'] === 200 && stripos($r['head'], 'application/vnd.android.package-archive') !== false && stripos($r['head'], 'attachment') !== false) : $r['kode'] === 404, (string) $r['kode']);
+cek('unduh APK: tombol di halaman depan ' . ($adaApk ? 'tampil' : 'disembunyikan'), str_contains((new Klien($base))->get('/')['isi'], '/unduh/android') === $adaApk);
+
 $r = api('DELETE', '/api/v1/token', $tS); cek('API: DELETE /token (keluar) -> 204', $r['kode'] === 204);
 $r = api('GET', '/api/v1/saya', $tS); cek('API: token yang sudah dicabut ditolak (401)', $r['kode'] === 401);
 $r = api('GET', '/api/v1/saya', $tG); cek('API: token guru tetap berlaku', $r['kode'] === 200);

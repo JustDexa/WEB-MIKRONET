@@ -1147,3 +1147,26 @@ a.stat--tautan:hover{transform:translateY(-2px)}
 .bacaan-kartu h2{margin:0 0 2px}
 .bacaan-kartu p{margin:0}
 .bacaan-kartu .tombol-baris,.dokumen-kartu .tombol-baris{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Unduhan aplikasi Android (halaman depan + beranda siswa) */
+.unduh-app__kartu{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:28px;align-items:center;padding:36px;border-radius:var(--r2);background:var(--hero);color:#fff}
+.unduh-app__kartu > :not(.jar){position:relative}
+.unduh-app__isi h2{color:#fff;font-size:clamp(26px,3vw,36px);margin:4px 0 14px;max-width:22ch}
+.unduh-app__isi .alis{font:800 13px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.unduh-app__isi ul{margin:0 0 22px;padding-left:20px;color:var(--hero-muted);line-height:1.7}
+.unduh-app__isi .mini{color:var(--hero-muted);margin:14px 0 0}
+.unduh-app__ket{color:var(--hero-muted);font-size:14px;align-self:center}
+.unduh-app .btn svg,.unduh-mini .btn svg,.land-hero .btn svg{vertical-align:-3px;margin-right:4px}
+.unduh-app__hp{display:flex;justify-content:center}
+.hp-layar{width:180px;height:340px;border-radius:30px;border:8px solid #0b1630;background:linear-gradient(160deg,#12295f,#2455a6);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;animation:hp-melayang 4s ease-in-out infinite}
+.hp-logo{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.hp-logo img{width:58px;height:58px}
+.hp-layar b{color:#fff;letter-spacing:2px;font-size:15px}
+.hp-baris{width:80%;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
+.hp-baris--pendek{width:55%}
+.hp-kartu{width:100%;height:44px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+@keyframes hp-melayang{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+.unduh-mini b svg{vertical-align:-3px;margin-right:2px}
+.unduh-mini .btn{margin-top:12px}
+@media (max-width:760px){.unduh-app__kartu{grid-template-columns:1fr;padding:26px}.unduh-app__hp{display:none}}
+@media (prefers-reduced-motion:reduce){.hp-layar{animation:none}}

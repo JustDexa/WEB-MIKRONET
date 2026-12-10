@@ -79,6 +79,13 @@ $langkahBerikut = $sisa[0] ?? null; ?>
         <h2 style="font-size:19px;margin-bottom:6px">Alat bantu</h2>
         <a class="alat-tautan" href="<?= e(url('/alat/subnet')) ?>"><?= icon('wrench', 20) ?>Kalkulator IP dan subnetting</a>
       </section>
+      <?php if ($apk = AplikasiController::apk()): ?>
+      <section class="card info-biru unduh-mini" data-muncul>
+        <b><?= icon('phone', 18) ?> Pakai di HP?</b>
+        <p>Aplikasi MIKRO-NET: materi offline, alat TKJ, dan kirim foto praktikum langsung dari lab.</p>
+        <a class="btn btn--kuning btn--kecil" href="<?= e(url('/unduh/android')) ?>" download><?= icon('down', 16) ?> Unduh APK · <?= (int) $apk['mb'] ?> MB</a>
+      </section>
+      <?php endif; ?>
     </div>
   </div>
 </div>

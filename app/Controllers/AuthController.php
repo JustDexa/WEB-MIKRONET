@@ -10,7 +10,7 @@ final class AuthController extends Kontroler
         if ($u = Auth::pengguna()) {
             Respon::alihkan(Auth::beranda($u));
         }
-        $this->tampil('landing', ['modul' => array_slice(Modul::semua(), 0, 4)], 'kosong');
+        $this->tampil('landing', ['modul' => array_slice(Modul::semua(), 0, 4), 'apk' => AplikasiController::apk()], 'kosong');
     }
 
     public function health(array $p): void

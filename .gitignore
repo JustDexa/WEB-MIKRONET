@@ -3,6 +3,8 @@ storage/uploads/*
 !storage/uploads/.gitkeep
 storage/logs/*
 !storage/logs/.gitkeep
+storage/apk/*
+!storage/apk/.gitkeep
 storage/*.sqlite
 public/assets/vendor/pdf*.js
 .DS_Store
