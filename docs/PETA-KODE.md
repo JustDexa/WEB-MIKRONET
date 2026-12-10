@@ -88,7 +88,7 @@ lewat cabang Git sendiri. Ketua meninjau Pull Request.
 **REST API v1** (`/api/v1`, rincian di `docs/API.md`) memakai pola yang sama (`rute.php` → Controller → Model) dengan respons JSON:
 `ApiKontroler` (induk: format balasan, kode status), `ApiController` (token, profil, modul, materi, praktikum),
 `ApiPengumpulanController` (isian + unggah foto praktikum), `ApiGuruController` (kelas, rekap pengumpulan, CRUD bank soal).
-Token di `Models/Token.php` (tabel `api_token`, migrasi 021), middleware `token`. `Router` mendukung GET, POST, PUT, PATCH, DELETE
+Token di `Models/Token.php` (tabel `api_token`, migrasi 021), middleware `token`. Diskusi dan notifikasi lewat API di `ApiDiskusiController`; notifikasi dibuat otomatis oleh `Models/Notifikasi.php` (tabel `notifikasi`, migrasi 022). `Router` mendukung GET, POST, PUT, PATCH, DELETE
 dan membalas 405 + header `Allow` bila metodenya salah. Validasi unggahan ada di `Lkpd::simpanBerkas`, dipakai web dan API.
 
 Sprint berikutnya (belum dikerjakan): halaman guru untuk penilaian kelompok, ekspor nilai LKPD.
