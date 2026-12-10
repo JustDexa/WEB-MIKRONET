@@ -176,7 +176,12 @@ final class GuruController extends Kontroler
             Respon::galat(404, 'Modul tidak ditemukan.');
         }
         $buka = ($_POST['buka'] ?? '') === '1';
+        // Notifikasi hanya saat guru benar-benar membuka (sebelumnya ditutup atau belum pernah diatur).
+        $tadiBuka = (int) DB::nilai('SELECT buka FROM lembar_akses WHERE kelas_id = ? AND modul_id = ?', [$k['id'], $m['id']]) === 1;
         Lembar::aturAkses((int) $k['id'], (int) $m['id'], $buka, Auth::id());
+        if ($buka && !$tadiBuka) {
+            Notifikasi::tugasDibuka($m, $k);
+        }
         flash('sukses', 'LKPD Modul ' . $m['nomor'] . ' untuk ' . $k['nama'] . ($buka ? ' dibuka. Siswa sekarang bisa mengerjakan.' : ' ditutup. Siswa belum bisa mengerjakan atau mengumpulkan.'));
         Respon::alihkan($kembali);
     }
@@ -325,6 +330,7 @@ final class GuruController extends Kontroler
             Respon::alihkan('/guru/penilaian/' . $pg['id']);
         }
         $nilai = Lkpd::nilai((int) $pg['id'], $skor, $maksTotal, $this->teks('catatan', 1000));
+        Notifikasi::nilaiKeluar((int) $pg['siswa_id'], $m, 'Pengumpulan', $nilai);
         flash('sukses', 'Nilai tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
         Respon::alihkan('/guru/penilaian/' . $pg['id']);
     }
@@ -378,6 +384,7 @@ final class GuruController extends Kontroler
             Respon::alihkan($ke);
         }
         $nilai = Lembar::nilaiUraian($lb, $def, $skor, $this->teks('catatan', 1000));
+        Notifikasi::nilaiKeluar((int) $lb['siswa_id'], $m, 'LKPD', $nilai);
         flash('sukses', 'Nilai LKPD tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
         Respon::alihkan($ke);
     }
@@ -489,6 +496,7 @@ final class GuruController extends Kontroler
             Respon::alihkan($ke);
         }
         $nilai = Tindak::nilaiUraian($t, $def, $skor, $this->teks('catatan', 1000));
+        Notifikasi::nilaiKeluar((int) $t['siswa_id'], $m, ucfirst($t['jenis']), $nilai);
         $ket = '';
         if ($t['jenis'] === 'remidi') {
             $aturan = Nilai::aturanSiswa((int) $t['siswa_id']);

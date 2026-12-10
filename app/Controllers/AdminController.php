@@ -152,6 +152,9 @@ final class AdminController extends Kontroler
                 'tanggal' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl) ? $tgl : null,
                 'status' => $status, 'game_folder' => $game ?: null, 'video_url' => $video ?: null,
             ]);
+            if ($status === 'terbit' && $m['status'] !== 'terbit') {
+                Notifikasi::modulTerbit(['judul' => $judul] + $m);
+            }
             flash('sukses', 'Modul ' . $m['nomor'] . ' disimpan.');
         } else {
             flash('galat', 'Judul modul tidak boleh kosong.');

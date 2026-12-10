@@ -134,6 +134,7 @@ final class Diskusi
     {
         $id = DB::sisip('INSERT INTO diskusi_balasan (topik_id, penulis_id, isi, terpilih, dibuat_pada) VALUES (?, ?, ?, 0, ?)', [$topikId, $uid, $isi, sekarang()]);
         DB::jalankan('UPDATE diskusi_topik SET aktivitas_pada = ? WHERE id = ?', [sekarang(), $topikId]);
+        Notifikasi::balasanBaru($topikId, $uid, $isi);
         return $id;
     }
 
