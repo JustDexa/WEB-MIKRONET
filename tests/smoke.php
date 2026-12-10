@@ -601,6 +601,25 @@ $r = api('DELETE', '/api/v1/soal/' . $idSoal, $tG); cek('API: DELETE soal -> 204
 $r = api('GET', '/api/v1/soal/' . $idSoal, $tG); cek('API: soal terhapus -> 404', $r['kode'] === 404);
 cek('API: jumlah soal Modul 1 kembali seperti semula', count(api('GET', '/api/v1/soal?modul=1', $tG)['j']['data'] ?? []) === $jumlahM1);
 
+// Diskusi dan notifikasi lewat API (dipakai aplikasi mobile).
+$r = api('GET', '/api/v1/notifikasi', $tS); $nAwal = max(array_merge([0], array_column($r['j']['data'] ?? [], 'id')));
+cek('API: GET /notifikasi (siswa) -> 200 + belum_dibaca', $r['kode'] === 200 && isset($r['j']['belum_dibaca']), $r['isi']);
+cek('API: notifikasi sejak bukan angka -> 422', api('GET', '/api/v1/notifikasi?sejak=x', $tS)['kode'] === 422);
+$r = api('POST', '/api/v1/diskusi', $tS, ['judul' => 'Hi', 'isi' => '']); cek('API: buat topik tanpa isian -> 422 beserta rincian', $r['kode'] === 422 && isset($r['j']['galat']['judul'], $r['j']['galat']['isi']));
+$r = api('POST', '/api/v1/diskusi', $tS, ['judul' => 'Ping ke gateway gagal terus', 'isi' => 'Sudah cek kabel tapi tetap request timed out, kenapa ya?', 'ruang' => 'umum', 'modul_id' => 3]);
+$idTopik = (int) ($r['j']['data']['id'] ?? 0);
+cek('API: siswa membuat topik -> 201 + Location', $r['kode'] === 201 && $idTopik > 0 && ($r['j']['data']['milik_saya'] ?? false) === true && preg_match('#^Location: \S+/api/v1/diskusi/' . $idTopik . '\s*$#mi', $r['head']) === 1, $r['isi']);
+cek('API: penulis tidak bisa ikut topiknya sendiri (409)', api('POST', '/api/v1/diskusi/' . $idTopik . '/ikut', $tS)['kode'] === 409);
+$r = api('GET', '/api/v1/diskusi?modul=3', $tG); cek('API: guru melihat topik di daftar diskusi Modul 3', $r['kode'] === 200 && in_array($idTopik, array_column($r['j']['data'] ?? [], 'id'), true) && isset($r['j']['ruang']));
+$r = api('POST', '/api/v1/diskusi/' . $idTopik . '/balas', $tG, ['isi' => 'Cek IP laptop dan gateway satu jaringan atau belum.']); cek('API: guru membalas -> 201', $r['kode'] === 201, $r['isi']);
+$r = api('GET', '/api/v1/notifikasi?sejak=' . $nAwal, $tS); $nBaru = $r['j']['data'][0] ?? [];
+cek('API: siswa mendapat notifikasi balasan dengan tautan ke topik', $r['kode'] === 200 && ($nBaru['jenis'] ?? '') === 'balasan' && ($nBaru['tautan']['id'] ?? 0) === $idTopik && ($nBaru['dibaca'] ?? true) === false, $r['isi']);
+cek('API: guru tidak mendapat notifikasi balasannya sendiri', !in_array($idTopik, array_map(fn($n) => $n['tautan']['id'] ?? 0, api('GET', '/api/v1/notifikasi', $tG)['j']['data'] ?? []), true));
+$r = api('GET', '/api/v1/diskusi/' . $idTopik, $tS); cek('API: detail topik memuat balasan guru', $r['kode'] === 200 && count($r['j']['data']['balasan'] ?? []) === 1 && ($r['j']['data']['dijawab_guru'] ?? false) === true);
+cek('API: tandai notifikasi dibaca -> 204', api('PATCH', '/api/v1/notifikasi/' . ($nBaru['id'] ?? 0), $tS)['kode'] === 204);
+cek('API: notifikasi orang lain -> 404', api('PATCH', '/api/v1/notifikasi/' . ($nBaru['id'] ?? 0), $tG)['kode'] === 404);
+cek('API: tidak ada notifikasi baru sesudah id terakhir', (api('GET', '/api/v1/notifikasi?sejak=' . ($nBaru['id'] ?? 0), $tS)['j']['data'] ?? [1]) === []);
+
 $r = api('DELETE', '/api/v1/token', $tS); cek('API: DELETE /token (keluar) -> 204', $r['kode'] === 204);
 $r = api('GET', '/api/v1/saya', $tS); cek('API: token yang sudah dicabut ditolak (401)', $r['kode'] === 401);
 $r = api('GET', '/api/v1/saya', $tG); cek('API: token guru tetap berlaku', $r['kode'] === 200);
