@@ -189,3 +189,5 @@ $router->patch('/api/v1/notifikasi/{id}', [ApiDiskusiController::class, 'baca'],
 // Tautan masuk web sekali pakai dari aplikasi mobile (buka simulasi/LKPD/refleksi tanpa login ulang).
 $router->post('/api/v1/tautan-web', [ApiTautanController::class, 'buat'], ['token']);
 $router->get('/masuk/tautan', [ApiTautanController::class, 'pakai']);
+// Unduhan aplikasi Android (berkas di storage/apk/, lihat AplikasiController).
+$router->get('/unduh/android', [AplikasiController::class, 'android']);

@@ -18,6 +18,7 @@
       <div class="tombol-baris">
         <a class="btn btn--kuning" href="<?= e(url('/daftar')) ?>">Daftar dengan kode kelas</a>
         <a class="btn btn--kaca" href="<?= e(url('/masuk')) ?>">Sudah punya akun</a>
+        <?php if ($apk): ?><a class="btn btn--kaca" href="#aplikasi"><?= icon('phone', 18) ?> Aplikasi Android</a><?php endif; ?>
       </div>
     </div>
     <div class="logo-besar">
@@ -63,4 +64,34 @@
     <a class="btn btn--kaca" href="<?= e(url('/masuk')) ?>">Masuk sebagai guru</a>
   </div>
 </section>
+<?php if ($apk): ?>
+<section class="land-bagian unduh-app" id="aplikasi" aria-labelledby="aplikasi-judul">
+  <div class="unduh-app__kartu" data-muncul>
+    <div class="jar"><?= jaringan() ?></div>
+    <div class="unduh-app__isi">
+      <p class="alis">Aplikasi Android</p>
+      <h2 id="aplikasi-judul">MIKRO-NET di HP, tetap jalan di lab tanpa sinyal.</h2>
+      <ul>
+        <li>Materi PDF bisa diunduh lalu dibaca offline.</li>
+        <li>13 alat TKJ (subnet, VLSM, VLAN, NAT, bandwidth) jalan tanpa internet.</li>
+        <li>Foto bukti praktikum langsung terkirim ke gurumu; kalau sinyal hilang, dikirim otomatis nanti.</li>
+        <li>Notifikasi saat guru membalas diskusi atau menilai pekerjaanmu.</li>
+      </ul>
+      <div class="tombol-baris">
+        <a class="btn btn--kuning" href="<?= e(url('/unduh/android')) ?>" download><?= icon('down', 18) ?> Unduh APK</a>
+        <span class="unduh-app__ket">Versi <?= e($apk['versi']) ?> · <?= (int) $apk['mb'] ?> MB · Android 7 ke atas</span>
+      </div>
+      <p class="mini">Saat memasang, izinkan peramban memasang aplikasi dari luar Play Store. Masuk memakai akun MIKRO-NET yang sama dengan di web.</p>
+    </div>
+    <div class="unduh-app__hp" aria-hidden="true">
+      <div class="hp-layar">
+        <div class="hp-logo"><img src="<?= e(asset('img/logo.png')) ?>" alt=""></div>
+        <b>MIKRO-NET</b>
+        <span class="hp-baris"></span><span class="hp-baris hp-baris--pendek"></span>
+        <span class="hp-kartu"></span><span class="hp-kartu"></span>
+      </div>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 <footer class="land-kaki"><span>Program Hibah Pembelajaran Berdampak · Kampus Mengajar · Universitas Sebelas Maret 2026</span><span>MBKM SMKN 1 Sawit</span></footer>
