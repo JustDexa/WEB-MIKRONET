@@ -186,3 +186,6 @@ $router->post('/api/v1/diskusi/{id}/ikut', [ApiDiskusiController::class, 'ikut']
 $router->get('/api/v1/notifikasi', [ApiDiskusiController::class, 'notifikasi'], ['token']);
 $router->post('/api/v1/notifikasi/baca', [ApiDiskusiController::class, 'bacaSemua'], ['token']);
 $router->patch('/api/v1/notifikasi/{id}', [ApiDiskusiController::class, 'baca'], ['token']);
+// Tautan masuk web sekali pakai dari aplikasi mobile (buka simulasi/LKPD/refleksi tanpa login ulang).
+$router->post('/api/v1/tautan-web', [ApiTautanController::class, 'buat'], ['token']);
+$router->get('/masuk/tautan', [ApiTautanController::class, 'pakai']);

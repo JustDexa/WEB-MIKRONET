@@ -42,7 +42,7 @@ final class Token
         $u = DB::satu(
             'SELECT u.id, u.nama, u.email, u.peran, u.nis, u.aktif, u.harus_ganti_password, t.id AS token_id, t.dipakai_pada
              FROM api_token t JOIN users u ON u.id = t.user_id
-             WHERE t.token_hash = ? AND t.kedaluwarsa_pada > ? AND u.aktif = 1',
+             WHERE t.token_hash = ? AND t.perangkat <> \'tautan-web\' AND t.kedaluwarsa_pada > ? AND u.aktif = 1',
             [hash('sha256', $token), sekarang()]
         );
         if (!$u) {

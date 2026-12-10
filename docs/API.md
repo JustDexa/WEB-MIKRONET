@@ -141,3 +141,12 @@ final kirim = await req.send(); // 201 bila berhasil
 - Jalankan migrasi `database/migrations/021_api_token.sql` (tabel `api_token`) lalu `022_notifikasi.sql` (tabel `notifikasi`) di database yang sudah berjalan.
 - `public/.htaccess` meneruskan header `Authorization` ke PHP; tanpa baris itu sebagian hosting CGI/FastCGI membuangnya dan semua permintaan dibalas `401`.
 - Uji otomatis seluruh alamat ada di `tests/smoke.php` bagian "REST API (/api/v1)".
+
+## Tautan masuk web (aplikasi mobile)
+
+| Metode | Alamat | Isi | Balasan |
+|---|---|---|---|
+| POST | `/api/v1/tautan-web` | `{"ke": "/modul/3/simulasi"}` | 201 `{url, kedaluwarsa_pada}` |
+| GET | `/masuk/tautan?kode=..&ke=..` | (dibuka di WebView/peramban) | 302 ke halaman `ke`, sudah login |
+
+Dipakai aplikasi untuk membuka langkah yang tampilannya ada di web (simulasi, LKPD, refleksi) tanpa siswa mengetik sandi lagi. Kode tautan acak 64 karakter, hanya hash-nya yang disimpan (tabel `api_token`, perangkat `tautan-web`), berlaku 2 menit, dan dihapus begitu dipakai. `ke` wajib jalur di dalam situs ini (diawali `/`, bukan `//`); kode tautan tidak bisa dipakai sebagai token Bearer.
