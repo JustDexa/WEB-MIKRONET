@@ -18,7 +18,7 @@ final class ApiController extends ApiKontroler
                 'GET /api/v1/kelas', 'GET /api/v1/kelas/{id}/pengumpulan?modul={id}',
                 'GET /api/v1/soal', 'POST /api/v1/soal', 'GET /api/v1/soal/{id}', 'PUT /api/v1/soal/{id}', 'DELETE /api/v1/soal/{id}',
                 'GET /api/v1/diskusi', 'POST /api/v1/diskusi', 'GET /api/v1/diskusi/{id}', 'POST /api/v1/diskusi/{id}/balas', 'POST /api/v1/diskusi/{id}/ikut',
-                'GET /api/v1/notifikasi?sejak={id}', 'PATCH /api/v1/notifikasi/{id}', 'POST /api/v1/notifikasi/baca', 'POST /api/v1/tautan-web',
+                'GET /api/v1/notifikasi?sejak={id}', 'PATCH /api/v1/notifikasi/{id}', 'POST /api/v1/notifikasi/baca', 'POST /api/v1/tautan-web', 'PATCH /api/v1/modul/{id}/materi',
             ],
         ]);
     }
@@ -188,5 +188,21 @@ final class ApiController extends ApiKontroler
         }
         Modul::catat((int) $m['id'], Auth::id(), $kolom);
         $this->kirim(['langkah' => $maju, 'total' => $total, 'selesai' => !empty($kolom['praktikum_selesai']) || (int) $lama['praktikum_selesai'] === 1]);
+    }
+
+    /** PATCH /api/v1/modul/{id}/materi {halaman, total} — kemajuan membaca slide materi di aplikasi. Aturannya sama dengan web: hanya maju. */
+    public function materiProgres(array $p): void
+    {
+        $m = $this->modulTerbit($p);
+        $in = $this->masukan();
+        $total = is_numeric($in['total'] ?? null) ? (int) $in['total'] : 0;
+        $hal = is_numeric($in['halaman'] ?? null) ? (int) $in['halaman'] : -1;
+        if ($total < 1 || $total > 2000 || $hal < 0 || $hal > $total) {
+            $this->galat(422, 'total harus 1 sampai 2000 dan halaman 0 sampai total.', ['halaman' => 'tidak valid']);
+        }
+        $lama = Modul::progres((int) $m['id'], Auth::id());
+        $jauh = max($hal, (int) $lama['halaman_terakhir']);
+        Modul::catat((int) $m['id'], Auth::id(), ['halaman_terakhir' => $jauh, 'total_halaman' => $total]);
+        $this->kirim(['halaman' => $jauh, 'total' => $total, 'selesai' => $jauh >= $total]);
     }
 }

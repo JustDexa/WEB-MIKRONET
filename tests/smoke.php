@@ -638,6 +638,13 @@ $r = (new Klien($base))->get('/unduh/android');
 cek('unduh APK: ' . ($adaApk ? '200 + tipe APK + attachment' : 'belum ada berkas -> 404'), $adaApk ? ($r['kode'] === 200 && stripos($r['head'], 'application/vnd.android.package-archive') !== false && stripos($r['head'], 'attachment') !== false) : $r['kode'] === 404, (string) $r['kode']);
 cek('unduh APK: tombol di halaman depan ' . ($adaApk ? 'tampil' : 'disembunyikan'), str_contains((new Klien($base))->get('/')['isi'], '/unduh/android') === $adaApk);
 
+// Kemajuan membaca slide materi dari aplikasi: hanya maju, sama dengan web.
+$r = api('PATCH', '/api/v1/modul/10/materi', $tS, ['halaman' => 2, 'total' => 9]); cek('API: PATCH materi -> 200 + halaman tersimpan', $r['kode'] === 200 && ($r['j']['data']['halaman'] ?? 0) === 2 && ($r['j']['data']['selesai'] ?? true) === false, $r['isi']);
+$r = api('PATCH', '/api/v1/modul/10/materi', $tS, ['halaman' => 1, 'total' => 9]); cek('API: PATCH materi tidak mundur', ($r['j']['data']['halaman'] ?? 0) === 2);
+$lgM = array_column(api('GET', '/api/v1/modul/10', $tS)['j']['data']['langkah'] ?? [], 'status', 'kunci'); cek('API: langkah materi jadi "berjalan"', ($lgM['materi'] ?? '') === 'berjalan', json_encode($lgM));
+cek('API: PATCH materi halaman melebihi total -> 422', api('PATCH', '/api/v1/modul/10/materi', $tS, ['halaman' => 12, 'total' => 9])['kode'] === 422);
+cek('API: PATCH materi oleh guru -> 403', api('PATCH', '/api/v1/modul/10/materi', $tG, ['halaman' => 1, 'total' => 9])['kode'] === 403);
+
 $r = api('DELETE', '/api/v1/token', $tS); cek('API: DELETE /token (keluar) -> 204', $r['kode'] === 204);
 $r = api('GET', '/api/v1/saya', $tS); cek('API: token yang sudah dicabut ditolak (401)', $r['kode'] === 401);
 $r = api('GET', '/api/v1/saya', $tG); cek('API: token guru tetap berlaku', $r['kode'] === 200);

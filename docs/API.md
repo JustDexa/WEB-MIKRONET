@@ -150,3 +150,12 @@ final kirim = await req.send(); // 201 bila berhasil
 | GET | `/masuk/tautan?kode=..&ke=..` | (dibuka di WebView/peramban) | 302 ke halaman `ke`, sudah login |
 
 Dipakai aplikasi untuk membuka langkah yang tampilannya ada di web (simulasi, LKPD, refleksi) tanpa siswa mengetik sandi lagi. Kode tautan acak 64 karakter, hanya hash-nya yang disimpan (tabel `api_token`, perangkat `tautan-web`), berlaku 2 menit, dan dihapus begitu dipakai. `ke` wajib jalur di dalam situs ini (diawali `/`, bukan `//`); kode tautan tidak bisa dipakai sebagai token Bearer.
+
+## Kemajuan membaca materi (aplikasi mobile)
+
+| Metode | Alamat | Isi | Balasan |
+|---|---|---|---|
+| PATCH | `/api/v1/modul/{id}/materi` | `{"halaman": 12, "total": 41}` | 200 `{halaman, total, selesai}` |
+
+Dikirim aplikasi saat siswa membaca slide materi PDF, supaya langkah Materi bisa selesai dari HP. Aturannya sama dengan halaman materi di web: yang disimpan halaman terjauh, jadi kemajuan tidak pernah mundur. `halaman` 0 sampai `total`, `total` 1 sampai 2000; di luar itu `422`. Khusus siswa.
+
