@@ -191,3 +191,5 @@ $router->post('/api/v1/tautan-web', [ApiTautanController::class, 'buat'], ['toke
 $router->get('/masuk/tautan', [ApiTautanController::class, 'pakai']);
 // Unduhan aplikasi Android (berkas di storage/apk/, lihat AplikasiController).
 $router->get('/unduh/android', [AplikasiController::class, 'android']);
+// Kemajuan membaca slide materi dari aplikasi (melengkapi PATCH praktikum di atas).
+$router->patch('/api/v1/modul/{id}/materi', [ApiController::class, 'materiProgres'], $apiS);
