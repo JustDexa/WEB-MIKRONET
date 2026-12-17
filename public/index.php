@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
-define('ASSET_VERSION', '17');
+define('ASSET_VERSION', '19');
 
 require ROOT . '/app/Core/Env.php';
 require ROOT . '/app/Core/DB.php';
@@ -15,6 +15,7 @@ require ROOT . '/app/Core/Middleware.php';
 require ROOT . '/app/Core/Csrf.php';
 require ROOT . '/app/Core/Kernel.php';
 require ROOT . '/app/Core/helpers.php';
+require ROOT . '/app/Core/komponen.php';
 
 // Muat semua controller dan model secara otomatis berdasarkan nama kelas.
 spl_autoload_register(function (string $kelas) {

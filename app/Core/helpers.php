@@ -56,7 +56,7 @@ function icon(string $nama, int $ukuran = 20, string $kelas = ''): string
     static $d = null;
     $d ??= require ROOT . '/app/Core/icons.php';
     $isi = $d['ikon'][$nama] ?? '';
-    return '<svg class="ic ' . e($kelas) . '" width="' . $ukuran . '" height="' . $ukuran . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $isi . '</svg>';
+    return '<svg class="ic ik' . ($kelas ? ' ' . e($kelas) : '') . '" width="' . $ukuran . '" height="' . $ukuran . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $isi . '</svg>';
 }
 
 function hari_id(string $tanggal, bool $panjang = false): string
@@ -121,23 +121,10 @@ function input_json(): array
     return is_array($j) ? $j : [];
 }
 
-/** Lencana status kecil (Selesai / Berjalan / Belum / Segera). */
 /** Label modul untuk soal kuis: 0 = materi umum. */
 function label_modul(int $n, bool $pendek = false): string
 {
     return $n === 0 ? 'Umum' : ($pendek ? 'M' : 'Modul ') . $n;
-}
-
-function lencana(string $status): string
-{
-    $peta = [
-        'selesai' => ['ok', 'Selesai'], 'berjalan' => ['warn', 'Berjalan'], 'belum' => ['grey', 'Belum'],
-        'segera' => ['grey', 'Segera'], 'terbit' => ['ok', 'Terbuka'], 'terkunci' => ['grey', 'Terkunci'],
-        'draf' => ['warn', 'Draf'], 'dikumpulkan' => ['ok', 'Dikumpulkan'], 'dinilai' => ['ok', 'Dinilai'],
-        'berlangsung' => ['blue', 'Berlangsung'], 'dibuka' => ['ok', 'Dibuka'], 'ditutup' => ['grey', 'Ditutup'], 'siap' => ['blue', 'Siap dikerjakan'],
-    ];
-    [$warna, $teks] = $peta[$status] ?? ['grey', ucfirst($status)];
-    return '<span class="lencana lencana--' . $warna . '">' . e($teks) . '</span>';
 }
 
 /**
@@ -170,30 +157,12 @@ function jaringan(): string
     return $s . '</svg>';
 }
 
-/** Cincin kemajuan (angka di tengah). Warnanya dari CSS supaya ikut tema; terisi dari 0 saat tampil. */
-function cincin(int $selesai, int $total, int $ukuran = 104): string
-{
-    $r = 42;
-    $keliling = round(2 * M_PI * $r, 1);
-    $frac = $total > 0 ? min(1, $selesai / $total) : 0;
-    $sisa = round($keliling * (1 - $frac), 1);
-    return '<div class="cincin" style="width:' . $ukuran . 'px;height:' . $ukuran . 'px" role="img" aria-label="' . $selesai . ' dari ' . $total . ' langkah selesai">'
-        . '<svg viewBox="0 0 100 100" width="' . $ukuran . '" height="' . $ukuran . '" aria-hidden="true"><circle class="jalur" cx="50" cy="50" r="' . $r . '" fill="none" stroke-width="10"/>'
-        . '<circle class="isi-c" cx="50" cy="50" r="' . $r . '" fill="none" stroke-width="10" stroke-dasharray="' . $keliling . '" stroke-dashoffset="' . $sisa . '" style="--k:' . $keliling . '"/></svg>'
-        . '<span aria-hidden="true">' . $selesai . '/' . $total . '</span></div>';
-}
-
 /** Tombol ganti tema terang/gelap. Pilihan disimpan di localStorage oleh app.js. */
 function tombol_tema(): string
 {
     return '<button type="button" class="tombol-ikon tombol-tema" data-tema aria-pressed="false">'
         . '<span class="ic-bulan">' . icon('moon', 20) . '</span><span class="ic-matahari">' . icon('sun', 20) . '</span>'
         . '<span class="sr">Tema gelap</span></button>';
-}
-
-function inisial(string $nama): string
-{
-    return mb_strtoupper(mb_substr(trim($nama), 0, 1)) ?: '?';
 }
 
 function ukuran_berkas(int $b): string

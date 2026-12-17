@@ -1,0 +1,142 @@
+/* Latar jaringan dan semua gerak halaman. Dipakai halaman depan, masuk, dan halaman dalam.
+   Hapus tautan berkas ini dari halaman untuk kembali ke latar polos tanpa gerak. */
+:root{--latar:#E8F0FB;--latar-atas:#D3E3F8;--kabel:#1E4483;--kabel-kuat:.15;--peraga:#D5E4F9;--titik-kuat:.2;--lunak:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=dark]{--latar:#0B1733;--latar-atas:#0F2148;--kabel:#8FBAF7;--kabel-kuat:.13;--peraga:#1A3062;--titik-kuat:.2}
+body{background:var(--latar)}
+.latar{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(var(--latar-atas),var(--latar) 400px)}
+.latar>div{position:absolute;right:0;bottom:0;width:1400px;height:900px}
+.latar svg{display:block;width:1400px;height:900px;mask-image:linear-gradient(105deg,transparent 12%,#000 62%)}
+.latar line{stroke:var(--kabel);stroke-opacity:var(--kabel-kuat);stroke-width:1.5}
+.latar circle{fill:var(--kabel);fill-opacity:var(--titik-kuat)}
+.latar .inti{fill:#E0A800;fill-opacity:.6}
+.latar .pendar{fill:#E0A800;fill-opacity:.14}
+body:has(.modul-isi) .latar :is(.inti,.pendar){display:none}
+.latar i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#3B7DD8;box-shadow:0 0 0 4px #3b7dd82e;opacity:0}
+.latar .emas{background:#E9B52F;box-shadow:0 0 0 4px #e9b52f3d}
+.awal--pintu .auth-kanan{background:none}
+.awal .latar{background:var(--latar)}
+/* garis latar memudar di belakang teks yang tidak punya kartu */
+.auth-form{background:var(--latar);box-shadow:0 0 40px 30px var(--latar)}
+.auth-kanan .atas{position:relative;z-index:1}
+.tentang :is(h2,h3,p){background:var(--latar);box-shadow:0 0 14px 12px var(--latar)}
+.app .kaki{background:var(--latar);box-shadow:0 0 18px 12px var(--latar)}
+.ruang--pisah .layar>.peraga{background:var(--peraga)}
+
+/* bagian yang diam saat pindah halaman; yang berganti cuma isinya */
+.sisi{view-transition-name:sisi}
+.kepala>div:first-child{view-transition-name:judul}
+#isi>:is(.pilah,.saring--analisis){view-transition-name:bilah}
+.isi-dalam{view-transition-name:isi}
+.app .kaki{view-transition-name:kaki}
+/* menu samping: penanda halaman aktif bisa bergeser */
+.sisi nav [aria-current]{background:none;isolation:isolate}
+.sisi nav [aria-current]::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ffffff1f}
+/* bilah tombol ruang belajar menyatu dengan latar */
+.meja{overflow-x:clip}
+.meja-bawah{background:none}
+.meja-bawah::before{content:"";position:absolute;inset:-20px -100vw 0;z-index:-1;background:linear-gradient(transparent,var(--latar) 40%)}
+/* titik paket: elemen biasa yang digeser kartu grafis, jadi ringan di laptop lama (dulu animasi garis SVG) */
+.jar :is(.kirim,.paket){fill:none;stroke:none!important;animation:none!important}
+.jar .halo{animation:none!important}
+.jar>i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#F3C54D;box-shadow:0 0 0 3px #f3c54d47;opacity:0}
+
+@media(max-width:1000px){
+  .sisi nav [aria-current]::after{display:none}
+  .latar>div{right:-260px}
+}
+@media print{
+  .latar{display:none}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  /* pindah halaman tanpa kesan dimuat ulang: tidak ada yang bergeser, isi lama memudar lalu isi baru muncul. data-tetap = masih di bilah yang sama, jadi judul dan bilah ikut diam */
+  @view-transition{navigation:auto}
+  ::view-transition{pointer-events:none}
+  ::view-transition-group(*){animation:none}
+  ::view-transition-group(sisi){z-index:3}
+  ::view-transition-old(*){animation:pudar .13s ease-in both;mix-blend-mode:normal}
+  ::view-transition-new(*){animation:muncul .26s ease-out .11s both;mix-blend-mode:normal}
+  ::view-transition-old(root),::view-transition-old(sisi){display:none}
+  ::view-transition-new(root),::view-transition-new(sisi){animation:none}
+  [data-tetap]::view-transition-old(judul),[data-tetap]::view-transition-old(bilah){display:none}
+  [data-tetap]::view-transition-new(judul),[data-tetap]::view-transition-new(bilah){animation:none}
+  @keyframes pudar{to{opacity:0}}
+  @keyframes muncul{from{opacity:0}}
+  /* halaman baru dibuka: isi muncul (kalau belum ditangani pindah halaman di atas), batang dan grafik tumbuh */
+  .js:not(.tiba,.pindah) .isi-dalam>:not(.pilah,.saring--analisis,dialog){animation:muncul .35s ease-out backwards}
+  #isi>*>:nth-child(2){--b:1}
+  #isi>*>:nth-child(3){--b:2}
+  #isi>*>:nth-child(4){--b:3}
+  #isi>*>:nth-child(5){--b:4}
+  #isi>*>:nth-child(6){--b:5}
+  #isi>*>:nth-child(n+7){--b:6}
+  .js:not(.tiba) .bar i,.js:not(.tiba) .ruas :is([data-s=selesai],[data-s=kini]){transform-origin:left;animation:isi-bar .8s var(--lunak) .25s backwards}
+  .ruas li:nth-child(2){animation-delay:.37s!important}
+  .ruas li:nth-child(3){animation-delay:.49s!important}
+  .ruas li:nth-child(4){animation-delay:.61s!important}
+  .ruas li:nth-child(5){animation-delay:.73s!important}
+  .ruas li:nth-child(6){animation-delay:.85s!important}
+  @keyframes isi-bar{from{transform:scaleX(0)}}
+  .js:not(.tiba) .grafik a i{animation:tumbuh .8s var(--lunak) calc(.2s + var(--b,0)*70ms) backwards}
+  .grafik li:nth-child(2){--b:1}
+  .grafik li:nth-child(3){--b:2}
+  .grafik li:nth-child(4){--b:3}
+  .grafik li:nth-child(5){--b:4}
+  .grafik li:nth-child(n+6){--b:5}
+  @keyframes tumbuh{from{height:0}}
+  /* langkah terbuka satu per satu dari kiri, panah di langkah sekarang bergerak pelan */
+  .js:not(.tiba) .langkah li{animation:buka .6s var(--lunak) calc(.2s + var(--b,0)*80ms) backwards}
+  .langkah li:nth-child(2){--b:1}
+  .langkah li:nth-child(3){--b:2}
+  .langkah li:nth-child(4){--b:3}
+  .langkah li:nth-child(5){--b:4}
+  .langkah li:nth-child(6){--b:5}
+  @keyframes buka{from{clip-path:inset(0 100% -14px 0)}to{clip-path:inset(0 0 -14px 0)}}
+  .langkah [data-u=kini] .ik{animation:ayun 1.4s ease-in-out .9s 3}
+  @keyframes ayun{50%{transform:translateX(5px)}}
+  /* dimatikan atau dinyalakan: biru dan abu saling memudar. Hanya sesudah halaman tiba, jadi tidak berkedip saat dibuka */
+  .tiba .ujian>li{transition:color .4s var(--lunak),background-color .4s var(--lunak)}
+  .tiba .ujian>li::before,.tiba .ujian :is(.jar,dt){transition:opacity .4s var(--lunak)}
+  .tiba .ujian :is(input,.tb),.tiba .atur-modul :is(li>div,b,small,.tb,.saklar){transition:background-color .4s var(--lunak),border-color .4s var(--lunak),box-shadow .4s var(--lunak),color .4s var(--lunak)}
+  .tiba .atur-modul .kecil{transition:filter .4s var(--lunak),opacity .4s var(--lunak)}
+  .js:not(.siap) :is(.saklar i,.tb),.js:not(.siap) .saklar i::after{transition:none}
+  /* sentuhan */
+  .tb,.btn{transition:background-color .18s,color .18s,box-shadow .18s,transform .18s var(--lunak)}
+  :is(.tb,.btn):active{transform:scale(.97)}
+  .sisi nav a,.pilah>*,.petak-ikon,.langkah a,.garis-besar li>a,.sub button,.nomor button,.daftar b,.dk h2,.balik,.bulat,.jwb-aksi button,.kelas button,.bukti label{transition:background-color .2s,color .2s,box-shadow .2s}
+  .opsi,.opsi i,.paham span{transition:background-color .2s,color .2s,box-shadow .2s}
+  .dk>li{transition:box-shadow .2s}
+  .pendukung b{transition:color .2s}
+  .langkah :is(b,small){transition:transform .3s var(--lunak)}
+  .langkah a:hover :is(b,small){transform:translateX(5px)}
+  /* foto mendekat sekali saat halaman dibuka, lalu ikut bergerak saat disentuh kursor */
+  .js:not(.tiba) :is(.poster,.lanjut,.soal)>img{animation:dekat 1.5s var(--lunak) backwards}
+  @keyframes dekat{from{transform:scale(1.14)}}
+  .js:not(.tiba) .pita{animation:turun .6s var(--lunak) calc(.45s + var(--b,0)*60ms) backwards}
+  @keyframes turun{from{transform:translateY(-100%)}}
+  .js:not(.tiba) .ukur{animation:ukur .9s var(--lunak) .3s backwards}
+  @keyframes ukur{from{background-size:0 100%,auto}}
+  :is(.poster,.dk-sampul,.lanjut)>img{transition:transform .6s var(--lunak)}
+  :is(a.poster:hover,.obrolan:hover .poster,.dk>li:hover .dk-sampul,a.lanjut:hover)>img{transform:scale(1.07)}
+  .daftar em .ik,.balik .ik{transition:transform .25s var(--lunak)}
+  .daftar a:hover em .ik{transform:translateX(5px)}
+  .balik:hover .ik{transform:translateX(-4px)}
+  .isian :is(input,textarea),.pilih,.cari,.input{transition:border-color .2s,box-shadow .2s}
+  /* yang terbuka dan tertutup */
+  .roti{animation:roti 3.2s var(--lunak) both}
+  @keyframes roti{0%,100%{opacity:0;translate:0 18px}10%,90%{opacity:1;translate:0}}
+  .laci{transform:translateX(100%);transition:transform .32s var(--lunak),overlay .32s allow-discrete,display .32s allow-discrete}
+  .laci[open]{transform:none}
+  .laci::backdrop{opacity:0;transition:opacity .32s,overlay .32s allow-discrete,display .32s allow-discrete}
+  .laci[open]::backdrop{opacity:1}
+  @starting-style{
+    .laci[open]{transform:translateX(100%)}
+    .laci[open]::backdrop{opacity:0}
+  }
+  :root{interpolate-size:allow-keywords}
+  :is(.tulis,.laci details)::details-content{height:0;overflow:clip;transition:height .3s var(--lunak),content-visibility .3s allow-discrete}
+  :is(.tulis,.laci details)[open]::details-content{height:auto}
+  /* halaman depan: mockup HP naik saat bagiannya terlihat */
+  .js .aplikasi [data-muncul]{translate:0 60px;transition:opacity .8s var(--lunak) var(--tunda,0s),translate .9s var(--lunak) var(--tunda,0s)}
+  .js .aplikasi [data-muncul].muncul{translate:none}
+}
