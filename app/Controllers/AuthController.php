@@ -10,7 +10,7 @@ final class AuthController extends Kontroler
         if ($u = Auth::pengguna()) {
             Respon::alihkan(Auth::beranda($u));
         }
-        $this->tampil('landing', ['modul' => array_slice(Modul::semua(), 0, 4), 'apk' => AplikasiController::apk()], 'kosong');
+        $this->tampil('landing', ['apk' => AplikasiController::apk()], 'depan');
     }
 
     public function health(array $p): void
@@ -153,7 +153,13 @@ final class AuthController extends Kontroler
         Respon::alihkan('/siswa');
     }
 
-    // ---------- Ganti password ----------
+    // ---------- Akun ----------
+    public function akun(array $p): void
+    {
+        $u = Auth::pengguna();
+        $this->tampil('akun/profil', ['kelas' => $u['peran'] === 'siswa' ? Kelas::dariSiswa((int) $u['id']) : null]);
+    }
+
     public function formPassword(array $p): void
     {
         $this->tampil('akun/password', ['wajib' => (int) Auth::pengguna()['harus_ganti_password'] === 1]);

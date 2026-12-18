@@ -60,38 +60,24 @@
       <li>Lihat siapa yang sudah mengumpulkan LKPD, baca jawabannya, lalu nilai dengan rubrik.</li>
       <li>Kembalikan LKPD ke siswa bila perlu diperbaiki.</li>
     </ul>
-    <p class="mini">Akun guru dibuat oleh admin sekolah.</p>
     <a class="btn btn--kaca" href="<?= e(url('/masuk')) ?>">Masuk sebagai guru</a>
   </div>
 </section>
 <?php if ($apk): ?>
-<section class="land-bagian unduh-app" id="aplikasi" aria-labelledby="aplikasi-judul">
-  <div class="unduh-app__kartu" data-muncul>
-    <div class="jar"><?= jaringan() ?></div>
-    <div class="unduh-app__isi">
-      <p class="alis">Aplikasi Android</p>
-      <h2 id="aplikasi-judul">MIKRO-NET di HP, tetap jalan di lab tanpa sinyal.</h2>
-      <ul>
-        <li>Materi PDF bisa diunduh lalu dibaca offline.</li>
-        <li>13 alat TKJ (subnet, VLSM, VLAN, NAT, bandwidth) jalan tanpa internet.</li>
-        <li>Foto bukti praktikum langsung terkirim ke gurumu; kalau sinyal hilang, dikirim otomatis nanti.</li>
-        <li>Notifikasi saat guru membalas diskusi atau menilai pekerjaanmu.</li>
-      </ul>
-      <div class="tombol-baris">
-        <a class="btn btn--kuning" href="<?= e(url('/unduh/android')) ?>" download><?= icon('down', 18) ?> Unduh APK</a>
-        <span class="unduh-app__ket">Versi <?= e($apk['versi']) ?> · <?= (int) $apk['mb'] ?> MB · Android 7 ke atas</span>
-      </div>
-      <p class="mini">Saat memasang, izinkan peramban memasang aplikasi dari luar Play Store. Masuk memakai akun MIKRO-NET yang sama dengan di web.</p>
-    </div>
-    <div class="unduh-app__hp" aria-hidden="true">
-      <div class="hp-layar">
-        <div class="hp-logo"><img src="<?= e(asset('img/logo.png')) ?>" alt=""></div>
-        <b>MIKRO-NET</b>
-        <span class="hp-baris"></span><span class="hp-baris hp-baris--pendek"></span>
-        <span class="hp-kartu"></span><span class="hp-kartu"></span>
-      </div>
-    </div>
+<section class="aplikasi" id="aplikasi" aria-labelledby="aplikasi-judul"><div>
+  <div class="aplikasi-teks">
+    <h2 id="aplikasi-judul">Bawa ke HP</h2>
+    <ul>
+      <li><?= icon('check') ?>Baca materi tanpa internet</li>
+      <li><?= icon('check') ?>Kirim foto praktikum</li>
+      <li><?= icon('check') ?>Notifikasi nilai</li>
+    </ul>
+    <a class="btn btn--kuning" href="<?= e(url('/unduh/android')) ?>" download><?= icon('down', 18) ?> Unduh APK</a>
+    <small>Versi <?= e($apk['versi']) ?> · <?= (int) $apk['mb'] ?> MB · Android 7 ke atas</small>
   </div>
-</section>
+  <div class="aplikasi-hp">
+    <?php foreach (['alat' => ['Layar Alat TKJ di aplikasi', ' hp--belakang'], 'beranda' => ['Layar beranda aplikasi MIKRO-NET', '']] as $f => [$alt, $kelas]): ?><div class="hp<?= $kelas ?>" data-muncul><div><img src="<?= e(asset('img/hp/' . $f . '.webp')) ?>" alt="<?= $alt ?>" width="780" height="1690" loading="lazy"><i></i></div></div><?php endforeach; ?>
+  </div>
+</div></section>
 <?php endif; ?>
-<footer class="land-kaki"><span>Program Hibah Pembelajaran Berdampak · Kampus Mengajar · Universitas Sebelas Maret 2026</span><span>MBKM SMKN 1 Sawit</span></footer>
+<footer class="land-kaki"><?= isi_kaki() ?></footer>

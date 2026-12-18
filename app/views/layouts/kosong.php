@@ -1,5 +1,5 @@
 <!doctype html>
 <html lang="id">
-<head><?= View::bagian('partials/head') ?><title><?= e(meta('judul') ?? 'MIKRO-NET') ?> · MIKRO-NET</title></head>
-<body><?= $isi ?><script src="<?= e(asset('js/app.js')) ?>" defer></script></body>
+<head><?= View::bagian('partials/head', ['gaya' => 'dalam']) ?><title><?= e(meta('judul') ?? 'MIKRO-NET') ?> | MIKRO-NET</title></head>
+<body class="umum"><?= latar() ?><?= $isi ?><footer class="kaki"><?= isi_kaki() ?></footer></body>
 </html>

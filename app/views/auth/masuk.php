@@ -7,5 +7,5 @@
   <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
   <button class="btn btn--utama btn--penuh" type="submit">Masuk</button>
 </form>
-<p class="hint">Lupa password? Minta guru atau admin untuk mengatur ulang.</p>
+<p class="hint">Lupa password? Minta admin untuk mengatur ulang.</p>
 <div class="kotak-tautan"><span>Belum punya akun?</span><a href="<?= e(url('/daftar')) ?>">Daftar dengan kode kelas</a></div>

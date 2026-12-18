@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="id">
-<head><?= View::bagian('partials/head') ?><title><?= e(meta('judul') ?? 'Masuk') ?> · MIKRO-NET</title></head>
-<body>
+<head><?= View::bagian('partials/head') ?><title><?= e(meta('judul') ?? 'Masuk') ?> | MIKRO-NET</title></head>
+<body class="awal awal--pintu">
+<?= latar() ?>
 <div class="auth">
   <aside class="auth-kiri">
     <div class="jar"><?= jaringan() ?></div>
     <a class="merek" href="<?= e(url('/')) ?>"><img src="<?= e(asset('img/logo.png')) ?>" alt=""><span><b>MIKRO-NET</b><small>TKJ SMK Negeri 1 Sawit</small></span></a>
     <h1><?= e(meta('kiri') ?? 'Belajar jaringan jadi lebih nyata.') ?></h1>
-    <p>Media Interaktif dan Rancang Operasi Jaringan. Tiap modul punya empat langkah berurutan: materi, simulasi, praktikum, dan pengumpulan. Ada pretest serta post-test untuk mengukur kemajuanmu.</p>
-    <div class="kaki">MBKM SMKN 1 Sawit · Program Hibah Pembelajaran Berdampak</div>
+    <p>Media Interaktif dan Rancang Operasi Jaringan. Tiap modul punya enam langkah berurutan: materi, simulasi, praktikum, pengumpulan, LKPD, dan refleksi. Ada pretest serta post-test untuk mengukur kemajuanmu.</p>
   </aside>
   <main class="auth-kanan">
     <div class="atas">
@@ -21,6 +21,6 @@
     </div>
   </main>
 </div>
-<script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<footer class="land-kaki"><?= isi_kaki() ?></footer>
 </body>
 </html>

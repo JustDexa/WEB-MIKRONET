@@ -1,7 +1,2 @@
-<main class="galat"><div class="kotak">
-  <img src="<?= e(asset('img/logo.png')) ?>" alt="MIKRO-NET">
-  <div class="kode"><?= (int) $kode ?></div>
-  <h1><?= e($judul) ?></h1>
-  <p><?= e($pesan ?: 'Maaf, ada yang tidak beres. Coba lagi sebentar lagi.') ?></p>
-  <a class="btn btn--utama" href="<?= e(url('/')) ?>">Kembali ke beranda</a>
-</div></main>
+<?php meta('judul', $judul); ?>
+<main id="isi" class="tengah"><img src="<?= e(asset('img/bimo-kaget.svg')) ?>" alt="" width="976" height="552"><h1><?= e($judul) ?></h1><?php if ($pesan && rtrim($pesan, '.') !== $judul): ?><p><?= e($pesan) ?></p><?php endif; ?><a class="tb" href="<?= e(url('/')) ?>">Ke beranda</a></main>
