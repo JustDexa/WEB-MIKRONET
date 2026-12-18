@@ -133,6 +133,69 @@ final class Modul
         return $langkah;
     }
 
+    /**
+     * Langkah modul siap tampil. Tambahan dari langkah():
+     * - tanda: 'selesai' | 'kini' (yang sebaiknya dikerjakan sekarang) | 'nanti' (boleh dibuka, belum gilirannya) | 'kunci'
+     * - singkat: keterangan pendek ("24 langkah", "Langkah 5 dari 24", "Ditutup guru")
+     * - maju: 0 sampai 1 untuk langkah yang sedang dikerjakan, atau null
+     */
+    public static function langkahTampil(array $modul, int $siswaId): array
+    {
+        $id = (int) $modul['id'];
+        $isi = self::jumlahIsi($modul);
+        $p = self::progres($id, $siswaId);
+        $kini = false;
+        $hasil = [];
+        foreach (self::langkah($modul, $siswaId) as $l) {
+            $tanda = match (true) {
+                $l['status'] === 'selesai' => 'selesai',
+                in_array($l['status'], ['segera', 'terkunci'], true) => 'kunci',
+                !$kini => 'kini',
+                default => 'nanti',
+            };
+            $kini = $kini || $tanda === 'kini';
+            $singkat = $l['status'] === 'segera' ? 'Belum tersedia' : $isi[$l['kunci']];
+            $maju = null;
+            if ($l['kunci'] === 'materi' && (int) $p['total_halaman'] > 0) {
+                $singkat = (int) $p['total_halaman'] . ' slide';
+                if ($l['status'] === 'berjalan') {
+                    $singkat = 'Slide ' . (int) $p['halaman_terakhir'] . ' dari ' . (int) $p['total_halaman'];
+                    $maju = (int) $p['halaman_terakhir'] / (int) $p['total_halaman'];
+                }
+            }
+            if ($l['kunci'] === 'praktikum' && $l['status'] === 'berjalan') {
+                $total = max(1, (int) $isi['praktikum']);
+                $singkat = 'Langkah ' . min($total, (int) $p['praktikum_langkah'] + 1) . ' dari ' . $total;
+                $maju = min(1, (int) $p['praktikum_langkah'] / $total);
+            }
+            if ($l['kunci'] === 'lembar' && !in_array($l['status'], ['selesai', 'segera'], true) && !Lembar::terbukaUntuk($id, $siswaId)) {
+                $singkat = 'Ditutup guru';
+            }
+            $hasil[] = ['judul' => $l['kunci'] === 'simulasi' ? 'Simulasi' : $l['judul'], 'tanda' => $tanda, 'singkat' => $singkat, 'maju' => $tanda === 'kini' ? $maju : null] + $l;
+        }
+        return $hasil;
+    }
+
+    /** Banyaknya isi tiap langkah sebagai teks pendek: "24 slide", "3 misi", "18 langkah", "4 bukti", "15 soal", "7 pertanyaan". */
+    public static function jumlahIsi(array $modul): array
+    {
+        $n = (int) $modul['nomor'];
+        $slide = (int) DB::nilai('SELECT MAX(total_halaman) FROM modul_siswa WHERE modul_id = ?', [$modul['id']]);
+        $lkpd = Lkpd::definisi($n);
+        $butir = $lkpd ? Lkpd::butir($lkpd) : [];
+        $bukti = count(array_filter($butir, fn($b) => $b['jenis'] === 'berkas'));
+        $lembar = Lembar::definisi($n);
+        $praktikum = self::praktikum($n);
+        return [
+            'materi' => $slide > 1 ? $slide . ' slide' : 'Slide',
+            'simulasi' => preg_match('/^\d+ misi/', self::KET_SIMULASI[$n] ?? '', $c) ? $c[0] : 'Permainan',
+            'praktikum' => $praktikum ? self::jumlahLangkahPraktikum($praktikum) . ' langkah' : 'Praktik',
+            'lkpd' => $bukti ? $bukti . ' bukti' : count($butir) . ' isian',
+            'lembar' => $lembar ? (count($lembar['pg'] ?? []) + count($lembar['uraian'] ?? [])) . ' soal' : 'Soal',
+            'refleksi' => (4 + count(self::refleksiKhusus($n))) . ' pertanyaan',
+        ];
+    }
+
     /** Apakah langkah modul wajib dikerjakan berurutan? Diatur lewat LANGKAH_URUT di .env (bawaan: tidak). */
     public static function urutWajib(): bool
     {
@@ -241,6 +304,14 @@ final class Modul
         }
         $d = json_decode((string) $r, true);
         return is_array($d) ? $d : ['penting' => (string) $r];
+    }
+
+    /** Simpan balasan guru untuk pertanyaan di refleksi siswa. Ikut tersimpan di data refleksinya. */
+    public static function jawabRefleksi(int $modulId, int $siswaId, string $isi, string $guru): void
+    {
+        $r = self::refleksi(self::progres($modulId, $siswaId)) ?? [];
+        $r['jawab'] = ['isi' => $isi, 'guru' => $guru, 'pada' => sekarang()];
+        DB::jalankan('UPDATE modul_siswa SET refleksi = ? WHERE modul_id = ? AND siswa_id = ?', [json_encode($r, JSON_UNESCAPED_UNICODE), $modulId, $siswaId]);
     }
 
     public static function persen(array $langkah): int

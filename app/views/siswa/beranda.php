@@ -1,91 +1,33 @@
-<?php meta('judul', 'Beranda');
-$nama = explode(' ', trim($pengguna['nama']))[0];
-$jumlahTerbit = count(array_filter($semua, fn($m) => $m['status'] === 'terbit'));
-$sisa = $lanjut ? array_values(array_filter($lanjut['langkah'], fn($l) => $l['status'] !== 'selesai' && $l['status'] !== 'segera')) : [];
-$langkahBerikut = $sisa[0] ?? null; ?>
-<?= View::bagian('partials/kepala', ['konteks' => $kelas ? 'Kelas ' . $kelas['nama'] : 'Siswa', 'judul' => 'Halo, ' . $nama, 'sub' => 'Ini ringkasan belajarmu. Lanjutkan dari langkah yang ditandai kuning.', 'naik' => true]) ?>
-<div class="isi isi--naik">
-  <?= View::bagian('partials/ingat-pretest', ['pre' => $kuis['pretest'] ?? null]) ?>
-  <?php if ($lanjut): $mod = $lanjut['modul']; ?>
-    <section class="berikut" aria-labelledby="judul-berikut">
-      <?= cincin($lanjut['selesai'], count($lanjut['langkah']), 116) ?>
-      <div>
-        <span class="label-kecil">Lanjutkan belajar · Modul <?= (int) $mod['nomor'] ?></span>
-        <h2 id="judul-berikut"><?= e($mod['judul']) ?></h2>
-        <p class="ket"><?= $langkahBerikut ? 'Berikutnya: ' . e($langkahBerikut['judul']) . ' (' . e($langkahBerikut['ket']) . ').' : 'Langkah yang tersisa belum dibuka gurumu.' ?></p>
-        <?= View::bagian('partials/jejak', ['langkah' => $lanjut['langkah'], 'berikut' => $langkahBerikut['kunci'] ?? '']) ?>
-        <div class="tombol-baris">
-          <?php if ($langkahBerikut): ?><a class="btn btn--kuning" href="<?= e(url($langkahBerikut['href'])) ?>">Lanjut ke <?= e($langkahBerikut['judul']) ?></a><?php endif; ?>
-          <a class="btn btn--garis" href="<?= e(url('/modul/' . $mod['id'])) ?>">Buka Modul <?= (int) $mod['nomor'] ?></a>
-        </div>
-      </div>
-    </section>
-  <?php elseif ($jumlahTerbit > 0): ?>
-    <section class="berikut berikut--kosong">
-      <div><span class="label-kecil">Semua beres</span><h2>Semua langkah di modul yang terbuka sudah selesai</h2>
-      <p class="ket">Modul berikutnya dibuka gurumu sesuai jadwal pertemuan.</p>
-      <div class="tombol-baris"><a class="btn btn--utama" href="<?= e(url('/nilai')) ?>">Lihat nilai</a></div></div>
-    </section>
+<?php meta('judul', 'Beranda'); meta('h1', 'Halo, ' . (preg_split('/\s+/u', trim($pengguna['nama']))[0] ?? ''));
+$kini = $tugas['kini'];
+$langkahKini = $kini ? array_values(array_filter($kini['langkah'], fn($l) => $l['tanda'] === 'kini'))[0] ?? null : null; ?>
+<div class="dua dua--sama">
+  <?php if ($kini): $m = $kini['m']; ?>
+  <a class="lanjut" href="<?= e(url($langkahKini['href'] ?? '/modul/' . $m['id'])) ?>"><?= gambar_jaringan() ?><?= sampul((int) $m['nomor'], 'fetchpriority="high"') ?><div><small>Lanjut belajar</small><h2><?= e($m['judul']) ?></h2>
+    <p><?= $langkahKini ? e($langkahKini['judul'] . ', ' . lcfirst($langkahKini['singkat'])) : $kini['selesai'] . ' dari ' . $kini['total'] . ' langkah' ?></p>
+    <ol class="ruas" aria-hidden="true"><?php foreach ($kini['langkah'] as $l): ?><li data-s="<?= e($l['tanda']) ?>"></li><?php endforeach; ?></ol>
+    <span class="tb tb--kuning"><?= $kini['selesai'] || ($langkahKini['status'] ?? '') === 'berjalan' ? 'Lanjutkan' : 'Mulai belajar' ?></span></div></a>
   <?php else: ?>
-    <section class="berikut berikut--kosong">
-      <div><span class="label-kecil">Belum mulai</span><h2>Belum ada modul yang dibuka</h2>
-      <p class="ket" style="margin:0">Gurumu membuka modul sesuai jadwal pertemuan. Jadwalnya ada di bawah.</p></div>
-    </section>
+  <a class="lanjut" href="<?= e(url($adaModul ? '/nilai' : '/modul')) ?>"><?= gambar_jaringan() ?><img src="<?= e(asset($adaModul ? 'img/bimo-hebat.svg' : 'img/bimo-kaget.svg')) ?>" alt="" width="976" height="552" class="bimo"><div><small>Modul</small><h2><?= $adaModul ? 'Semua modul selesai' : 'Belum ada modul yang dibuka' ?></h2><p><?= $adaModul ? 'Kerja bagus!' : 'Tunggu gurumu membuka modul pertama' ?></p><span class="tb tb--kuning"><?= $adaModul ? 'Lihat nilai' : 'Lihat daftar modul' ?></span></div></a>
   <?php endif; ?>
-
-  <div class="statistik statistik--3">
-    <div class="stat" data-muncul><span class="ikon-kotak"><?= icon('grid', 24) ?></span><div><b><span data-hitung="<?= (int) $dimulai ?>"><?= (int) $dimulai ?></span> / <?= (int) $jumlahTerbit ?></b><small>modul dimulai</small></div></div>
-    <div class="stat" data-muncul><span class="ikon-kotak ikon-kotak--kuning"><?= icon('clip', 24) ?></span><div><b><span data-hitung="<?= (int) $lkpdKumpul ?>"><?= (int) $lkpdKumpul ?></span> / <?= (int) $lkpdTotal ?></b><small>praktikum dikumpulkan</small></div></div>
-    <div class="stat" data-muncul><span class="ikon-kotak ikon-kotak--hijau"><?= icon('cal', 24) ?></span><div><b><?= $depan ? e(tgl_pendek($depan['tanggal'])) : '–' ?></b><small><?= $depan ? 'pertemuan berikutnya (P' . (int) $depan['nomor'] . ')' : 'belum ada pertemuan terjadwal' ?></small></div></div>
-  </div>
-
-  <div class="kolom">
-    <section class="card" data-muncul aria-labelledby="judul-jadwal">
-      <div class="judul-bagian"><h2 id="judul-jadwal">Jadwal pertemuan</h2><a href="<?= e(url('/modul')) ?>">Semua modul</a></div>
-      <ul class="jadwal">
-        <?php foreach (array_slice($semua, 0, 4) as $m): ?>
-          <li><span class="titik <?= $m['status'] === 'terbit' ? 'titik--aktif' : '' ?>" aria-hidden="true"></span>
-            <div><b>P<?= (int) $m['nomor'] ?> · <?= e($m['judul']) ?></b><small><?= $m['tanggal'] ? e(hari_id($m['tanggal'], true)) : 'Belum dijadwalkan' ?></small></div>
-            <?= lencana($m['status'] === 'terbit' ? 'berlangsung' : ($m['status'] === 'terkunci' ? 'terkunci' : 'segera')) ?></li>
-        <?php endforeach; ?>
-        <?php if (!$semua): ?><li><span></span><div>Jadwal belum diisi oleh guru.</div></li><?php endif; ?>
-      </ul>
-    </section>
-    <div>
-      <section class="card" data-muncul aria-labelledby="judul-tugas">
-        <h2 id="judul-tugas" style="display:flex;gap:12px;align-items:center;font-size:20px;margin-bottom:14px"><span class="ikon-kotak ikon-kotak--kuning" style="width:40px;height:40px;border-radius:12px"><?= icon('clip', 20) ?></span>Tugas untukmu</h2>
-        <ul class="tugas">
-          <?php foreach ($tugas as $t): ?>
-            <li><b><?= e($t['judul']) ?></b><p><?= e($t['ket']) ?> · <a href="<?= e(url($t['href'])) ?>"><?= isset($t['aksi']) ? e($t['aksi']) : 'Kerjakan di Modul ' . (int) $t['modul'] ?></a></p></li>
-          <?php endforeach; ?>
-          <?php if (!$tugas): ?><li><b>Tidak ada tugas tertunda</b><p>Pengumpulan dan kuis yang terbuka sudah kamu kerjakan.</p></li><?php endif; ?>
-        </ul>
-      </section>
-      <?php if ($kuis): ?>
-      <section class="card" data-muncul aria-labelledby="judul-kuis">
-        <div class="judul-bagian"><h2 id="judul-kuis" style="font-size:19px">Pretest dan post-test</h2><a href="<?= e(url('/kuis')) ?>">Buka</a></div>
-        <ul class="tugas">
-          <?php foreach ($kuis as $jenis => $x): ?>
-            <li><b><?= $jenis === 'pretest' ? 'Pretest' : 'Post-test' ?></b><p><?= $x['status'] === 'selesai' ? 'Skormu ' . (int) $x['skor'] . ' dari 100' : e(['berjalan' => 'Sedang dikerjakan', 'siap' => 'Sudah dibuka gurumu', 'ditutup' => 'Ditutup', 'belum' => 'Belum dibuka'][$x['status']] ?? '') ?></p></li>
-          <?php endforeach; ?>
-        </ul>
-      </section>
-      <?php endif; ?>
-      <section class="card info-biru" data-muncul>
-        <b>Pertemuan 3 dan 4</b>
-        <p>Dikumpulkan lewat aplikasi MIKRO-NET di HP. Foto tiap langkah praktikum langsung masuk ke gurumu.</p>
-      </section>
-      <section class="card" data-muncul>
-        <h2 style="font-size:19px;margin-bottom:6px">Alat bantu</h2>
-        <a class="alat-tautan" href="<?= e(url('/alat/subnet')) ?>"><?= icon('wrench', 20) ?>Kalkulator IP dan subnetting</a>
-      </section>
-      <?php if ($apk = AplikasiController::apk()): ?>
-      <section class="card info-biru unduh-mini" data-muncul>
-        <b><?= icon('phone', 18) ?> Pakai di HP?</b>
-        <p>Aplikasi MIKRO-NET: materi offline, alat TKJ, dan kirim foto praktikum langsung dari lab.</p>
-        <a class="btn btn--kuning btn--kecil" href="<?= e(url('/unduh/android')) ?>" download><?= icon('down', 16) ?> Unduh APK · <?= (int) $apk['mb'] ?> MB</a>
-      </section>
-      <?php endif; ?>
-    </div>
-  </div>
+  <section class="kartu"><header><h2>Tugasmu</h2><a href="<?= e(url('/tugas')) ?>">Semua</a></header>
+    <?php if ($tugas['jumlah']): ?>
+    <ul class="daftar">
+      <?php foreach (array_slice($tugas['khusus'], 0, 3) as $t): ?><?= baris($t['ikon'], $t['judul'], $t['ket'], chip($t['aksi'], 'kuning'), $t['href']) ?><?php endforeach; ?>
+      <?php foreach (array_slice($tugas['tugas'], 0, 4 - min(3, count($tugas['khusus']))) as $l): $kunci = $l['tanda'] === 'kunci'; ?>
+        <li data-s="<?= e($l['tanda']) ?>"><a <?= $kunci ? 'aria-disabled="true" tabindex="0"' : 'href="' . e(url($l['href'])) . '"' ?>><?= petak_ikon($l['ikon']) ?><span><b><?= e($l['judul']) ?></b><small>Modul <?= (int) $kini['m']['nomor'] ?>, <?= e(lcfirst($l['singkat'])) ?></small></span><em><?= icon($kunci ? 'lock' : 'arrow', 18) ?></em></a></li>
+      <?php endforeach; ?>
+    </ul>
+    <?php else: ?><?= sepi('check', 'Semua tugas beres') ?><?php endif; ?>
+  </section>
 </div>
+<?php if ($diskusi): ?>
+<section class="terbaru"><div><h2>Diskusi terbaru</h2><a href="<?= e(url('/diskusi')) ?>">Semua</a></div>
+  <ul>
+    <?php foreach ($diskusi as $t): $b = $cuplikan[$t['id']] ?? null; ?>
+      <li><a class="obrolan" href="<?= e(url('/diskusi/' . $t['id'])) ?>"><span class="poster"><?= $t['modul_nomor'] ? sampul((int) $t['modul_nomor'], 'loading="lazy"') : gambar_jaringan() ?><span class="poster-isi"><small><?= $t['modul_nomor'] ? 'Modul ' . (int) $t['modul_nomor'] : 'Umum' ?></small><b><?= e($t['judul']) ?></b></span></span>
+        <?php if ($b): ?><span class="obrolan-balas obrolan-balas--<?= $b['peran'] === 'siswa' ? 'teman' : 'guru' ?>"><?= muka($b['nama'], 'muka--kecil') ?><span><b><?= e($b['nama']) ?></b><?= e(mb_strimwidth($b['isi'], 0, 140, '…')) ?></span></span>
+        <?php else: ?><span class="obrolan-balas obrolan-balas--kosong"><span><b>Belum dijawab</b><?= (int) $t['jumlah_ikut'] ? (int) $t['jumlah_ikut'] . ' teman juga ingin tahu' : 'Kamu tahu jawabannya?' ?></span><em>Bantu jawab<?= icon('arrow', 18) ?></em></span><?php endif; ?></a></li>
+    <?php endforeach; ?>
+  </ul></section>
+<?php endif; ?>

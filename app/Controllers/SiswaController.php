@@ -1,74 +1,30 @@
 <?php
-// Semua halaman siswa: beranda, daftar modul, isi modul (materi, simulasi, praktikum, pengumpulan), nilai, alat bantu.
+// Semua halaman siswa: beranda, daftar modul, isi modul (materi, simulasi, praktikum, refleksi), tugas, nilai, kabar, alat bantu.
 final class SiswaController extends Kontroler
 {
     public function beranda(array $p): void
     {
         $u = Auth::pengguna();
-        $uid = (int) $u['id'];
-        $kelas = Kelas::dariSiswa($uid);
-        $semua = Modul::semua();
-
-        $dimulai = 0;
-        $lkpdKumpul = 0;
-        $lkpdTotal = 0;
-        $lanjut = null;
-        $tugas = [];
-        foreach ($semua as $m) {
-            if ($m['status'] !== 'terbit') {
-                continue;
-            }
-            $langkah = Modul::langkah($m, $uid);
-            $selesai = count(array_filter($langkah, fn($l) => $l['status'] === 'selesai'));
-            $mulai = count(array_filter($langkah, fn($l) => in_array($l['status'], ['selesai', 'berjalan'], true)));
-            $lkpdTotal++;
-            $l = array_values(array_filter($langkah, fn($x) => $x['kunci'] === 'lkpd'))[0];
-            if ($l['status'] === 'selesai') {
-                $lkpdKumpul++;
-            } elseif ($l['status'] !== 'segera') {
-                $tugas[] = ['judul' => 'Pengumpulan Pertemuan ' . $m['nomor'], 'ket' => 'Belum dikumpulkan', 'href' => '/modul/' . $m['id'] . '/lkpd', 'modul' => $m['nomor']];
-            }
-            if ($mulai > 0) {
-                $dimulai++;
-            }
-            $aturan ??= Nilai::aturanSiswa($uid);
-            $nm = Nilai::modul($m, $uid, $aturan);
-            if ($nm['status'] === 'remidi' && $nm['adaRemidi'] && !($nm['remidi'] && $nm['remidi']['status'] === 'dikumpulkan')) {
-                $tugas[] = ['judul' => 'Remidi Modul ' . $m['nomor'], 'ket' => 'Nilai modul ' . $nm['awal'] . ', KKM ' . $nm['kkm'] . '. Kerjakan soal perbaikan.', 'href' => '/modul/' . $m['id'] . '/remidi', 'modul' => $m['nomor'], 'aksi' => $nm['remidi'] ? 'Lanjutkan' : 'Kerjakan'];
-            }
-            if (!$lanjut && $selesai < count($langkah)) {
-                $lanjut = ['modul' => $m, 'langkah' => $langkah, 'selesai' => $selesai];
-            }
-        }
-        $kuis = Kuis::ringkasanSiswa($uid);
-        foreach ($kuis as $jenis => $x) {
-            if (in_array($x['status'], ['siap', 'berjalan'], true)) {
-                $tugas[] = ['judul' => $x['kuis']['judul'], 'ket' => $x['status'] === 'berjalan' ? 'Sedang dikerjakan, waktunya berjalan' : 'Sudah dibuka gurumu', 'href' => '/kuis/' . $jenis, 'aksi' => $x['status'] === 'berjalan' ? 'Lanjutkan' : 'Mulai'];
-            }
-        }
-        $depan = null;
-        foreach ($semua as $m) {
-            if ($m['tanggal'] && $m['tanggal'] >= date('Y-m-d')) {
-                $depan = $m;
-                break;
-            }
-        }
+        $diskusi = array_slice(Diskusi::daftar($u, [])['baris'], 0, 3);
         $this->tampil('siswa/beranda', [
-            'kelas' => $kelas, 'semua' => $semua, 'dimulai' => $dimulai, 'lkpdKumpul' => $lkpdKumpul, 'lkpdTotal' => $lkpdTotal,
-            'lanjut' => $lanjut, 'tugas' => $tugas, 'depan' => $depan, 'kuis' => $kuis,
+            'tugas' => Tugas::belum((int) $u['id']), 'adaModul' => (bool) Modul::terbit(),
+            'diskusi' => $diskusi, 'cuplikan' => Diskusi::cuplikan(array_column($diskusi, 'id')),
         ]);
     }
 
     public function daftarModul(array $p): void
     {
         $uid = Auth::id();
+        $milik = array_column(array_map(fn($x) => ['id' => (int) $x['m']['id']] + $x, Tugas::modul($uid)), null, 'id');
+        $kini = (int) (Tugas::kini($uid)['m']['id'] ?? 0);
+        $aturan = Nilai::aturanSiswa($uid);
         $baris = [];
         foreach (Modul::semua() as $m) {
-            $persen = null;
-            if ($m['status'] === 'terbit') {
-                $persen = Modul::persen(Modul::langkah($m, $uid));
-            }
-            $baris[] = ['m' => $m, 'persen' => $persen];
+            $x = $milik[(int) $m['id']] ?? null;
+            $baris[] = [
+                'm' => $m, 'jenis' => !$x ? 'terkunci' : ($x['tuntas'] ? 'selesai' : 'berjalan'), 'kini' => (int) $m['id'] === $kini,
+                'selesai' => $x['selesai'] ?? 0, 'total' => $x['total'] ?? 0, 'nilai' => $x && $x['tuntas'] ? Nilai::modul($m, $uid, $aturan)['akhir'] : null,
+            ];
         }
         $this->tampil('siswa/modul', ['baris' => $baris]);
     }
@@ -76,10 +32,25 @@ final class SiswaController extends Kontroler
     public function detailModul(array $p): void
     {
         $m = $this->modulTerbuka($p);
-        $langkah = Modul::langkah($m, Auth::id());
-        $diag = Diagnostik::definisi((int) $m['nomor']) ? ['hasil' => Diagnostik::ambil((int) $m['id'], Auth::id())] : null;
-        $this->tampil('siswa/modul-detail', ['m' => $m, 'langkah' => $langkah, 'diag' => $diag, 'pre' => Kuis::ringkasanSiswa(Auth::id())['pretest'] ?? null, 'persen' => Modul::persen($langkah), 'tujuan' => Modul::tujuanDaftar($m),
-            'nilai' => Nilai::modul($m, Auth::id(), Nilai::aturanSiswa(Auth::id())), 'jumlahDiskusi' => Diskusi::jumlahModul(Auth::pengguna(), (int) $m['id'])]);
+        $uid = Auth::id();
+        $diag = Diagnostik::definisi((int) $m['nomor']);
+        $this->tampil('siswa/modul-detail', [
+            'm' => $m, 'langkah' => Modul::langkahTampil($m, $uid), 'guru' => $this->namaGuru(), 'tujuan' => Modul::tujuanDaftar($m),
+            'diag' => $diag ? ['hasil' => Diagnostik::ambil((int) $m['id'], $uid), 'jumlah' => count($diag['pg'])] : null,
+            'pre' => Kuis::ringkasanSiswa($uid)['pretest'] ?? null,
+            'nilai' => Nilai::modul($m, $uid, Nilai::aturanSiswa($uid)), 'jumlahDiskusi' => Diskusi::jumlahModul(Auth::pengguna(), (int) $m['id']),
+        ]);
+    }
+
+    public function tujuan(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $this->tampil('siswa/tujuan', ['m' => $m, 'tujuan' => Modul::tujuanDaftar($m)]);
+    }
+
+    public function tugas(array $p): void
+    {
+        $this->tampil('siswa/tugas', ['tugas' => Tugas::belum(Auth::id()), 'kumpul' => Tugas::terkumpul(Auth::id())]);
     }
 
     // ---------- Materi ----------
@@ -87,8 +58,10 @@ final class SiswaController extends Kontroler
     {
         $m = $this->modulTerbuka($p);
         $b = Modul::berkasMateri($m);
-        $langkah = Modul::langkah($m, Auth::id());
-        $this->tampil('siswa/materi', ['m' => $m, 'langkah' => $langkah, 'berikut' => Modul::berikut($langkah, 'materi'), 'ada' => $b['jalan'] !== '', 'contoh' => $b['contoh'], 'p' => Modul::progres((int) $m['id'], Auth::id()), 'video' => Modul::video($m), 'bacaan' => Modul::dokumen($m, 'bacaan')]);
+        $this->tampil('siswa/materi', [
+            'm' => $m, 'langkah' => Modul::langkahTampil($m, Auth::id()), 'ada' => $b['jalan'] !== '', 'p' => Modul::progres((int) $m['id'], Auth::id()),
+            'video' => Modul::video($m), 'bacaan' => Modul::dokumen($m, 'bacaan'),
+        ], 'ruang');
     }
 
     public function materiPdf(array $p): void
@@ -134,10 +107,9 @@ final class SiswaController extends Kontroler
     {
         $m = $this->modulTerbuka($p);
         $this->langkahBuka($m, 'simulasi');
-        $langkah = Modul::langkah($m, Auth::id());
         $folder = (string) $m['game_folder'];
         $ada = $folder !== '' && preg_match('/^[a-z0-9_-]+$/i', $folder) && is_file(ROOT . '/public/games/' . $folder . '/index.html');
-        $this->tampil('siswa/simulasi', ['m' => $m, 'langkah' => $langkah, 'berikut' => Modul::berikut($langkah, 'simulasi'), 'folder' => $ada ? $folder : '', 'p' => Modul::progres((int) $m['id'], Auth::id())]);
+        $this->tampil('siswa/simulasi', ['m' => $m, 'langkah' => Modul::langkahTampil($m, Auth::id()), 'folder' => $ada ? $folder : '', 'p' => Modul::progres((int) $m['id'], Auth::id())], 'ruang');
     }
 
     public function simulasiHasil(array $p): void
@@ -194,11 +166,7 @@ final class SiswaController extends Kontroler
             flash('info', 'Panduan praktikum untuk modul ini belum tersedia.');
             Respon::alihkan('/modul/' . $m['id']);
         }
-        $langkah = Modul::langkah($m, Auth::id());
-        $this->tampil('siswa/praktikum', [
-            'm' => $m, 'def' => $def, 'langkah' => $langkah, 'berikut' => Modul::berikut($langkah, 'praktikum'),
-            'p' => Modul::progres((int) $m['id'], Auth::id()), 'total' => Modul::jumlahLangkahPraktikum($def),
-        ]);
+        $this->tampil('siswa/praktikum', ['m' => $m, 'def' => $def, 'langkah' => Modul::langkahTampil($m, Auth::id()), 'p' => Modul::progres((int) $m['id'], Auth::id())], 'ruang');
     }
 
     /** Catat kemajuan praktikum: langkah terjauh yang dibuka (hanya maju) dan penanda selesai (hanya bila sudah sampai langkah terakhir). */
@@ -235,9 +203,9 @@ final class SiswaController extends Kontroler
         hapus_lama();
         $prog = Modul::progres((int) $m['id'], Auth::id());
         $this->tampil('siswa/refleksi', [
-            'm' => $m, 'langkah' => Modul::langkah($m, Auth::id()), 'tujuan' => Modul::tujuanDaftar($m), 'khusus' => Modul::refleksiKhusus((int) $m['nomor']),
+            'm' => $m, 'langkah' => Modul::langkahTampil($m, Auth::id()), 'tujuan' => Modul::tujuanDaftar($m), 'khusus' => Modul::refleksiKhusus((int) $m['nomor']),
             'jawab' => is_array($lama) && $lama ? $lama : (Modul::refleksi($prog) ?? []), 'sudah' => Modul::refleksi($prog) !== null,
-        ]);
+        ], 'ruang');
     }
 
     public function simpanRefleksi(array $p): void
@@ -284,36 +252,65 @@ final class SiswaController extends Kontroler
         }
         hapus_lama();
         $d['pada'] = sekarang();
+        $sebelum = Modul::refleksi(Modul::progres((int) $m['id'], Auth::id()));
+        $pertama = $sebelum === null;
+        // Balasan guru tetap tersimpan selama pertanyaannya tidak diganti.
+        if (!empty($sebelum['jawab']) && trim((string) ($sebelum['tanya'] ?? '')) === $d['tanya']) {
+            $d['jawab'] = $sebelum['jawab'];
+        }
         Modul::catat((int) $m['id'], Auth::id(), ['refleksi' => json_encode($d, JSON_UNESCAPED_UNICODE)]);
-        flash('sukses', 'Refleksi tersimpan. Modul ' . $m['nomor'] . ' selesai, kerja bagus!');
-        Respon::alihkan('/modul/' . $m['id']);
+        flash('sukses', 'Refleksi tersimpan');
+        // Refleksi pertama biasanya menutup modul: tampilkan halaman selamat bila semua langkahnya memang sudah selesai.
+        $beres = !array_filter(Modul::langkah($m, Auth::id()), fn($l) => !in_array($l['status'], ['selesai', 'segera'], true));
+        Respon::alihkan('/modul/' . $m['id'] . ($pertama && $beres ? '/selesai' : ''));
     }
 
-    // ---------- Nilai & alat ----------
+    public function selesai(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $beres = array_filter(Modul::langkah($m, Auth::id()), fn($l) => $l['status'] === 'selesai');
+        if (Modul::refleksi(Modul::progres((int) $m['id'], Auth::id())) === null) {
+            Respon::alihkan('/modul/' . $m['id']);
+        }
+        $this->tampil('siswa/selesai', ['m' => $m, 'jumlah' => count($beres)]);
+    }
+
+    // ---------- Nilai, kabar, alat ----------
     public function nilai(array $p): void
     {
         $uid = Auth::id();
-        $baris = [];
-        foreach (Modul::semua() as $m) {
-            if ($m['status'] !== 'terbit') {
-                continue;
-            }
-            $pr = Modul::progres((int) $m['id'], $uid);
-            $lk = Lkpd::ambil((int) $m['id'], $uid);
-            $aturan ??= Nilai::aturanSiswa($uid);
-            $baris[] = ['m' => $m, 'progres' => $pr, 'lkpd' => $lk, 'lembar' => Lembar::ambil((int) $m['id'], $uid), 'nilai' => Nilai::modul($m, $uid, $aturan)];
-        }
+        $aturan = Nilai::aturanSiswa($uid);
+        $baris = array_map(fn($m) => ['m' => $m, 'lkpd' => Lkpd::ambil((int) $m['id'], $uid), 'nilai' => Nilai::modul($m, $uid, $aturan)], Modul::terbit());
         $hasil = Kuis::hasilSiswa($uid);
         $pre = $hasil['pretest']['skor'] ?? null;
         $post = $hasil['posttest']['skor'] ?? null;
         $this->tampil('siswa/nilai', [
-            'baris' => $baris, 'kuis' => Kuis::ringkasanSiswa($uid),
+            'baris' => $baris, 'kkm' => $aturan['kkm'], 'kuis' => Kuis::ringkasanSiswa($uid),
             'ngain' => Kuis::ngain($pre !== null ? (int) $pre : null, $post !== null ? (int) $post : null),
         ]);
     }
 
+    public function nilaiModul(array $p): void
+    {
+        $m = $this->modulTerbuka($p);
+        $uid = Auth::id();
+        $this->tampil('siswa/nilai-modul', [
+            'm' => $m, 'n' => Nilai::modul($m, $uid, Nilai::aturanSiswa($uid)), 'lkpd' => Lkpd::ambil((int) $m['id'], $uid),
+            'lembar' => Lembar::ambil((int) $m['id'], $uid), 'guru' => $this->namaGuru(),
+        ]);
+    }
+
+    /** Kabar: balasan diskusi, modul atau LKPD yang baru dibuka, dan nilai yang keluar. Dibuka berarti dibaca. */
+    public function kabar(array $p): void
+    {
+        $kabar = Notifikasi::daftar(Auth::id());
+        Notifikasi::tandaiDibaca(Auth::id());
+        unset($_SESSION['hitungan']);
+        $this->tampil('siswa/kabar', ['kabar' => $kabar]);
+    }
+
     public function alatSubnet(array $p): void
     {
-        $this->tampil('siswa/subnet');
+        $this->tampil('siswa/alat');
     }
 }
