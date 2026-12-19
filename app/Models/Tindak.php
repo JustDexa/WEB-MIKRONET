@@ -79,15 +79,4 @@ final class Tindak
     {
         DB::jalankan("UPDATE tindak_lanjut SET status = 'draf', skor_pg = NULL, skor_uraian = NULL, nilai = NULL, dikumpulkan_pada = NULL, dinilai_pada = NULL, diperbarui_pada = ? WHERE id = ?", [sekarang(), $id]);
     }
-
-    /** Remidi/pengayaan yang sudah dikumpulkan tetapi uraiannya belum dinilai, untuk kelas tertentu. */
-    public static function menungguKelas(int $kelasId, ?int $modulId = null): array
-    {
-        return DB::semua(
-            "SELECT t.id, t.jenis, t.modul_id, t.dikumpulkan_pada, u.nama, u.nis, m.nomor FROM tindak_lanjut t
-             JOIN kelas_anggota a ON a.siswa_id = t.siswa_id JOIN users u ON u.id = t.siswa_id JOIN modul m ON m.id = t.modul_id
-             WHERE a.kelas_id = ? AND t.status = 'dikumpulkan' AND t.nilai IS NULL" . ($modulId ? ' AND t.modul_id = ?' : '') . ' ORDER BY t.dikumpulkan_pada',
-            $modulId ? [$kelasId, $modulId] : [$kelasId]
-        );
-    }
 }

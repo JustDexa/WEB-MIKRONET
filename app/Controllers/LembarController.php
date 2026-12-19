@@ -18,10 +18,10 @@ final class LembarController extends Kontroler
     {
         [$m, $def, $lb] = $this->konteks($p);
         $this->tampil('siswa/lembar', [
-            'm' => $m, 'def' => $def, 'lb' => $lb, 'langkah' => Modul::langkah($m, Auth::id()),
+            'm' => $m, 'def' => $def, 'lb' => $lb, 'langkah' => Modul::langkahTampil($m, Auth::id()), 'guru' => $this->namaGuru(),
             'terkunci' => $lb['status'] === 'dikumpulkan',
             'ditutup' => $lb['status'] !== 'dikumpulkan' && !Lembar::terbukaUntuk((int) $m['id'], Auth::id()),
-        ]);
+        ], 'ruang');
     }
 
     public function simpan(array $p): void
@@ -59,7 +59,7 @@ final class LembarController extends Kontroler
         }
         Lembar::kumpulkan($lb, $def);
         $benar = Lembar::jumlahBenar($def, $lb['jawaban_arr']);
-        flash('sukses', 'LKPD terkumpul. Pilihan ganda: ' . $benar . ' dari ' . count($def['pg'] ?? []) . ' benar.' . (!empty($def['uraian']) ? ' Uraian akan dinilai gurumu.' : ''));
+        flash('sukses', 'LKPD terkumpul. Pilihan ganda: ' . $benar . ' dari ' . count($def['pg'] ?? []) . ' benar.');
         Respon::alihkan('/modul/' . $m['id'] . '/lembar');
     }
 }

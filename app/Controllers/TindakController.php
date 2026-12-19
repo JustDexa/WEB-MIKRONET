@@ -32,12 +32,12 @@ final class TindakController extends Kontroler
     {
         [$m, $def, $n, $t] = $this->konteks($p, $jenis);
         $info = $jenis === 'remidi'
-            ? 'Nilai modulmu ' . $n['awal'] . ', KKM ' . $n['kkm'] . '. Kerjakan soal perbaikan ini. Nilai remidi dihitung paling tinggi ' . $n['kkm'] . ' (sama dengan KKM), dan nilaimu tidak akan turun.'
-            : 'Kamu sudah tuntas di modul ini. Soal pengayaan ini tantangan tambahan; nilainya dicatat terpisah dan tidak mengurangi nilai modulmu.';
+            ? 'Nilaimu ' . $n['awal'] . ', KKM ' . $n['kkm'] . '. Nilai remidi paling tinggi ' . $n['kkm'] . ' dan tidak akan menurunkan nilaimu.'
+            : 'Pengayaan dicatat terpisah dan tidak mengubah nilai modulmu.';
         $this->tampil('siswa/lembar', [
             'm' => $m, 'def' => $def, 'lb' => $t, 'langkah' => [], 'mode' => $jenis, 'dasar' => '/modul/' . $m['id'] . '/' . $jenis,
-            'terkunci' => $t['status'] === 'dikumpulkan', 'ditutup' => false, 'info' => $t['status'] === 'dikumpulkan' ? '' : $info,
-        ]);
+            'terkunci' => $t['status'] === 'dikumpulkan', 'ditutup' => false, 'info' => $t['status'] === 'dikumpulkan' ? '' : $info, 'guru' => $this->namaGuru(),
+        ], 'ruang');
     }
 
     private function simpan(array $p, string $jenis): void
@@ -69,7 +69,7 @@ final class TindakController extends Kontroler
         }
         Tindak::kumpulkan($t, $def);
         $benar = Lembar::jumlahBenar($def, $t['jawaban_arr']);
-        flash('sukses', Tindak::JENIS[$jenis] . ' terkumpul.' . (!empty($def['pg']) ? ' Pilihan ganda: ' . $benar . ' dari ' . count($def['pg']) . ' benar.' : '') . (!empty($def['uraian']) ? ' Uraian akan dinilai gurumu.' : ''));
+        flash('sukses', Tindak::JENIS[$jenis] . ' terkumpul.' . (!empty($def['pg']) ? ' Pilihan ganda: ' . $benar . ' dari ' . count($def['pg']) . ' benar.' : ''));
         Respon::alihkan($ke);
     }
 }

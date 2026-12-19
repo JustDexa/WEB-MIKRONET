@@ -22,10 +22,9 @@ final class LkpdController extends Kontroler
             $berkas[$b['butir_id']][] = $b;
         }
         $this->tampil('siswa/lkpd', [
-            'm' => $m, 'def' => $def, 'pg' => $pg, 'berkas' => $berkas, 'langkah' => Modul::langkah($m, Auth::id()),
-            'terkunci' => $pg['status'] === 'dikumpulkan',
-            'rubrikSkor' => $pg['rubrik_skor'] ? json_decode($pg['rubrik_skor'], true) : null,
-        ]);
+            'm' => $m, 'def' => $def, 'pg' => $pg, 'berkas' => $berkas, 'langkah' => Modul::langkahTampil($m, Auth::id()),
+            'terkunci' => $pg['status'] === 'dikumpulkan', 'guru' => $this->namaGuru(),
+        ], 'ruang');
     }
 
     /** Simpan otomatis (dipanggil JavaScript setelah pengguna berhenti mengetik). */
