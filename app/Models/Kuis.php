@@ -149,7 +149,7 @@ final class Kuis
             }
             $kol = str_contains($baris, "\t") ? explode("\t", $baris) : explode('|', $baris);
             $kol = array_map('trim', $kol);
-            if (count($kol) < 7) {
+            if (count($kol) < 5) {
                 $galat[] = "Baris $no: kolomnya kurang (perlu modul, soal, minimal dua pilihan, dan kunci).";
                 continue;
             }

@@ -1,5 +1,5 @@
 <?php
-// Kuis diagnostik siswa: 5 soal di awal pertemuan, dikerjakan sekali, langsung dinilai dan diberi saran.
+// Kuis awal (diagnostik) siswa: 5 soal sebelum materi, dikerjakan sekali, langsung dinilai dan diberi saran.
 // Tidak termasuk langkah modul dan tidak masuk nilai modul, jadi tidak pernah mengunci langkah lain.
 final class DiagnostikController extends Kontroler
 {
@@ -8,7 +8,7 @@ final class DiagnostikController extends Kontroler
         $m = $this->modulTerbuka($p);
         $def = Diagnostik::definisi((int) $m['nomor']);
         if (!$def) {
-            flash('info', 'Kuis diagnostik untuk modul ini belum tersedia.');
+            flash('info', 'Kuis awal untuk modul ini belum tersedia.');
             Respon::alihkan('/modul/' . $m['id']);
         }
         return [$m, $def];
@@ -28,7 +28,7 @@ final class DiagnostikController extends Kontroler
                 'bacaan' => Modul::dokumen($m, 'bacaan')['jalan'] !== '',
             ];
         }
-        $this->tampil('siswa/diagnostik', $data);
+        $this->tampil('siswa/diagnostik', $data, $hasil ? 'app' : 'ruang');
     }
 
     public function kumpul(array $p): void
@@ -42,7 +42,7 @@ final class DiagnostikController extends Kontroler
         }
         hapus_lama();
         if (!Diagnostik::kumpulkan((int) $m['id'], Auth::id(), $def, $jaw)) {
-            flash('info', 'Kuis diagnostik modul ini sudah kamu kerjakan.');
+            flash('info', 'Kuis awal modul ini sudah kamu kerjakan.');
         }
         Respon::alihkan('/modul/' . $m['id'] . '/diagnostik');
     }

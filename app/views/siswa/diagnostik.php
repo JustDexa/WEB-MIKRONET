@@ -1,51 +1,18 @@
-<?php meta('judul', 'Kuis diagnostik · Modul ' . $m['nomor']);
-$huruf = 'abcde';
-$jumlah = count($def['pg']);
-$lama = is_array($_SESSION['lama'] ?? null) ? $_SESSION['lama'] : [];
-hapus_lama(); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ' · Sebelum mulai', 'judul' => $def['judul'] ?? 'Kuis diagnostik', 'sub' => $def['petunjuk'] ?? 'Lima soal singkat untuk mengecek bekal awalmu. Tidak masuk nilai, jawab jujur tanpa membuka catatan.', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']]]) ?>
-<div class="isi isi--sempit">
-<?php if ($hasil): $k = Diagnostik::KATEGORI[$kategori]; $jaw = $hasil['jawaban_arr']; ?>
-  <section class="card diagnostik-hasil" style="margin-bottom:16px">
-    <h2>Hasil kuis diagnostik</h2>
-    <p style="margin:0 0 10px"><span class="nilai-angka<?= $kategori === 'bantuan' ? ' nilai-angka--kurang' : '' ?>"><?= $benar ?>/<?= (int) $hasil['jumlah_soal'] ?></span> benar
-      <span class="lencana lencana--<?= e($k[1] === 'bahaya' ? 'bahaya' : ($k[1] === 'sukses' ? 'ok' : 'blue')) ?>"><?= e($k[0]) ?></span></p>
-    <p style="margin:0"><?= e($k[2]) ?></p>
-    <?php if ($topikSalah): ?><p class="mini" style="margin:10px 0 0">Bagian yang perlu kamu ulang: <b><?= e(implode(', ', $topikSalah)) ?></b>.</p><?php endif; ?>
-    <div class="tombol-baris" style="margin-top:14px">
-      <a class="btn btn--kuning btn--kecil" href="<?= e(url('/modul/' . $m['id'] . '/materi')) ?>">Lanjut ke Materi</a>
-      <?php if ($bacaan && $kategori === 'bantuan'): ?><a class="btn btn--garis btn--kecil" href="<?= e(url('/modul/' . $m['id'] . '/bacaan')) ?>" target="_blank" rel="noopener">Buka bahan bacaan</a><?php endif; ?>
-    </div>
-  </section>
-  <section class="card lkpd-bagian">
-    <h2>Pembahasan</h2>
-    <?php foreach ($def['pg'] as $s): $pilih = (string) ($jaw[$s['id']] ?? ''); $ok = $pilih !== '' && (int) $pilih === (int) $s['kunci']; ?>
-      <div class="butir">
-        <span class="label"><?= e($s['soal']) ?></span>
-        <ul class="pg-hasil">
-          <?php foreach ($s['opsi'] as $j => $o): $kelas = $j === (int) $s['kunci'] ? 'benar' : ($pilih !== '' && (int) $pilih === $j ? 'salah' : ''); ?>
-            <li class="<?= $kelas ?>"><b><?= $huruf[$j] ?>.</b> <?= e($o) ?><?= $pilih !== '' && (int) $pilih === $j ? ' <span class="mini">(jawabanmu)</span>' : '' ?></li>
-          <?php endforeach; ?>
-        </ul>
-        <p class="bahas <?= $ok ? 'ok' : 'tidak' ?>"><?= $ok ? '✔ Benar.' : '✘ Kunci: ' . $huruf[(int) $s['kunci']] . '.' ?> <?= e($s['bahas'] ?? '') ?></p>
-      </div>
-    <?php endforeach; ?>
-  </section>
-<?php else: ?>
-  <form method="post" action="<?= e(url('/modul/' . $m['id'] . '/diagnostik')) ?>" data-konfirmasi="Kirim jawaban? Kuis diagnostik hanya bisa dikerjakan sekali." data-ya="Kirim">
-    <?= csrf_field() ?>
-    <section class="card lkpd-bagian">
-      <h2><?= $jumlah ?> soal · sekitar <?= max(3, $jumlah) ?> menit</h2>
-      <p class="mini">Pilih satu jawaban. Hasilnya langsung keluar dan membantu gurumu membagi peran dan bantuan di kelompok.</p>
-      <?php foreach ($def['pg'] as $i => $s): $id = $s['id']; $pilih = (string) ($lama[$id] ?? ''); ?>
-        <div class="butir">
-          <span class="label" id="lbl-<?= e($id) ?>"><?= $i + 1 ?>. <?= e($s['soal']) ?> <span class="wajib" aria-label="wajib">*</span></span>
-          <div class="pilihan pilihan--pg" role="radiogroup" aria-labelledby="lbl-<?= e($id) ?>"><?php foreach ($s['opsi'] as $j => $o): ?><label><input type="radio" name="jawab[<?= e($id) ?>]" value="<?= $j ?>" <?= $pilih === (string) $j ? 'checked' : '' ?> required><b><?= $huruf[$j] ?>.</b> <?= e($o) ?></label><?php endforeach; ?></div>
-        </div>
-      <?php endforeach; ?>
-    </section>
-    <div class="tombol-baris" style="margin-top:16px"><button class="btn btn--utama" type="submit">Kirim jawaban</button>
-      <a class="btn btn--garis" href="<?= e(url('/modul/' . $m['id'])) ?>">Nanti saja</a></div>
-  </form>
-<?php endif; ?>
+<?php
+$dasar = '/modul/' . $m['id']; $balik = [$dasar, 'Modul ' . $m['nomor']];
+if ($hasil): $k = Diagnostik::KATEGORI[$kategori]; meta('judul', 'Hasil kuis awal'); meta('balik', $balik); meta('aktif', 'modul'); ?>
+<div class="dua">
+  <section class="kartu"><h2 class="sr">Pembahasan</h2><?= View::bagian('partials/pembahasan', ['pg' => $def['pg'], 'jaw' => $hasil['jawaban_arr']]) ?></section>
+  <section class="kartu akhir"><p>Jawaban benar</p><b><?= $benar ?>/<?= (int) $hasil['jumlah_soal'] ?></b><?= chip($k[0], ['bahaya' => 'merah', 'sukses' => 'hijau'][$k[1]] ?? '') ?>
+    <?php if ($topikSalah): ?><p class="ulang">Ulangi: <?= e(implode(', ', $topikSalah)) ?></p><?php endif; ?>
+    <a class="tb tb--kuning" href="<?= e(url($dasar . '/materi')) ?>">Buka materi</a>
+    <?php if ($bacaan && $kategori === 'bantuan'): ?><a class="tb tb--garis" href="<?= e(url($dasar . '/bacaan')) ?>" target="_blank" rel="noopener">Bahan bacaan</a><?php endif; ?></section>
 </div>
+<?php return; endif;
+meta('judul', 'Kuis awal'); meta('skrip', ['js/ruang.js']);
+$lama = is_array($_SESSION['lama'] ?? null) ? $_SESSION['lama'] : [];
+hapus_lama();
+$isi = implode('', array_map(fn($s) => '<section class="layar">' . View::bagian('partials/soal', ['s' => $s, 'nama' => 'jawab[' . $s['id'] . ']', 'isi' => (string) ($lama[$s['id']] ?? '')]) . '</section>', $def['pg']));
+$nomor = '<ul class="nomor">' . implode('', array_map(fn($i) => '<li><button type="button" data-layar="' . $i . '" aria-label="Soal ' . ($i + 1) . '">' . ($i + 1) . '</button></li>', array_keys($def['pg']))) . '</ul>'; ?>
+<?= View::bagian('partials/ruang', ['balik' => $balik, 'nama' => 'Kuis awal', 'ket' => $m['judul'], 'nomor' => $nomor, 'judul' => 'Kuis awal', 'isi' => $isi,
+    'form' => 'method="post" action="' . e(url($dasar . '/diagnostik')) . '" data-lengkap="soal belum dijawab" data-konfirmasi="Kirim jawaban? Kuis awal hanya bisa dikerjakan sekali." data-ya="Kirim"', 'akhir' => '<button type="submit" class="tb tb--kuning">Selesai</button>']) ?>

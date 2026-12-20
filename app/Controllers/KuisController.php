@@ -25,7 +25,7 @@ final class KuisController extends Kontroler
 
     public function daftar(array $p): void
     {
-        $this->tampil('kuis/daftar', ['ringkas' => Kuis::ringkasanSiswa(Auth::id()), 'modul' => Modul::semua()]);
+        $this->tampil('kuis/daftar', ['ringkas' => Kuis::ringkasanSiswa(Auth::id())]);
     }
 
     public function intro(array $p): void
@@ -33,7 +33,7 @@ final class KuisController extends Kontroler
         $k = $this->kuis($p);
         $percobaan = $this->percobaanSaya($k);
         $this->tampil('kuis/intro', [
-            'k' => $k, 'p' => $percobaan, 'jumlah' => Kuis::jumlahSoal($k['jenis']), 'modul' => Modul::semua(),
+            'k' => $k, 'p' => $percobaan, 'jumlah' => Kuis::jumlahSoal($k['jenis']),
         ]);
     }
 
@@ -91,7 +91,7 @@ final class KuisController extends Kontroler
         }
         $this->tampil('kuis/kerjakan', [
             'k' => $k, 'p' => $percobaan, 'soal' => $daftar, 'sisa' => Kuis::sisaDetik($percobaan),
-        ]);
+        ], 'ruang');
     }
 
     /** Jawaban dari formulir (j[idSoal]=pilihan) atau JSON ({j: {idSoal: pilihan}}), disaring menjadi peta id => angka. */
