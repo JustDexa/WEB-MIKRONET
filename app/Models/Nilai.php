@@ -206,7 +206,7 @@ final class Nilai
                         }
                     }
                     $soal[] = ['no' => $i + 1, 'soal' => $s['soal'], 'topik' => self::topik($s, 'Pilihan ganda', $i), 'benar' => $benar, 'n' => $n,
-                        'persen' => (int) round($benar / $n * 100), 'kunci' => (int) $s['kunci'], 'opsi' => $s['opsi'], 'salah' => $salahTerbanyak];
+                        'persen' => (int) round($benar / $n * 100), 'kunci' => (int) $s['kunci'], 'opsi' => $s['opsi'], 'pilih' => $pilih, 'salah' => $salahTerbanyak];
                 }
             }
             usort($soal, fn($a, $b) => $a['persen'] <=> $b['persen'] ?: $a['no'] <=> $b['no']);

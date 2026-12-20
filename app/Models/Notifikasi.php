@@ -103,8 +103,12 @@ final class Notifikasi
         }
     }
 
+    /** Kabar modul dibuka. Tidak dikirim ulang dalam sehari, jadi sakelar yang dinyalakan lagi tidak membanjiri siswa. */
     public static function modulTerbit(array $m): void
     {
+        if (DB::nilai("SELECT COUNT(*) FROM notifikasi WHERE jenis = 'modul' AND tautan_jenis = 'modul' AND tautan_id = ? AND dibuat_pada > ?", [$m['id'], date('Y-m-d H:i:s', time() - 86400)])) {
+            return;
+        }
         self::kirim(self::semuaSiswa(), 'modul', 'Modul ' . $m['nomor'] . ' sudah dibuka', $m['judul'], 'modul', (int) $m['id']);
     }
 

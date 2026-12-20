@@ -1,34 +1,30 @@
-// Kalkulator subnetting IPv4 (semua hitungan di browser).
-(function () {
-  'use strict';
-  var ip = document.getElementById('sn-ip'), cidr = document.getElementById('sn-cidr'), out = document.getElementById('sn-hasil'), galat = document.getElementById('sn-galat');
+// Kalkulator IP (semua hitungan di peramban): bit jaringan berwarna, lalu hasilnya.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ip = $('sn-ip'), cidr = $('sn-cidr'), hasil = $('sn-hasil'), galat = $('sn-galat'), bit = $('sn-bit');
   if (!ip) return;
-  function ke32(s) {
-    var p = s.trim().split('.');
-    if (p.length !== 4) return null;
-    var n = 0;
-    for (var i = 0; i < 4; i++) { if (!/^\d{1,3}$/.test(p[i]) || +p[i] > 255) return null; n = n * 256 + (+p[i]); }
-    return n;
-  }
-  function teks(n) { return [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255].join('.'); }
-  function biner(n) { return [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255].map(function (b) { return ('00000000' + b.toString(2)).slice(-8); }).join('.'); }
-  function kelas(a) { var o = a >>> 24; return o < 128 ? 'A' : o < 192 ? 'B' : o < 224 ? 'C' : o < 240 ? 'D (multicast)' : 'E'; }
-  function hitung() {
-    var a = ke32(ip.value), c = parseInt(cidr.value.replace('/', ''), 10);
-    out.innerHTML = ''; galat.textContent = ''; galat.className = 'cek-kode';
-    if (a === null) { galat.textContent = 'Alamat IP belum benar (contoh: 192.168.10.37).'; galat.className = 'cek-kode no'; return; }
-    if (!(c >= 0 && c <= 32)) { galat.textContent = 'Prefix harus antara 0 dan 32.'; galat.className = 'cek-kode no'; return; }
-    var mask = c === 0 ? 0 : (0xFFFFFFFF << (32 - c)) >>> 0;
-    var net = (a & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
-    var jumlah = Math.pow(2, 32 - c), host = c >= 31 ? (c === 31 ? 2 : 1) : jumlah - 2;
-    var pertama = c >= 31 ? net : net + 1, terakhir = c >= 31 ? bc : bc - 1;
-    var baris = [['Alamat jaringan', teks(net)], ['Broadcast', teks(bc)], ['Subnet mask', teks(mask)], ['Wildcard mask', teks(~mask >>> 0)],
-      ['Host pertama', teks(pertama)], ['Host terakhir', teks(terakhir)], ['Jumlah host valid', String(host)], ['Kelas IP (awal)', kelas(a)],
-      ['IP dalam biner', biner(a)], ['Mask dalam biner', biner(mask)]];
-    baris.forEach(function (b) {
-      var d = document.createElement('div'), s = document.createElement('small'), v = document.createElement('b');
-      s.textContent = b[0]; v.textContent = b[1]; d.appendChild(s); d.appendChild(v); out.appendChild(d);
+  const keAngka = (s) => {
+    const p = s.trim().split('.');
+    if (p.length !== 4 || !p.every((x) => /^\d{1,3}$/.test(x) && Number(x) <= 255)) return null;
+    return p.reduce((n, x) => n * 256 + Number(x), 0);
+  };
+  const teks = (n) => [24, 16, 8, 0].map((g) => (n >>> g) & 255).join('.');
+  const kelas = (a) => { const o = a >>> 24; return o < 128 ? 'A' : o < 192 ? 'B' : o < 224 ? 'C' : o < 240 ? 'D (multicast)' : 'E'; };
+  const hitung = () => {
+    const a = keAngka(ip.value), c = /^\d{1,2}$/.test(cidr.value.trim()) ? Number(cidr.value) : -1;
+    hasil.replaceChildren(); bit.replaceChildren();
+    galat.textContent = a === null ? 'Alamat IP belum benar, contoh 192.168.10.37' : c < 0 || c > 32 ? 'Prefix harus 0 sampai 32' : '';
+    if (galat.textContent) return;
+    const mask = c === 0 ? 0 : (0xFFFFFFFF << (32 - c)) >>> 0, net = (a & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
+    const host = c === 32 ? 1 : c === 31 ? 2 : 2 ** (32 - c) - 2;
+    [...a.toString(2).padStart(32, '0')].forEach((x, i) => { const b = document.createElement('i'); b.textContent = x; if (i < c) b.className = 'net'; bit.append(b); });
+    [['Alamat jaringan', teks(net)], ['Broadcast', teks(bc)], ['Subnet mask', teks(mask)], ['Host pertama', teks(c >= 31 ? net : net + 1)], ['Host terakhir', teks(c >= 31 ? bc : bc - 1)],
+      ['Jumlah host', host.toLocaleString('id-ID')], ['Wildcard mask', teks(~mask >>> 0)], ['Besar blok', (2 ** (32 - c)).toLocaleString('id-ID')], ['Kelas', kelas(a)]].forEach(([k, v]) => {
+      const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = k; dd.textContent = v; dd.className = 'mono'; d.append(dt, dd); hasil.append(d);
     });
-  }
-  ip.addEventListener('input', hitung); cidr.addEventListener('input', hitung); hitung();
+  };
+  [ip, cidr].forEach((x) => x.addEventListener('input', hitung));
+  ip.form.addEventListener('submit', (ev) => ev.preventDefault());
+  hitung();
 })();
