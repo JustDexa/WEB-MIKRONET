@@ -54,64 +54,23 @@ final class GuruController extends Kontroler
         return [$daftar, $modul, $kelas, $m];
     }
 
-    /** Status 6 langkah tiap siswa di kelas untuk satu modul. */
-    private function kemajuanKelas(array $kelas, array $m): array
-    {
-        $baris = [];
-        foreach (Kelas::anggota((int) $kelas['id']) as $s) {
-            $langkah = [];
-            foreach (Modul::langkah($m, (int) $s['id']) as $l) {
-                $langkah[$l['kunci']] = $l['status'];
-            }
-            $pr = Modul::progres((int) $m['id'], (int) $s['id']);
-            $baris[] = [
-                'siswa' => $s, 'langkah' => $langkah,
-                'persen' => (int) round(count(array_filter($langkah, fn($x) => $x === 'selesai')) / max(1, count(array_filter($langkah, fn($x) => $x !== 'segera'))) * 100),
-                'progres' => $pr, 'lembar' => Lembar::ambil((int) $m['id'], (int) $s['id']), 'lkpd' => Lkpd::ambil((int) $m['id'], (int) $s['id']),
-            ];
-        }
-        return $baris;
-    }
-
     // ---------- Beranda guru ----------
     public function beranda(array $p): void
     {
         $daftar = $this->kelasSaya();
-        $terbit = Modul::terbit();
-        $aktif = Modul::aktif($terbit);
-        $kartu = [];
-        foreach ($daftar as $k) {
-            $kid = (int) $k['id'];
-            $siswa = (int) DB::nilai('SELECT COUNT(*) FROM kelas_anggota WHERE kelas_id = ?', [$kid]);
-            $perluPraktik = (int) DB::nilai(
-                "SELECT COUNT(*) FROM lkpd_pengumpulan p JOIN kelas_anggota a ON a.siswa_id = p.siswa_id WHERE a.kelas_id = ? AND p.status = 'dikumpulkan' AND p.nilai IS NULL", [$kid]);
-            $perluLkpd = (int) DB::nilai(
-                "SELECT COUNT(*) FROM lembar_kerja l JOIN kelas_anggota a ON a.siswa_id = l.siswa_id WHERE a.kelas_id = ? AND l.status = 'dikumpulkan' AND l.nilai IS NULL", [$kid]);
-            $perluTindak = count(Tindak::menungguKelas($kid));
-            $rata = 0;
-            $selesaiModul = 0;
-            if ($aktif && $siswa) {
-                $kem = $this->kemajuanKelas($k, $aktif);
-                $rata = (int) round(array_sum(array_column($kem, 'persen')) / count($kem));
-                $selesaiModul = count(array_filter($kem, fn($r) => $r['persen'] === 100));
-            }
-            $kartu[] = ['k' => $k, 'siswa' => $siswa, 'perluPraktik' => $perluPraktik, 'perluLkpd' => $perluLkpd, 'perluTindak' => $perluTindak, 'rata' => $rata, 'selesai' => $selesaiModul,
-                'lkpdBuka' => $aktif ? Lembar::terbuka((int) $aktif['id'], $kid) : true];
+        $m = Modul::aktif(Modul::terbit());
+        $ringkas = [];
+        foreach ($m ? $daftar : [] as $k) {
+            $ringkas[(int) $k['id']] = Ringkas::kelas($k, $m);
         }
-        $this->tampil('guru/beranda', ['kartu' => $kartu, 'aktif' => $aktif, 'kuis' => array_filter([Kuis::byJenis('pretest'), Kuis::byJenis('posttest')]), 'adaLembar' => $aktif && Lembar::definisi((int) $aktif['nomor']) !== null, 'diskusiBelum' => Diskusi::belumDijawab(Auth::pengguna())]);
+        $this->tampil('guru/beranda', ['daftar' => $daftar, 'm' => $m, 'ringkas' => $ringkas, 'antre' => Antrean::untuk(array_column($daftar, 'id'))]);
     }
 
-    // ---------- Kemajuan siswa ----------
+    /** Alamat lama halaman kemajuan; sekarang ada di halaman kelasnya. */
     public function kemajuan(array $p): void
     {
-        [$daftar, $modul, $kelas, $m] = $this->pilihan();
-        $baris = $kelas && $m ? $this->kemajuanKelas($kelas, $m) : [];
-        $this->tampil('guru/kemajuan', [
-            'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'baris' => $baris,
-            'judulLangkah' => $m ? array_column(Modul::langkah($m, 0), 'judul', 'kunci') : [],
-            'lkpdBuka' => $kelas && $m ? Lembar::terbuka((int) $m['id'], (int) $kelas['id']) : true,
-            'adaLembar' => $m && Lembar::definisi((int) $m['nomor']) !== null,
-        ]);
+        [, , $kelas, $m] = $this->pilihan();
+        Respon::alihkan($kelas ? '/guru/kelas/' . $kelas['id'] . ($m ? '?m=' . $m['id'] : '') : '/guru/kelas');
     }
 
     public function refleksi(array $p): void
@@ -127,7 +86,27 @@ final class GuruController extends Kontroler
             'tujuan' => $m ? Modul::tujuanDaftar($m) : [], 'khusus' => $m ? Modul::refleksiKhusus((int) $m['nomor']) : []]);
     }
 
-    /** Rekap kuis diagnostik satu kelas untuk satu modul: siapa perlu kartu bantuan, siapa siap tantangan. */
+    /** Balas pertanyaan yang ditulis siswa di refleksinya. Siswa diberi tahu lewat Kabar. */
+    public function jawabRefleksi(array $p): void
+    {
+        $siswa = Pengguna::byId((int) ($_POST['siswa_id'] ?? 0));
+        $m = Modul::byId((int) ($_POST['modul_id'] ?? 0));
+        if (!$siswa || !$m || !self::bolehLihatSiswa(Auth::pengguna(), (int) $siswa['id']) || !Modul::refleksi(Modul::progres((int) $m['id'], (int) $siswa['id']))) {
+            Respon::galat(404, 'Refleksi tidak ditemukan.');
+        }
+        $isi = $this->teks('isi', 1000);
+        if (mb_strlen($isi) < 2) {
+            flash('galat', 'Tulis jawabannya dulu.');
+            Respon::alihkan('/guru/refleksi');
+        }
+        $guru = Auth::pengguna()['nama'];
+        Modul::jawabRefleksi((int) $m['id'], (int) $siswa['id'], $isi, $guru);
+        Notifikasi::kirim([(int) $siswa['id']], 'balasan', $guru . ' menjawab refleksi Modul ' . $m['nomor'], $isi, 'modul', (int) $m['id']);
+        flash('sukses', 'Jawaban terkirim ke ' . $siswa['nama']);
+        Respon::alihkan('/guru/refleksi');
+    }
+
+    /** Rekap kuis awal satu kelas untuk satu modul: siapa perlu dibantu, siapa siap tantangan. */
     public function diagnostik(array $p): void
     {
         [$daftar, $modul, $kelas, $m] = $this->pilihan();
@@ -159,7 +138,7 @@ final class GuruController extends Kontroler
         $kelasId = (int) DB::nilai('SELECT kelas_id FROM kelas_anggota WHERE siswa_id = ?', [$h['siswa_id']]);
         $this->kelasBoleh($kelasId);
         Diagnostik::hapus((int) $h['id']);
-        flash('sukses', 'Kuis diagnostik dibuka lagi untuk siswa tersebut.');
+        flash('sukses', 'Siswa bisa mengerjakan kuis awal lagi.');
         Respon::alihkan('/guru/diagnostik');
     }
 
@@ -169,7 +148,7 @@ final class GuruController extends Kontroler
         $k = $this->kelasBoleh((int) ($_POST['kelas_id'] ?? 0));
         $m = Modul::byId((int) ($_POST['modul_id'] ?? 0));
         $kembali = (string) ($_POST['kembali'] ?? '/guru');
-        if (!preg_match('#^/guru(/[a-z]+)?(\?[a-z0-9=&]*)?$#', $kembali)) {
+        if (!preg_match('#^/guru(/[a-z]+(/\d+)?)?(\?[a-z0-9=&]*)?$#', $kembali)) {
             $kembali = '/guru';
         }
         if (!$m) {
@@ -182,27 +161,36 @@ final class GuruController extends Kontroler
         if ($buka && !$tadiBuka) {
             Notifikasi::tugasDibuka($m, $k);
         }
-        flash('sukses', 'LKPD Modul ' . $m['nomor'] . ' untuk ' . $k['nama'] . ($buka ? ' dibuka. Siswa sekarang bisa mengerjakan.' : ' ditutup. Siswa belum bisa mengerjakan atau mengumpulkan.'));
+        flash('sukses', 'LKPD Modul ' . $m['nomor'] . ' untuk ' . $k['nama'] . ($buka ? ' dibuka' : ' ditutup'));
         Respon::alihkan($kembali);
     }
 
     // ---------- Kelas ----------
     public function kelas(array $p): void
     {
-        $daftar = $this->kelasSaya();
-        $pilih = null;
-        foreach ($daftar as $k) {
-            if ((int) ($_GET['k'] ?? 0) === (int) $k['id'] || (!$pilih && !isset($_GET['k']))) {
-                $pilih = $k;
-            }
+        // Alamat lama /guru/kelas?k=1 mengarah ke halaman kelasnya.
+        if (isset($_GET['k'])) {
+            Respon::alihkan('/guru/kelas/' . (int) $_GET['k']);
         }
-        $jumlah = [];
-        foreach ($daftar as $k) {
-            $jumlah[$k['id']] = (int) DB::nilai('SELECT COUNT(*) FROM kelas_anggota WHERE kelas_id = ?', [$k['id']]);
-        }
-        $anggota = $pilih ? Kelas::anggota((int) $pilih['id']) : [];
-        $this->tampil('guru/kelas', ['daftar' => $daftar, 'pilih' => $pilih, 'anggota' => $anggota, 'jumlah' => $jumlah,
-            'guruKelas' => $pilih ? Kelas::guru((int) $pilih['id']) : [], 'guruSemua' => Pengguna::guruAktif()]);
+        $this->tampil('guru/kelas', $this->dataKelas());
+    }
+
+    public function kelasBaru(array $p): void
+    {
+        $this->tampil('guru/kelas-baru');
+    }
+
+    /** Satu kelas: kemajuan per modul, daftar siswa, guru pengajar, dan kode kelas. */
+    public function lihatKelas(array $p): void
+    {
+        $k = $this->kelasBoleh($this->id($p));
+        $_GET['k'] = $k['id'];
+        [, $modul, , $m] = $this->pilihan();
+        $this->tampil('guru/kelas-detail', [
+            'k' => $k, 'modul' => $modul, 'm' => $m, 'anggota' => Kelas::anggota((int) $k['id']), 'baris' => $m ? Ringkas::kemajuan($k, $m) : [],
+            'adaLembar' => $m && Lembar::definisi((int) $m['nomor']) !== null, 'lkpdBuka' => $m ? Lembar::terbuka((int) $m['id'], (int) $k['id']) : true,
+            'guruKelas' => Kelas::guru((int) $k['id']), 'guruSemua' => Pengguna::guruAktif(),
+        ]);
     }
 
     public function buatKelas(array $p): void
@@ -210,19 +198,19 @@ final class GuruController extends Kontroler
         $nama = $this->teks('nama', 60);
         if (mb_strlen($nama) < 2) {
             flash('galat', 'Nama kelas minimal 2 karakter.');
-            Respon::alihkan('/guru/kelas');
+            Respon::alihkan('/guru/kelas/baru');
         }
         $k = Kelas::buat($nama, Auth::id());
-        flash('sukses', 'Kelas dibuat. Kode kelas: ' . $k['kode'] . '. Bagikan ke siswa.');
-        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+        flash('sukses', 'Kelas dibuat. Kodenya ' . $k['kode'] . '.');
+        Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl2');
     }
 
     public function kodeBaru(array $p): void
     {
         $k = $this->kelasBoleh($this->id($p));
         $kode = Kelas::kodeBaru((int) $k['id']);
-        flash('sukses', 'Kode kelas baru: ' . $kode . '. Kode lama tidak berlaku lagi.');
-        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+        flash('sukses', 'Kode baru: ' . $kode);
+        Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl2');
     }
 
     public function tambahGuru(array $p): void
@@ -231,11 +219,11 @@ final class GuruController extends Kontroler
         $g = Pengguna::byId((int) ($_POST['guru_id'] ?? 0));
         if (!$g || $g['peran'] !== 'guru' || (int) $g['aktif'] !== 1) {
             flash('galat', 'Pilih guru yang akan ditambahkan.');
-            Respon::alihkan('/guru/kelas?k=' . $k['id']);
+            Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl2');
         }
         Kelas::tambahGuru((int) $k['id'], (int) $g['id']);
-        flash('sukses', $g['nama'] . ' sekarang ikut mengajar ' . $k['nama'] . '. Kelas ini muncul di akunnya.');
-        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+        flash('sukses', $g['nama'] . ' sekarang ikut mengajar ' . $k['nama'] . '.');
+        Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl2');
     }
 
     public function hapusGuru(array $p): void
@@ -247,11 +235,11 @@ final class GuruController extends Kontroler
         $diriSendiri = $gid === (int) $u['id'];
         if ($gid === (int) $k['guru_id'] || !($u['peran'] === 'admin' || $pembuat || $diriSendiri)) {
             flash('galat', $gid === (int) $k['guru_id'] ? 'Guru pembuat kelas tidak bisa dihapus dari kelasnya.' : 'Hanya pembuat kelas yang bisa menghapus guru lain.');
-            Respon::alihkan('/guru/kelas?k=' . $k['id']);
+            Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl2');
         }
         Kelas::hapusGuru((int) $k['id'], $gid);
         flash('sukses', $diriSendiri ? 'Kamu tidak lagi mengajar ' . $k['nama'] . '.' : 'Guru dihapus dari ' . $k['nama'] . '.');
-        Respon::alihkan($diriSendiri ? '/guru/kelas' : '/guru/kelas?k=' . $k['id']);
+        Respon::alihkan($diriSendiri ? '/guru/kelas' : '/guru/kelas/' . $k['id'] . '#kl2');
     }
 
     public function keluarkan(array $p): void
@@ -259,18 +247,19 @@ final class GuruController extends Kontroler
         $k = $this->kelasBoleh($this->id($p));
         Kelas::keluarkan((int) $k['id'], (int) ($_POST['siswa_id'] ?? 0));
         flash('sukses', 'Siswa dikeluarkan dari kelas.');
-        Respon::alihkan('/guru/kelas?k=' . $k['id']);
+        Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl1');
     }
 
     // ---------- Penilaian ----------
     public function penilaian(array $p): void
     {
-        [$daftar, $modul, $kelasPilih, $mPilih] = $this->pilihan();
-        $kelasId = (int) ($kelasPilih['id'] ?? 0);
-        $modulId = (int) ($mPilih['id'] ?? 0);
-        $rekap = $kelasPilih && $modulId ? Lkpd::rekapKelas($kelasId, $modulId) : [];
-        $this->tampil('guru/penilaian', ['daftar' => $daftar, 'modul' => $modul, 'kelasId' => $kelasId, 'modulId' => $modulId, 'rekap' => $rekap, 'kelasPilih' => $kelasPilih,
-            'mPilih' => $mPilih, 'lkpdBuka' => $kelasPilih && $mPilih ? Lembar::terbuka($modulId, $kelasId) : true, 'adaLembar' => $mPilih && Lembar::definisi((int) $mPilih['nomor']) !== null]);
+        $semua = isset($_GET['k']) || isset($_GET['m']);
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $this->tampil('guru/penilaian', [
+            'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'semua' => $semua, 'antre' => Antrean::untuk(array_column($daftar, 'id')),
+            'rekap' => $kelas && $m ? Lkpd::rekapKelas((int) $kelas['id'], (int) $m['id']) : [],
+            'adaLembar' => $m && Lembar::definisi((int) $m['nomor']) !== null, 'lkpdBuka' => $kelas && $m ? Lembar::terbuka((int) $m['id'], (int) $kelas['id']) : true,
+        ]);
     }
 
     private function pengumpulan(array $p): array
@@ -307,7 +296,7 @@ final class GuruController extends Kontroler
         $def = Lkpd::definisi((int) $m['nomor']);
         $rubrik = $def['rubrik'] ?? [];
         if ($pg['status'] !== 'dikumpulkan') {
-            flash('galat', 'LKPD ini belum dikumpulkan siswa.');
+            flash('galat', 'Belum dikumpulkan siswa.');
             Respon::alihkan('/guru/penilaian/' . $pg['id']);
         }
         // Rubrik skala 1-4 (default) atau berbobot: 'maks' per kriteria, skor 0..maks.
@@ -331,21 +320,22 @@ final class GuruController extends Kontroler
         }
         $nilai = Lkpd::nilai((int) $pg['id'], $skor, $maksTotal, $this->teks('catatan', 1000));
         Notifikasi::nilaiKeluar((int) $pg['siswa_id'], $m, 'Pengumpulan', $nilai);
-        flash('sukses', 'Nilai tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
-        Respon::alihkan('/guru/penilaian/' . $pg['id']);
+        flash('sukses', 'Nilai praktik tersimpan: ' . $nilai);
+        Respon::alihkan('/guru/penilaian');
     }
 
     public function kembalikan(array $p): void
     {
         $pg = $this->pengumpulan($p);
         Lkpd::kembalikan((int) $pg['id']);
-        flash('sukses', 'LKPD dikembalikan ke siswa untuk diperbaiki.');
-        Respon::alihkan('/guru/penilaian/' . $pg['id']);
+        flash('sukses', 'Dikembalikan ke siswa');
+        Respon::alihkan('/guru/penilaian');
     }
 
+    /** Alamat lama; bukti praktik dari aplikasi Android masuk ke Penilaian bersama yang dari web. */
     public function praktikum(array $p): void
     {
-        $this->tampil('guru/praktikum');
+        Respon::alihkan('/guru/penilaian');
     }
 
     // ---------- LKPD (lembar kerja) ----------
@@ -385,16 +375,16 @@ final class GuruController extends Kontroler
         }
         $nilai = Lembar::nilaiUraian($lb, $def, $skor, $this->teks('catatan', 1000));
         Notifikasi::nilaiKeluar((int) $lb['siswa_id'], $m, 'LKPD', $nilai);
-        flash('sukses', 'Nilai LKPD tersimpan: ' . $nilai . ' (' . kategori_nilai($nilai) . ').');
-        Respon::alihkan($ke);
+        flash('sukses', 'Nilai LKPD tersimpan: ' . $nilai);
+        Respon::alihkan('/guru/penilaian');
     }
 
     public function kembalikanLembar(array $p): void
     {
         [$lb] = $this->lembarKonteks($p);
         Lembar::kembalikan((int) $lb['id']);
-        flash('sukses', 'LKPD dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
-        Respon::alihkan('/guru/lkpd/' . $lb['id']);
+        flash('sukses', 'Dikembalikan ke siswa');
+        Respon::alihkan('/guru/penilaian');
     }
 
     // ---------- Analisis nilai, ketuntasan, remidi & pengayaan ----------
@@ -404,8 +394,21 @@ final class GuruController extends Kontroler
         $this->tampil('guru/analisis', [
             'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m,
             'a' => $kelas && $m ? Nilai::analisisKelas($kelas, $m) : null,
-            'menunggu' => $kelas && $m ? Tindak::menungguKelas((int) $kelas['id'], (int) $m['id']) : [],
         ]);
+    }
+
+    /** Topik dan soal yang belum dikuasai kelas. */
+    public function topik(array $p): void
+    {
+        [$daftar, $modul, $kelas, $m] = $this->pilihan();
+        $this->tampil('guru/topik', ['daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m, 'a' => $kelas && $m ? Nilai::analisisKelas($kelas, $m) : null]);
+    }
+
+    /** Porsi nilai dan KKM satu kelas. */
+    public function aturan(array $p): void
+    {
+        [$daftar, , $kelas] = $this->pilihan();
+        $this->tampil('guru/aturan', ['daftar' => $daftar, 'kelas' => $kelas, 'a' => Nilai::aturan($kelas)]);
     }
 
     public function analisisCsv(array $p): void
@@ -439,7 +442,7 @@ final class GuruController extends Kontroler
     public function aturNilai(array $p): void
     {
         $k = $this->kelasBoleh($this->id($p));
-        $ke = '/guru/analisis?k=' . $k['id'];
+        $ke = '/guru/aturan?k=' . $k['id'];
         $ambil = function (string $n, int $min, int $maks): ?int {
             $v = (string) ($_POST[$n] ?? '');
             return preg_match('/^\d{1,3}$/', $v) && (int) $v >= $min && (int) $v <= $maks ? (int) $v : null;
@@ -454,8 +457,8 @@ final class GuruController extends Kontroler
             Respon::alihkan($ke);
         }
         Nilai::simpanAturan((int) $k['id'], $a);
-        flash('sukses', 'Aturan nilai ' . $k['nama'] . ' disimpan: KKM ' . $a['kkm'] . ', praktik ' . $a['praktik'] . '%, LKPD ' . $a['lkpd'] . '%, simulasi ' . $a['simulasi'] . '%.');
-        Respon::alihkan($ke);
+        flash('sukses', 'Aturan nilai ' . $k['nama'] . ' tersimpan');
+        Respon::alihkan('/guru/analisis?k=' . $k['id']);
     }
 
     private function tindakKonteks(array $p): array
@@ -478,8 +481,7 @@ final class GuruController extends Kontroler
         $siswa = Pengguna::byId((int) $t['siswa_id']);
         $kelas = Kelas::dariSiswa((int) $siswa['id']);
         $this->tampil('guru/lembar', ['lb' => $t, 'm' => $m, 'def' => $def, 'siswa' => $siswa, 'kelas' => $kelas,
-            'label' => Tindak::JENIS[$t['jenis']], 'dasar' => '/guru/tindak/' . $t['id'],
-            'kembali' => ['/guru/analisis?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Analisis nilai']]);
+            'label' => Tindak::JENIS[$t['jenis']], 'dasar' => '/guru/tindak/' . $t['id']]);
     }
 
     public function nilaiTindak(array $p): void
@@ -501,17 +503,17 @@ final class GuruController extends Kontroler
         if ($t['jenis'] === 'remidi') {
             $aturan = Nilai::aturanSiswa((int) $t['siswa_id']);
             $n = Nilai::modul($m, (int) $t['siswa_id'], $aturan);
-            $ket = ' Nilai akhir modul: ' . $n['akhir'] . ' (' . Nilai::STATUS[$n['status']][0] . ', nilai remidi dihitung maks. KKM ' . $aturan['kkm'] . ').';
+            $ket = '. Nilai akhir modul: ' . $n['akhir'];
         }
-        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dinilai: ' . $nilai . '.' . $ket);
-        Respon::alihkan($ke);
+        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dinilai: ' . $nilai . $ket);
+        Respon::alihkan('/guru/penilaian');
     }
 
     public function kembalikanTindak(array $p): void
     {
         [$t] = $this->tindakKonteks($p);
         Tindak::kembalikan((int) $t['id']);
-        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
-        Respon::alihkan('/guru/tindak/' . $t['id']);
+        flash('sukses', 'Dikembalikan ke siswa');
+        Respon::alihkan('/guru/penilaian');
     }
 }

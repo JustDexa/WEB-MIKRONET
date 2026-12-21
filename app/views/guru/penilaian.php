@@ -1,63 +1,34 @@
-<?php meta('judul', 'Penilaian');
-// Hitung kategori tiap siswa: perlu dinilai (praktik atau uraian LKPD), sudah dinilai, belum mengumpulkan apa pun.
-$perlu = $dinilai = $draf = $belum = 0; $kat = []; $nPerlu = $nSelesai = $nBelum = 0;
-foreach ($rekap as $r) {
-    $st = $r['status'] ?? null; $ls = $r['lembar_status'] ?? null;
-    if ($st === 'dikumpulkan') { $r['nilai'] === null ? $perlu++ : $dinilai++; }
-    elseif ($st) { $draf++; }
-    else { $belum++; }
-    $pPraktik = $st === 'dikumpulkan' && $r['nilai'] === null;
-    $pLkpd = $ls === 'dikumpulkan' && $r['lembar_nilai'] === null;
-    $k = [];
-    if ($pPraktik || $pLkpd) { $k[] = 'perlu'; $nPerlu++; }
-    if ($st === 'dikumpulkan' && $r['nilai'] !== null && (!$adaLembar || ($ls === 'dikumpulkan' && $r['lembar_nilai'] !== null))) { $k[] = 'selesai'; $nSelesai++; }
-    if ($st !== 'dikumpulkan' && $ls !== 'dikumpulkan') { $k[] = 'belum'; $nBelum++; }
-    $kat[$r['siswa_id']] = implode(' ', $k);
-}
-$totalSiswa = count($rekap);
-$kumpul = $perlu + $dinilai;
-$pgMaks = $mPilih ? (function ($m) { $d = Lembar::definisi((int) $m['nomor']); return $d ? count($d['pg'] ?? []) * Lembar::poinPg($d) : 0; })($mPilih) : 0;
-$waktu = fn($t) => $t ? hari_id($t) . ', ' . date('H:i', strtotime($t)) : ''; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => 'Penilaian', 'sub' => 'Nilai hasil praktikum dengan rubrik, dan nilai uraian LKPD (pilihan gandanya dinilai otomatis).', 'naik' => true]) ?>
-<div class="isi isi--naik">
-  <nav class="tab tab--atas" aria-label="Jenis nilai"><a href="<?= e(url('/guru/penilaian')) ?>" aria-current="page">Praktikum &amp; LKPD</a><a href="<?= e(url('/kelola/kuis/hasil' . ($kelasPilih ? '?k=' . $kelasPilih['id'] : ''))) ?>">Pretest &amp; post-test</a></nav>
-  <section class="card" style="margin-bottom:22px">
-    <?= View::bagian('partials/pemilih-guru', ['aksi' => '/guru/penilaian', 'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelasPilih, 'm' => $mPilih]) ?>
-    <?php if ($kelasPilih && $mPilih && $adaLembar): ?><div style="margin-top:16px"><?= View::bagian('partials/lkpd-akses', ['kelas' => $kelasPilih, 'm' => $mPilih, 'buka' => $lkpdBuka, 'kembali' => '/guru/penilaian?k=' . $kelasId . '&m=' . $modulId]) ?></div><?php endif; ?>
-    <?php if ($kelasPilih && $totalSiswa): ?>
-      <div class="rekap-kumpul">
-        <div class="baris"><span><b style="color:var(--ink)"><?= $kumpul ?> dari <?= $totalSiswa ?></b> siswa sudah mengumpulkan praktikum<?php if ($adaLembar): ?> · <b style="color:var(--ink)"><?= count(array_filter($rekap, fn($r) => ($r['lembar_status'] ?? null) === 'dikumpulkan')) ?></b> sudah mengumpulkan LKPD<?php endif; ?></span><span><?= (int) round($kumpul / $totalSiswa * 100) ?>%</span></div>
-        <div class="bar" aria-hidden="true"><i style="width:<?= (int) round($kumpul / $totalSiswa * 100) ?>%"></i></div>
-      </div>
-    <?php endif; ?>
-  </section>
-  <?php if (!$kelasPilih): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas dulu di menu <a href="<?= e(url('/guru/kelas')) ?>">Kelas</a>, lalu bagikan kodenya ke siswa.</p></section><?php else: ?>
-  <div class="saring" role="group" aria-label="Tampilkan siswa">
-    <button type="button" class="saring-btn" data-saring="" aria-pressed="true">Semua <b><?= $totalSiswa ?></b></button>
-    <button type="button" class="saring-btn" data-saring="perlu" aria-pressed="false">Perlu dinilai <b><?= $nPerlu ?></b></button>
-    <button type="button" class="saring-btn" data-saring="selesai" aria-pressed="false">Selesai dinilai <b><?= $nSelesai ?></b></button>
-    <button type="button" class="saring-btn" data-saring="belum" aria-pressed="false">Belum mengumpulkan <b><?= $nBelum ?></b></button>
-  </div>
-  <div class="tabel-bungkus" data-muncul><table class="tabel tabel--tumpuk tabel-nilai" id="tabel-nilai"><thead><tr>
-    <th scope="col">Siswa</th><th scope="col">Pengumpulan praktikum</th><th scope="col" class="tengah">Nilai praktik</th><th scope="col">LKPD</th><th scope="col" class="kanan">Tindakan</th></tr></thead><tbody>
-    <?php foreach ($rekap as $r): $st = $r['status'] ?? null; $ls = $r['lembar_status'] ?? null;
-      $pPraktik = $st === 'dikumpulkan' && $r['nilai'] === null; $pLkpd = $ls === 'dikumpulkan' && $r['lembar_nilai'] === null; ?>
-      <tr data-kat="<?= e($kat[$r['siswa_id']]) ?>"<?= $pPraktik || $pLkpd ? ' class="perlu-nilai"' : '' ?>>
-        <td class="utama-sel"><b><?= e($r['nama']) ?></b><span class="mini mono nis"><?= e($r['nis']) ?></span></td>
-        <td data-label="Praktikum"><span class="sel-status"><?= $st ? lencana($st === 'dikumpulkan' && $r['nilai'] !== null ? 'dinilai' : $st) : lencana('belum') ?><?php if ($r['dikumpulkan_pada']): ?><small><?= e($waktu($r['dikumpulkan_pada'])) ?></small><?php endif; ?></span></td>
-        <td data-label="Nilai praktik" class="tengah"><?= $r['nilai'] !== null ? '<span class="nilai-angka">' . (int) $r['nilai'] . '</span>' : '<span class="mini">–</span>' ?></td>
-        <td data-label="LKPD"><span class="sel-status"><?php if (!$adaLembar): ?><span class="mini">–</span>
-          <?php elseif (!$ls): ?><?= lencana('belum') ?>
-          <?php elseif ($ls !== 'dikumpulkan'): ?><?= lencana('draf') ?>
-          <?php elseif ($r['lembar_nilai'] === null): ?><span class="lencana lencana--warn">Menunggu uraian</span><small>PG <?= (int) $r['lembar_skor_pg'] ?>/<?= (int) $pgMaks ?></small>
-          <?php else: ?><span class="nilai-angka"><?= (int) $r['lembar_nilai'] ?></span><small>PG <?= (int) $r['lembar_skor_pg'] ?>/<?= (int) $pgMaks ?></small><?php endif; ?></span></td>
-        <td class="aksi-sel"><span class="aksi-tumpuk">
-          <?php if ($r['pengumpulan_id'] && $st): ?><a class="btn <?= $pPraktik ? 'btn--kuning' : 'btn--garis' ?> btn--kecil" href="<?= e(url('/guru/penilaian/' . $r['pengumpulan_id'])) ?>"><?= $pPraktik ? 'Nilai praktik' : ($st === 'dikumpulkan' ? 'Lihat praktik' : 'Lihat draf') ?><span class="sr"> <?= e($r['nama']) ?></span></a><?php endif; ?>
-          <?php if ($ls === 'dikumpulkan'): ?><a class="btn <?= $pLkpd ? 'btn--kuning' : 'btn--garis' ?> btn--kecil" href="<?= e(url('/guru/lkpd/' . $r['lembar_id'])) ?>"><?= $pLkpd ? 'Nilai LKPD' : 'Lihat LKPD' ?><span class="sr"> <?= e($r['nama']) ?></span></a><?php endif; ?>
-        </span></td></tr>
-    <?php endforeach; ?>
-    <?php if (!$rekap): ?><tr><td colspan="5" class="kosong">Belum ada siswa di kelas ini. Bagikan kode kelas dari menu Kelas.</td></tr><?php endif; ?>
-    <tr class="saring-kosong" hidden><td colspan="5" class="kosong">Tidak ada siswa di kategori ini.</td></tr>
-  </tbody></table></div>
-  <?php endif; ?>
-</div>
+<?php meta('judul', 'Penilaian'); meta('info', 'penilaian'); meta('aktif', $pengguna['peran'] === 'admin' ? 'beranda' : 'penilaian');
+$jml = fn(string $j): int => count(array_filter($antre, fn($a) => $a['jenis'] === $j));
+// Status tiap siswa: ada yang menunggu nilai, semuanya sudah dinilai, atau belum mengumpulkan.
+$status = function (array $r) use ($adaLembar): string {
+    $praktik = ($r['status'] ?? '') === 'dikumpulkan';
+    $lembar = ($r['lembar_status'] ?? '') === 'dikumpulkan';
+    if (($praktik && $r['nilai'] === null) || ($lembar && $r['lembar_nilai'] === null)) {
+        return 'perlu';
+    }
+    return $praktik && (!$adaLembar || $lembar) ? 'selesai' : 'belum';
+};
+$st = [];
+foreach ($rekap as $i => $r) { $st[$i] = $status($r); }
+$n = fn(string $s): int => count(array_keys($st, $s, true));
+$tab = $semua ? 1 : 0;
+$petakPraktik = fn(array $r): string => ($r['status'] ?? '') !== 'dikumpulkan' ? '<span class="nilai-petak nilai-petak--kosong">Praktik <b>–</b></span>'
+    : '<a class="nilai-petak' . ($r['nilai'] === null ? ' nilai-petak--tunggu' : '') . '" href="' . e(url('/guru/penilaian/' . $r['pengumpulan_id'])) . '">Praktik <b>' . ($r['nilai'] ?? 'nilai') . '</b></a>';
+$petakLembar = fn(array $r): string => ($r['lembar_status'] ?? '') !== 'dikumpulkan' ? '<span class="nilai-petak nilai-petak--kosong">LKPD <b>–</b></span>'
+    : '<a class="nilai-petak' . ($r['lembar_nilai'] === null ? ' nilai-petak--tunggu' : '') . '" href="' . e(url('/guru/lkpd/' . $r['lembar_id'])) . '">LKPD <b>' . ($r['lembar_nilai'] ?? 'nilai') . '</b></a>'; ?>
+<?php if (!$daftar): ?><?= View::bagian('partials/belum-ada-kelas') ?><?php else: ?>
+<?= bilah_tab('nl', [['Perlu dinilai', 'clock', count($antre)], ['Semua siswa', 'users']], $tab, 'Penilaian') ?>
+<?= buka_panel('nl', 0, $tab) ?>
+  <?php if (!$antre): ?><section class="kartu"><?= sepi('check', 'Semua tugas sudah dinilai', 'sepi--besar') ?></section><?php else: ?>
+  <div class="saring saring--alat"><?= cari_daftar('#antre > li') ?><?= pilah_jenis('#antre > li', ['' => ['Semua', '', count($antre)], 'praktik' => ['Praktik', 'wrench', $jml('Praktik')], 'lkpd' => ['LKPD', 'clip', $jml('LKPD')]] + ($jml('Remidi') ? ['remidi' => ['Remidi', 'balas', $jml('Remidi')]] : []) + ($jml('Pengayaan') ? ['pengayaan' => ['Pengayaan', 'star', $jml('Pengayaan')]] : [])) ?></div>
+  <section class="kartu"><ul class="daftar" id="antre" data-hal="10"><?php foreach ($antre as $a): ?><?= View::bagian('partials/baris-antre', ['a' => $a]) ?><?php endforeach; ?></ul></section><?php endif; ?>
+</section>
+<?= buka_panel('nl', 1, $tab) ?>
+  <?= View::bagian('partials/pilih-kelas', ['aksi' => '/guru/penilaian', 'daftar' => $daftar, 'kelas' => $kelas, 'modul' => $modul, 'm' => $m]) ?>
+  <div class="saring saring--alat"><?= cari_daftar('#semua-nilai > li') ?><?= pilah_jenis('#semua-nilai > li', ['' => ['Semua', '', count($rekap)], 'perlu' => ['Perlu dinilai', '', $n('perlu')], 'selesai' => ['Sudah dinilai', '', $n('selesai')], 'belum' => ['Belum kumpul', '', $n('belum')]]) ?></div>
+  <?php if (!$lkpdBuka && $adaLembar): ?><p class="pesan pesan--info">LKPD ditutup untuk <?= e($kelas['nama']) ?>. <a href="<?= e(url('/guru/kelas/' . $kelas['id'] . '?m=' . $m['id'])) ?>">Buka di halaman kelas</a></p><?php endif; ?>
+  <section class="kartu"><?php if (!$rekap): ?><?= sepi('users', 'Belum ada siswa di kelas ini', 'sepi--besar') ?><?php else: ?><ul class="daftar" id="semua-nilai" data-hal="10">
+    <?php foreach ($rekap as $i => $r): ?><li data-jenis="<?= $st[$i] ?>"><div><?= muka($r['nama']) ?><span><b><?= e($r['nama']) ?></b><small class="mono"><?= e((string) $r['nis']) ?></small></span><p class="nilai-dua"><?= $petakPraktik($r) ?><?= $adaLembar ? $petakLembar($r) : '' ?></p></div></li><?php endforeach; ?></ul><?php endif; ?></section>
+</section>
+<?php endif; ?>

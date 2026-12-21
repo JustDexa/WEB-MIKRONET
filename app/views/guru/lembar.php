@@ -1,48 +1,33 @@
 <?php
-// Dipakai juga untuk remidi/pengayaan: $label, $dasar (alamat aksi), $kembali opsional.
-$label ??= 'LKPD'; $dasar ??= '/guru/lkpd/' . $lb['id'];
-$kembali ??= ['/guru/penilaian?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Daftar penilaian'];
-meta('judul', $label . ' ' . $siswa['nama']);
-$jaw = $lb['jawaban_arr']; $huruf = 'abcde'; $kumpul = $lb['status'] === 'dikumpulkan';
-$jPg = count($def['pg'] ?? []); $poin = Lembar::poinPg($def); $benar = Lembar::jumlahBenar($def, $jaw); ?>
-<?= View::bagian('partials/kepala', ['konteks' => $label . ' · Modul ' . $m['nomor'] . ($kelas ? ' · ' . $kelas['nama'] : '') . ' · NIS ' . $siswa['nis'], 'judul' => $siswa['nama'], 'sub' => $kumpul ? 'Dikumpulkan ' . hari_id($lb['dikumpulkan_pada'], true) . ', ' . date('H:i', strtotime($lb['dikumpulkan_pada'])) : 'Masih draf, belum dikumpulkan siswa.', 'kembali' => $kembali]) ?>
-<div class="isi"><div class="kolom">
-  <div>
-    <section class="card lkpd-bagian">
-      <h2>Pilihan ganda (dinilai otomatis)</h2>
-      <p style="margin:0 0 10px"><b><?= $benar ?> dari <?= $jPg ?> benar</b> · skor <b class="mono"><?= $kumpul ? (int) $lb['skor_pg'] : $benar * $poin ?> / <?= $jPg * $poin ?></b></p>
-      <ol class="pg-ringkas">
-        <?php foreach ($def['pg'] ?? [] as $s): $pl = $jaw[$s['id']] ?? ''; $ok = $pl !== '' && (int) $pl === (int) $s['kunci']; ?>
-          <li class="<?= $ok ? 'ok' : 'tidak' ?>" title="<?= e($s['soal']) ?>"><?= $pl === '' ? '–' : $huruf[(int) $pl] ?><?= $ok ? '' : '<small>kunci ' . $huruf[(int) $s['kunci']] . '</small>' ?></li>
-        <?php endforeach; ?>
-      </ol>
-    </section>
-    <section class="card lkpd-bagian">
-      <h2>Uraian</h2>
-      <?php foreach ($def['uraian'] ?? [] as $i => $s): $t = trim((string) ($jaw[$s['id']] ?? '')); ?>
-        <div class="butir">
-          <span class="label"><?= nl2br(e($s['soal'])) ?></span>
-          <div class="jawaban-teks"><?= !array_key_exists($s['id'], $jaw) && $kumpul ? '<span class="mini">Soal ditambahkan setelah siswa mengumpulkan; tidak dinilai.</span>' : ($t === '' ? '<span class="mini">Tidak diisi</span>' : nl2br(e($t))) ?></div>
-          <details class="contoh-jawab"><summary>Kunci / contoh jawaban</summary><p><?= nl2br(e($s['kunci'] ?? '')) ?></p></details>
-        </div>
-      <?php endforeach; ?>
-    </section>
-  </div>
-  <div class="lengket">
-    <section class="card"><h2>Nilai uraian</h2>
-      <?php if (!$kumpul): ?><p class="mini" style="margin:0">Siswa belum mengumpulkan.</p>
-      <?php else: ?>
-      <form method="post" action="<?= e(url($dasar . '/nilai')) ?>"><?= csrf_field() ?>
-        <?php foreach ($def['uraian'] ?? [] as $i => $s): $mk = (int) ($s['maks'] ?? 10); if (!array_key_exists($s['id'], $jaw)) { continue; } ?>
-          <div class="skor-angka"><label for="u<?= $i ?>" style="flex:1">Uraian <?= $i + 1 ?></label><input class="input input--mono" id="u<?= $i ?>" name="u[<?= $i ?>]" type="number" inputmode="numeric" min="0" max="<?= $mk ?>" step="1" value="<?= isset($lb['skor_uraian_arr'][$i]) ? (int) $lb['skor_uraian_arr'][$i] : '' ?>" required> <span class="mini">/ <?= $mk ?></span></div>
-        <?php endforeach; ?>
-        <div class="field" style="margin-top:14px"><label for="catatan">Catatan untuk siswa</label><textarea class="input" id="catatan" name="catatan" maxlength="1000"><?= e($lb['catatan'] ?? '') ?></textarea></div>
-        <button class="btn btn--utama btn--penuh" type="submit">Simpan nilai</button>
-      </form>
-      <p class="mini">Nilai akhir = skor pilihan ganda + skor uraian (maks <?= Lembar::maksUntuk($def, $jaw) ?>), dijadikan skala 100.</p>
-      <?php if ($lb['nilai'] !== null): ?><div class="nilai-kotak" style="margin-top:10px"><b class="nilai-angka" style="font-size:36px"><?= (int) $lb['nilai'] ?></b><span><?= lencana('dinilai') ?> <span class="mini"><?= e(kategori_nilai((int) $lb['nilai'])) ?></span></span></div><?php endif; ?>
-      <?php endif; ?>
-    </section>
-    <?php if ($kumpul): ?><section class="card"><form method="post" action="<?= e(url($dasar . '/kembalikan')) ?>" data-konfirmasi="Buka lagi <?= e($label) ?> ini? Skor dan nilainya dihapus, siswa bisa memperbaiki lalu mengumpulkan ulang."><?= csrf_field() ?><button class="btn btn--bahaya btn--penuh" type="submit">Kembalikan ke siswa</button></form></section><?php endif; ?>
-  </div>
-</div></div>
+// Menilai LKPD. Dipakai juga untuk remidi dan pengayaan lewat $label dan $dasar (alamat aksi).
+$label ??= 'LKPD';
+$dasar ??= '/guru/lkpd/' . $lb['id'];
+meta('judul', 'Nilai ' . $label . ' ' . $siswa['nama']); meta('h1', $siswa['nama']); meta('balik', ['/guru/penilaian', 'Penilaian']); meta('aktif', $pengguna['peran'] === 'admin' ? 'beranda' : 'penilaian'); meta('skrip', ['js/guru.js']);
+meta('aksi', chip($label . ' Modul ' . $m['nomor'] . ($kelas ? ', ' . $kelas['nama'] : '')));
+$jaw = $lb['jawaban_arr'];
+$kumpul = $lb['status'] === 'dikumpulkan';
+$pg = $def['pg'] ?? [];
+$uraian = $def['uraian'] ?? [];
+$benar = Lembar::jumlahBenar($def, $jaw);
+$poin = Lembar::poinPg($def);
+$jPg = $kumpul ? count(array_filter($pg, fn($s) => array_key_exists($s['id'], $jaw))) : count($pg);
+$skorPg = $kumpul ? (int) $lb['skor_pg'] : $benar * $poin;
+$dinilai = array_filter($uraian, fn($s) => array_key_exists($s['id'], $jaw));
+$tab = $pg ? [['Pilihan ganda', '', $benar . '/' . $jPg]] : [];
+foreach ($uraian as $i => $s) { $tab[] = [count($uraian) === 1 ? 'Uraian' : 'Uraian ' . ($i + 1)]; }
+$u0 = $pg ? 1 : 0;
+// Yang belum dinilai langsung membuka uraian pertama, karena pilihan gandanya sudah dinilai otomatis.
+$buka = $u0 && $dinilai && $kumpul && $lb['nilai'] === null ? 1 : 0; ?>
+<div class="dua dua--nilai">
+  <section class="kartu"><?= bilah_tab('jw', $tab, $buka, 'Jawaban siswa') ?>
+    <?php if ($pg): ?><?= buka_panel('jw', 0, $buka) ?><p class="sr"><?= $benar ?> dari <?= $jPg ?> benar</p><?= View::bagian('partials/pembahasan', ['pg' => $pg, 'jaw' => $jaw, 'guru' => true, 'kumpul' => $kumpul]) ?></section><?php endif; ?>
+    <?php foreach ($uraian as $i => $s): $t = trim((string) ($jaw[$s['id']] ?? '')); ?><?= buka_panel('jw', $i + $u0, $buka) ?><div class="uraian"><h2><?= nl2br(e($s['soal'])) ?></h2>
+      <?php if (!array_key_exists($s['id'], $jaw) && $kumpul): ?><p class="pesan pesan--info">Soal ini ditambahkan setelah siswa mengumpulkan, jadi tidak dinilai.</p><?php else: ?><blockquote><?= $t === '' ? 'Tidak dijawab' : nl2br(e($t)) ?></blockquote><?php endif; ?>
+      <?php if (trim((string) ($s['kunci'] ?? '')) !== ''): ?><details><summary>Kunci<?= icon('arrow', 17) ?></summary><p><?= nl2br(e($s['kunci'])) ?></p></details><?php endif; ?></div></section><?php endforeach; ?>
+  </section>
+  <?php if (!$kumpul): ?><section class="kartu"><?= sepi('clock', 'Belum dikumpulkan siswa', 'sepi--besar') ?></section>
+  <?php else: $butir = []; foreach ($dinilai as $i => $s) { $butir[] = ['u[' . $i . ']', trim((string) ($s['topik'] ?? '')) ?: 'Uraian ' . ($i + 1), (int) ($s['maks'] ?? 10), $lb['skor_uraian_arr'][$i] ?? null, 0]; } ?>
+    <?= View::bagian('partials/rubrik', ['aksi' => $dasar, 'dasar' => $skorPg, 'maks' => Lembar::maksUntuk($def, $jaw), 'nilai' => $lb['nilai'], 'catatan' => $lb['catatan'] ?? '', 'butir' => $butir,
+        'atas' => $pg ? '<div class="rubrik-tetap"><span>Pilihan ganda</span><output><b>' . $skorPg . '</b> / ' . $jPg * $poin . '</output>' . batang($benar, max(1, $jPg)) . '</div>' : '',
+        'bawah' => $label === 'Remidi' ? '<p class="rubrik-batas">' . icon('award', 18) . 'Nilai akhir paling tinggi ' . (int) Nilai::aturan($kelas)['kkm'] . '</p>' : '']) ?><?php endif; ?>
+</div>

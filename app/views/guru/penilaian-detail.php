@@ -1,47 +1,27 @@
-<?php meta('judul', 'Nilai ' . $siswa['nama']); $rubrik = $def['rubrik'] ?? []; $jaw = $pg['jawaban_arr']; $sudahKumpul = $pg['status'] === 'dikumpulkan'; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ($kelas ? ' · ' . $kelas['nama'] : '') . ' · NIS ' . $siswa['nis'], 'judul' => $siswa['nama'], 'sub' => $sudahKumpul ? 'Dikumpulkan ' . hari_id($pg['dikumpulkan_pada'], true) . ', ' . date('H:i', strtotime($pg['dikumpulkan_pada'])) : 'Masih draf, belum dikumpulkan siswa.', 'kembali' => ['/guru/penilaian?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Daftar penilaian']]) ?>
-<div class="isi"><div class="kolom">
-  <div>
-    <?php foreach ($def['bagian'] ?? [] as $bagian): ?>
-      <section class="card lkpd-bagian"><h2><?= e($bagian['judul'] ?? '') ?></h2>
-        <?php foreach ($bagian['butir'] ?? [] as $b): $id = $b['id']; ?>
-          <div class="butir"><span class="label"><?= e($b['label']) ?></span>
-            <?php if ($b['jenis'] === 'berkas'): ?>
-              <div class="berkas-daftar"><?php foreach ($berkas[$id] ?? [] as $f): ?>
-                <div class="berkas-item"><?php if (str_starts_with($f['mime'], 'image/')): ?><a href="<?= e(url('/lkpd/berkas/' . $f['id'])) ?>" target="_blank" rel="noopener"><img src="<?= e(url('/lkpd/berkas/' . $f['id'])) ?>" alt="Pratinjau <?= e($f['nama_asli']) ?>"></a><?php else: ?><?= icon('file', 22) ?><?php endif; ?>
-                  <a href="<?= e(url('/lkpd/berkas/' . $f['id'])) ?>" target="_blank" rel="noopener"><?= e($f['nama_asli']) ?></a></div>
-              <?php endforeach; ?></div><?php if (empty($berkas[$id])): ?><p class="mini" style="margin:0">Tidak ada berkas.</p><?php endif; ?>
-            <?php else: $v = trim((string) ($jaw[$id] ?? '')); ?>
-              <div class="jawaban-teks"><?= $v === '' ? '<span class="mini">Tidak diisi</span>' : e($v) ?></div>
-            <?php endif; ?>
-          </div>
-        <?php endforeach; ?>
-      </section>
-    <?php endforeach; ?>
-    <section class="card lkpd-bagian"><h2>Refleksi siswa</h2>
-      <?= View::bagian('partials/refleksi-jawaban', ['refleksi' => $refleksi, 'tujuan' => $tujuan, 'khusus' => Modul::refleksiKhusus((int) $m['nomor'])]) ?>
-    </section>
-  </div>
-  <div class="lengket">
-    <section class="card"><h2>Penilaian rubrik</h2>
-      <?php if (!$rubrik): ?><p class="mini" style="margin:0">Rubrik untuk modul ini belum ada di berkas LKPD.</p>
-      <?php elseif (!$sudahKumpul): ?><p class="mini" style="margin:0">Siswa belum mengumpulkan. Penilaian bisa dilakukan setelah dikumpulkan.</p>
-      <?php else: ?>
-      <form method="post" action="<?= e(url('/guru/penilaian/' . $pg['id'] . '/nilai')) ?>"><?= csrf_field() ?>
-        <div class="rubrik-kotak">
-        <?php foreach ($rubrik as $i => $r): ?>
-          <fieldset class="rubrik" style="margin:0"><legend class="sr"><?= e($r['kriteria']) ?></legend><b aria-hidden="true"><?= e($r['kriteria']) ?></b>
-            <?php if (isset($r['maks'])): $mk = (int) $r['maks']; ?>
-              <div class="skor-angka"><label class="sr" for="r<?= (int) $i ?>">Skor <?= e($r['kriteria']) ?></label><input class="input input--mono" id="r<?= (int) $i ?>" name="r[<?= (int) $i ?>]" type="number" inputmode="numeric" min="0" max="<?= $mk ?>" step="1" value="<?= isset($rubrikSkor[$i]) ? (int) $rubrikSkor[$i] : '' ?>" required> <span class="mini">dari <?= $mk ?></span></div>
-            <?php else: ?><div class="skala"><?php for ($s = 1; $s <= 4; $s++): ?><label><input type="radio" name="r[<?= (int) $i ?>]" value="<?= $s ?>" <?= (int) ($rubrikSkor[$i] ?? 0) === $s ? 'checked' : '' ?> required><strong><?= $s ?></strong><br><?= e($r['deskriptor'][(string) $s] ?? '') ?></label><?php endfor; ?></div><?php endif; ?></fieldset>
-        <?php endforeach; ?>
-        </div>
-        <div class="field" style="margin-top:16px"><label for="catatan">Catatan untuk siswa</label><textarea class="input" id="catatan" name="catatan" maxlength="1000"><?= e($pg['catatan'] ?? '') ?></textarea></div>
-        <button class="btn btn--utama btn--penuh" type="submit">Simpan nilai</button>
-      </form>
-      <?php if ($pg['nilai'] !== null): ?><div class="nilai-kotak" style="margin-top:14px"><b class="nilai-angka" style="font-size:36px"><?= (int) $pg['nilai'] ?></b><span><?= lencana('dinilai') ?> <span class="mini"><?= e(kategori_nilai((int) $pg['nilai'])) ?></span></span></div><?php endif; ?>
-      <?php endif; ?>
-    </section>
-    <?php if ($sudahKumpul): ?><section class="card"><form method="post" action="<?= e(url('/guru/penilaian/' . $pg['id'] . '/kembalikan')) ?>" data-konfirmasi="Kembalikan ke siswa untuk diperbaiki?"><?= csrf_field() ?><button class="btn btn--bahaya btn--penuh" type="submit">Kembalikan ke siswa</button><p class="hint" style="margin-bottom:0">LKPD dibuka lagi supaya siswa bisa memperbaiki dan mengumpulkan ulang.</p></form></section><?php endif; ?>
-  </div>
-</div></div>
+<?php meta('judul', 'Nilai praktik ' . $siswa['nama']); meta('h1', $siswa['nama']); meta('balik', ['/guru/penilaian', 'Penilaian']); meta('aktif', $pengguna['peran'] === 'admin' ? 'beranda' : 'penilaian'); meta('skrip', ['js/guru.js']);
+meta('aksi', chip('Praktik Modul ' . $m['nomor'] . ($kelas ? ', ' . $kelas['nama'] : '')));
+$rubrik = $def['rubrik'] ?? [];
+$jaw = $pg['jawaban_arr'];
+$bagian = array_values(array_filter($def['bagian'] ?? [], fn($b) => !empty($b['butir'])));
+// Tab pertama yang terbuka adalah bagian yang berisi bukti foto atau berkas.
+$buka = 0;
+foreach ($bagian as $i => $b) { if (array_filter($b['butir'], fn($x) => !empty($berkas[$x['id']]))) { $buka = $i; break; } }
+$tab = array_map(fn($b) => [preg_replace('/^[A-Z]\.\s+/', '', (string) ($b['judul'] ?? 'Jawaban'))], $bagian);
+if ($refleksi) { $tab[] = ['Refleksi']; }
+$maks = array_sum(array_map(fn($r) => isset($r['maks']) ? max(1, (int) $r['maks']) : 4, $rubrik)); ?>
+<div class="dua dua--nilai">
+  <section class="kartu"><?= bilah_tab('bk', $tab, $buka, 'Isi pengumpulan') ?>
+    <?php foreach ($bagian as $i => $b): ?><?= buka_panel('bk', $i, $buka, 'lihat') ?><div class="bukti-siswa">
+      <?php foreach ($b['butir'] as $x): $v = trim((string) ($jaw[$x['id']] ?? '')); ?>
+        <?php if ($x['jenis'] === 'berkas'): ?><figure><figcaption><?= e($x['label']) ?></figcaption>
+          <?php if (empty($berkas[$x['id']])): ?><p class="kosong">Tidak ada berkas</p><?php endif; ?>
+          <?php foreach ($berkas[$x['id']] ?? [] as $f): $ke = e(url('/lkpd/berkas/' . $f['id'])); ?><?php if (str_starts_with($f['mime'], 'image/')): ?><a href="<?= $ke ?>" target="_blank" rel="noopener"><img src="<?= $ke ?>" alt="<?= e($x['label'] . ', ' . $f['nama_asli']) ?>" loading="lazy"></a><?php else: ?><a class="berkasku" href="<?= $ke ?>" target="_blank" rel="noopener"><?= icon('file', 18) ?><b><?= e($f['nama_asli']) ?></b><small><?= e(ukuran_berkas((int) $f['ukuran'])) ?></small></a><?php endif; ?><?php endforeach; ?></figure>
+        <?php else: ?><dl class="jawab-refleksi"><div><dt><?= e($x['label']) ?></dt><dd><?= $v === '' ? '–' : nl2br(e($v)) ?></dd></div></dl><?php endif; ?>
+      <?php endforeach; ?></div></section><?php endforeach; ?>
+    <?php if ($refleksi): ?><?= buka_panel('bk', count($bagian), $buka, 'lihat') ?><?= View::bagian('partials/refleksi-jawaban', ['refleksi' => $refleksi, 'tujuan' => $tujuan, 'khusus' => Modul::refleksiKhusus((int) $m['nomor']), 'kls' => 'jawab-refleksi']) ?></section><?php endif; ?>
+  </section>
+  <?php if ($pg['status'] !== 'dikumpulkan'): ?><section class="kartu"><?= sepi('clock', 'Belum dikumpulkan siswa', 'sepi--besar') ?></section>
+  <?php elseif (!$rubrik): ?><section class="kartu"><div class="sepi sepi--besar"><?= icon('clip', 28) ?><b>Modul ini belum punya kriteria nilai</b><a class="tb" href="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/lkpd')) ?>">Buat kriteria</a></div></section>
+  <?php else: ?><?= View::bagian('partials/rubrik', ['aksi' => '/guru/penilaian/' . $pg['id'], 'dasar' => 0, 'maks' => $maks, 'nilai' => $pg['nilai'], 'catatan' => $pg['catatan'] ?? '',
+      'butir' => array_map(fn($r, $i) => ['r[' . $i . ']', $r['kriteria'], isset($r['maks']) ? max(1, (int) $r['maks']) : 4, $rubrikSkor[$i] ?? null, isset($r['maks']) ? 0 : 1], $rubrik, array_keys($rubrik))]) ?><?php endif; ?>
+</div>
