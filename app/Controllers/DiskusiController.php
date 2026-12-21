@@ -72,7 +72,7 @@ final class DiskusiController extends Kontroler
         }
         $id = Diskusi::buat($ruang === 'umum' ? null : (int) $ruang, $m ? (int) $m['id'] : null, (int) $u['id'], $judul, $isi);
         unset($_SESSION['diskusi_lama']);
-        flash('sukses', 'Pertanyaan terkirim. Teman dan gurumu bisa membalas di sini.');
+        flash('sukses', Diskusi::guru($u) ? 'Pengumuman terkirim.' : 'Pertanyaan terkirim.');
         Respon::alihkan('/diskusi/' . $id);
     }
 
@@ -121,7 +121,7 @@ final class DiskusiController extends Kontroler
             Respon::alihkan('/diskusi/' . $t['id']);
         }
         $ikut = Diskusi::ikut((int) $t['id'], (int) $u['id']);
-        flash('sukses', $ikut ? 'Kamu ikut menanyakan ini. Topik ini muncul di "Pertanyaanku".' : 'Kamu tidak lagi mengikuti pertanyaan ini.');
+        flash('sukses', $ikut ? 'Ikut bertanya. Topik ini ada di Pertanyaanku.' : 'Tidak lagi ikut bertanya.');
         Respon::alihkan($this->kembali('/diskusi/' . $t['id']));
     }
 
@@ -143,7 +143,7 @@ final class DiskusiController extends Kontroler
             Respon::galat(403, 'Hanya guru yang bisa menyematkan.');
         }
         Diskusi::atur((int) $t['id'], 'disematkan', !(int) $t['disematkan']);
-        flash('sukses', (int) $t['disematkan'] ? 'Sematan dilepas.' : 'Disematkan di atas daftar diskusi.');
+        flash('sukses', (int) $t['disematkan'] ? 'Sematan dilepas.' : 'Disematkan di urutan teratas.');
         Respon::alihkan('/diskusi/' . $t['id']);
     }
 
@@ -154,7 +154,7 @@ final class DiskusiController extends Kontroler
             Respon::galat(403, 'Kamu tidak bisa menghapus pertanyaan ini.');
         }
         Diskusi::hapusTopik((int) $t['id']);
-        flash('sukses', 'Pertanyaan dan semua balasannya dihapus.');
+        flash('sukses', 'Diskusi dihapus.');
         Respon::alihkan('/diskusi');
     }
 
@@ -187,7 +187,7 @@ final class DiskusiController extends Kontroler
         }
         $pilih = !(int) $b['terpilih'];
         Diskusi::pilihJawaban($b, $pilih);
-        flash('sukses', $pilih ? 'Balasan ditandai sebagai jawaban dan pertanyaan ditandai selesai.' : 'Tanda jawaban dilepas.');
+        flash('sukses', $pilih ? 'Ditandai sebagai jawaban.' : 'Tanda jawaban dilepas.');
         Respon::alihkan('/diskusi/' . $t['id'] . '#b' . $b['id']);
     }
 

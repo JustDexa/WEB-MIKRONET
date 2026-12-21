@@ -64,9 +64,9 @@ final class ApiDiskusiController extends ApiKontroler
             $this->galat(422, 'Saringan status tidak dikenal.', ['status' => 'belum | selesai | saya']);
         }
         $hal = max(1, (int) ($_GET['hal'] ?? 1));
-        $hasil = Diskusi::daftar($u, $f, $hal);
+        $hasil = Diskusi::daftar($u, $f, $hal, Diskusi::PER_HALAMAN_API);
         $this->kirim(array_map(fn($t) => $this->topikJson($t, (int) $u['id']), $hasil['baris']), 200, [
-            'halaman' => $hal, 'per_halaman' => Diskusi::PER_HALAMAN, 'total' => $hasil['total'], 'ruang' => $this->ruangBoleh($u),
+            'halaman' => $hal, 'per_halaman' => Diskusi::PER_HALAMAN_API, 'total' => $hasil['total'], 'ruang' => $this->ruangBoleh($u),
         ]);
     }
 

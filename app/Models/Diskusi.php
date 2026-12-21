@@ -4,7 +4,9 @@
 // Topik: modul_id NULL = diskusi umum, selain itu diskusi tentang modul tertentu.
 final class Diskusi
 {
-    public const PER_HALAMAN = 30;
+    /** Banyak topik per halaman di web dan di API (aplikasi Android). */
+    public const PER_HALAMAN = 10;
+    public const PER_HALAMAN_API = 30;
     public const BATAS_KIRIM = 12;      // maksimal pesan per pengguna dalam 10 menit (cegah spam)
 
     private const KOLOM = "t.*, u.nama AS penulis_nama, u.peran AS penulis_peran, k.nama AS kelas_nama, m.nomor AS modul_nomor, m.judul AS modul_judul,
@@ -42,6 +44,24 @@ final class Diskusi
         return $u['peran'] === 'admin' || ($u['peran'] === 'guru' && self::bolehLihat($t, $u));
     }
 
+    /** Topik yang ditulis guru atau admin ditampilkan sebagai pengumuman. */
+    public static function pengumuman(array $t): bool
+    {
+        return in_array($t['penulis_peran'], ['guru', 'admin'], true);
+    }
+
+    /** [teks, warna] label status sebuah topik. */
+    public static function capStatus(array $t): array
+    {
+        return match (true) {
+            (bool) (int) $t['selesai'] => ['Selesai', 'hijau'],
+            self::pengumuman($t) => ['Pengumuman', 'kuning'],
+            (int) $t['balasan_guru'] > 0 => ['Dijawab guru', ''],
+            (int) $t['jumlah_balasan'] > 0 => ['Dibalas teman', 'abu'],
+            default => ['Belum dijawab', 'merah'],
+        };
+    }
+
     public static function guru(array $u): bool
     {
         return in_array($u['peran'], ['guru', 'admin'], true);
@@ -51,7 +71,7 @@ final class Diskusi
      * Daftar topik yang boleh dilihat, dengan saringan:
      * ruang '' (semua yang boleh) | 'umum' (semua kelas) | id kelas; modul '' | 'umum' | id modul; status '' | 'belum' (belum dijawab guru) | 'selesai' | 'saya'; cari teks.
      */
-    public static function daftar(array $u, array $f, int $hal = 1): array
+    public static function daftar(array $u, array $f, int $hal = 1, int $per = self::PER_HALAMAN): array
     {
         $w = [];
         $p = [(int) $u['id']];
@@ -89,8 +109,8 @@ final class Diskusi
         }
         $where = $w ? ' WHERE ' . implode(' AND ', $w) : '';
         $total = (int) DB::nilai('SELECT COUNT(*)' . self::DARI . $where, array_slice($p, 1));
-        $mulai = (max(1, $hal) - 1) * self::PER_HALAMAN;
-        $baris = DB::semua('SELECT ' . self::KOLOM . self::DARI . $where . ' ORDER BY t.disematkan DESC, t.aktivitas_pada DESC, t.id DESC LIMIT ' . self::PER_HALAMAN . ' OFFSET ' . $mulai, $p);
+        $mulai = (max(1, $hal) - 1) * $per;
+        $baris = DB::semua('SELECT ' . self::KOLOM . self::DARI . $where . ' ORDER BY t.disematkan DESC, t.aktivitas_pada DESC, t.id DESC LIMIT ' . $per . ' OFFSET ' . $mulai, $p);
         return ['baris' => $baris, 'total' => $total];
     }
 
@@ -177,6 +197,23 @@ final class Diskusi
     public static function hapusBalasan(int $id): void
     {
         DB::jalankan('DELETE FROM diskusi_balasan WHERE id = ?', [$id]);
+    }
+
+    /** Satu balasan per topik untuk ditampilkan di kartu: balasan guru bila ada, kalau tidak balasan terbaru. Hasil: [idTopik => [nama, peran, isi]]. */
+    public static function cuplikan(array $topikIds): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $topikIds)));
+        if (!$ids) {
+            return [];
+        }
+        $hasil = [];
+        foreach (DB::semua('SELECT b.topik_id, b.isi, u.nama, u.peran FROM diskusi_balasan b JOIN users u ON u.id = b.penulis_id WHERE b.topik_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY b.id', $ids) as $b) {
+            $lama = $hasil[(int) $b['topik_id']] ?? null;
+            if (!$lama || $lama['peran'] === 'siswa' || $b['peran'] !== 'siswa') {
+                $hasil[(int) $b['topik_id']] = ['nama' => $b['nama'], 'peran' => $b['peran'], 'isi' => $b['isi']];
+            }
+        }
+        return $hasil;
     }
 
     /** Jumlah pertanyaan yang belum dibalas guru di ruang yang bisa dilihat guru ini. */
