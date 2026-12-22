@@ -327,7 +327,7 @@ final class KontenValidasi
             }
         }
         if ($isi['judul'] === '') {
-            $isi['judul'] = ['lembar' => 'LKPD', 'remidi' => 'Soal remidi', 'pengayaan' => 'Soal pengayaan', 'diagnostik' => 'Kuis diagnostik'][$jenis];
+            $isi['judul'] = ['lembar' => 'LKPD', 'remidi' => 'Soal remidi', 'pengayaan' => 'Soal pengayaan', 'diagnostik' => 'Kuis awal'][$jenis];
         }
         return $isi;
     }
@@ -341,7 +341,7 @@ final class KontenValidasi
         $isi['poin_pg'] = 20;
         $n = count($isi['pg']);
         if ($n && ($n < 3 || $n > 10)) {
-            $this->galat[] = 'Kuis diagnostik berisi 3 sampai 10 soal pilihan ganda (sekarang ' . $n . ').';
+            $this->galat[] = 'Kuis awal berisi 3 sampai 10 soal pilihan ganda (sekarang ' . $n . ').';
         }
         return $isi;
     }

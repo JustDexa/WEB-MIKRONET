@@ -62,7 +62,7 @@ final class KontenController extends Kontroler
             Respon::json(['ok' => false, 'galat' => array_values(array_unique($galat))], 422);
         }
         Konten::simpan((int) $m['id'], $jenis, $isi, Auth::id());
-        Respon::json(['ok' => true, 'pesan' => Konten::JENIS[$jenis]['nama'] . ' Modul ' . $m['nomor'] . ' disimpan.', 'isi' => $isi, 'waktu' => date('H:i')]);
+        Respon::json(['ok' => true, 'pesan' => Konten::JENIS[$jenis]['nama'] . ' Modul ' . $m['nomor'] . ' tersimpan', 'isi' => $isi, 'waktu' => date('H:i')]);
     }
 
     public function kosongkan(array $p): void
@@ -74,7 +74,7 @@ final class KontenController extends Kontroler
             flash('galat', 'Isi ini sudah dipakai siswa, jadi tidak bisa dikosongkan.');
         } else {
             Konten::simpan((int) $m['id'], $jenis, null, Auth::id());
-            flash('sukses', Konten::JENIS[$jenis]['nama'] . ' Modul ' . $m['nomor'] . ' dikosongkan. Langkah ini tidak tampil untuk siswa sampai diisi lagi.');
+            flash('sukses', Konten::JENIS[$jenis]['nama'] . ' Modul ' . $m['nomor'] . ' dikosongkan');
         }
         Respon::alihkan('/kelola/modul/' . $m['id'] . '/isi/' . $jenis);
     }
@@ -103,7 +103,7 @@ final class KontenController extends Kontroler
             }
             Konten::simpan((int) $m['id'], $jenis, $isi, Auth::id());
         }
-        flash('sukses', 'Versi lama dipulihkan.');
+        flash('sukses', 'Versi lama dipulihkan');
         Respon::alihkan($balik);
     }
 
@@ -155,12 +155,12 @@ final class KontenController extends Kontroler
     {
         $m = $this->modul($p);
         if (self::adaDataSiswa((int) $m['id'])) {
-            flash('galat', 'Modul ' . $m['nomor'] . ' sudah punya data siswa, jadi tidak bisa dihapus. Ubah statusnya menjadi Terkunci bila tidak dipakai lagi.');
-            Respon::alihkan('/kelola/modul/' . $m['id']);
+            flash('galat', 'Modul ' . $m['nomor'] . ' sudah punya data siswa, jadi tidak bisa dihapus. Tutup saja modulnya.');
+            Respon::alihkan('/kelola/modul/' . $m['id'] . '#m2');
         }
         if ((string) ($_POST['konfirmasi'] ?? '') !== (string) $m['nomor']) {
-            flash('galat', 'Ketik nomor modul (' . $m['nomor'] . ') untuk mengonfirmasi penghapusan.');
-            Respon::alihkan('/kelola/modul/' . $m['id']);
+            flash('galat', 'Ketik ' . $m['nomor'] . ' untuk menghapus modul ini.');
+            Respon::alihkan('/kelola/modul/' . $m['id'] . '#m2');
         }
         if ($m['materi_berkas']) {
             @unlink(ROOT . '/storage/uploads/materi/' . basename($m['materi_berkas']));
@@ -172,7 +172,7 @@ final class KontenController extends Kontroler
         }
         DB::jalankan('DELETE FROM lembar_akses WHERE modul_id = ?', [$m['id']]);
         DB::jalankan('DELETE FROM modul WHERE id = ?', [$m['id']]);
-        flash('sukses', 'Modul ' . $m['nomor'] . ' (' . $m['judul'] . ') dihapus.');
+        flash('sukses', 'Modul ' . $m['nomor'] . ' dihapus');
         Respon::alihkan('/kelola/modul');
     }
 
@@ -202,7 +202,7 @@ final class KontenController extends Kontroler
         $m = $this->modul($p);
         $j = $this->jenisDokumen($p);
         $nama = Modul::DOKUMEN[$j]['nama'];
-        $balik = '/kelola/modul/' . $m['id'];
+        $balik = '/kelola/modul/' . $m['id'] . '#m1';
         $f = $_FILES['berkas'] ?? null;
         if (!$f || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
             flash('galat', 'Unggahan gagal. Pastikan ukuran PDF tidak melebihi batas server (maks. 25 MB).');
@@ -224,7 +224,7 @@ final class KontenController extends Kontroler
             @unlink($dir . '/' . basename($lama));
         }
         Modul::setDokumen((int) $m['id'], $j, $baru);
-        flash('sukses', $nama . ' Modul ' . $m['nomor'] . ' diunggah.');
+        flash('sukses', $nama . ' Modul ' . $m['nomor'] . ' diunggah');
         Respon::alihkan($balik);
     }
 
@@ -238,8 +238,8 @@ final class KontenController extends Kontroler
         }
         Modul::setDokumen((int) $m['id'], $j, null);
         $sisa = Modul::dokumen(Modul::byId((int) $m['id']), $j);
-        flash('sukses', 'Unggahan dihapus. ' . ($sisa['sumber'] === 'bawaan' ? 'Sekarang memakai ' . mb_strtolower(Modul::DOKUMEN[$j]['nama']) . ' bawaan.' : 'Modul ini belum punya ' . mb_strtolower(Modul::DOKUMEN[$j]['nama']) . '.'));
-        Respon::alihkan('/kelola/modul/' . $m['id']);
+        flash('sukses', $sisa['sumber'] === 'bawaan' ? 'Unggahan dihapus, kembali memakai berkas bawaan' : 'Unggahan dihapus');
+        Respon::alihkan('/kelola/modul/' . $m['id'] . '#m1');
     }
 
     // ---------- simulasi ----------
@@ -251,15 +251,22 @@ final class KontenController extends Kontroler
         foreach (glob(ROOT . '/public/games/*', GLOB_ONLYDIR) ?: [] as $d) {
             if (is_file($d . '/index.html')) {
                 $nama = basename($d);
-                $hasil[] = ['folder' => $nama, 'dipakai' => DB::semua('SELECT nomor, judul FROM modul WHERE game_folder = ? ORDER BY nomor', [$nama]), 'diubah' => date('Y-m-d H:i', (int) filemtime($d . '/index.html'))];
+                $hasil[] = ['folder' => $nama, 'dipakai' => DB::semua('SELECT id, nomor, judul FROM modul WHERE game_folder = ? ORDER BY nomor', [$nama]), 'diubah' => date('Y-m-d H:i', (int) filemtime($d . '/index.html'))];
             }
         }
+        usort($hasil, fn($a, $b) => strnatcmp($a['folder'], $b['folder']));
         return $hasil;
     }
 
     public function simulasi(array $p): void
     {
         $this->tampil('kelola/simulasi', ['daftar' => self::daftarSimulasi(), 'admin' => Auth::pengguna()['peran'] === 'admin']);
+    }
+
+    /** Simulasi yang dipakai satu modul. */
+    public function simulasiModul(array $p): void
+    {
+        $this->tampil('kelola/simulasi-modul', ['m' => $this->modul($p), 'daftar' => array_column(self::daftarSimulasi(), 'folder')]);
     }
 
     public function unggahSimulasi(array $p): void
@@ -349,7 +356,7 @@ final class KontenController extends Kontroler
             flash('galat', 'Folder simulasi tidak bisa dipasang di server (izin tulis public/games).');
             Respon::alihkan($balik);
         }
-        flash('sukses', 'Simulasi ' . $folder . ' terpasang. Pilih folder ini di halaman Edit modul.');
+        flash('sukses', 'Simulasi ' . $folder . ' terpasang');
         Respon::alihkan($balik);
     }
 
@@ -363,7 +370,7 @@ final class KontenController extends Kontroler
             flash('galat', 'Simulasi ' . $folder . ' masih dipakai modul. Lepaskan dulu dari modulnya.');
         } else {
             self::hapusFolder(ROOT . '/public/games/' . $folder);
-            flash('sukses', 'Simulasi ' . $folder . ' dihapus.');
+            flash('sukses', 'Simulasi ' . $folder . ' dihapus');
         }
         Respon::alihkan('/kelola/simulasi');
     }

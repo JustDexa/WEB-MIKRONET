@@ -2,7 +2,7 @@
 // Kelola pretest dan post-test (guru dan admin): pengaturan, bank soal, impor massal, dan hasil kelas.
 final class KelolaKuisController extends Kontroler
 {
-    private const PESAN_KUNCI = 'Soal ini dipakai kuis yang sudah dikerjakan siswa, jadi dikunci supaya nilai tetap adil. Reset dulu percobaan siswa di halaman Hasil bila memang perlu mengubahnya.';
+    private const PESAN_KUNCI = 'Soal ini dipakai kuis yang sudah dikerjakan siswa, jadi dikunci supaya nilai tetap adil.';
 
     /** Isian formulir yang gagal disimpan tadi (sekali pakai), lalu dibersihkan agar tidak muncul di formulir lain. */
     private function isianLama(): array
@@ -53,18 +53,21 @@ final class KelolaKuisController extends Kontroler
         if (!$k) {
             Respon::galat(404, 'Kuis tidak ditemukan.');
         }
-        $status = $this->teks('status', 10);
-        $durasi = (int) ($_POST['durasi'] ?? 0);
+        // Isian yang tidak ikut dikirim tidak berubah, jadi sakelar dan durasi bisa disimpan sendiri-sendiri.
+        $status = isset($_POST['status']) ? $this->teks('status', 10) : $k['status'];
+        $durasi = (int) ($_POST['durasi'] ?? $k['durasi_menit']);
+        $acak = isset($_POST['acak']) ? !empty($_POST['acak']) : (bool) $k['acak'];
         if (!in_array($status, ['draf', 'dibuka', 'ditutup'], true) || $durasi < 5 || $durasi > 180) {
-            flash('galat', 'Status tidak dikenal, atau durasi di luar 5 sampai 180 menit.');
+            flash('galat', 'Durasi harus 5 sampai 180 menit.');
             Respon::alihkan('/kelola/kuis');
         }
         if ($status === 'dibuka' && Kuis::jumlahSoal($k['jenis']) < 1) {
-            flash('galat', 'Belum ada soal untuk kuis ini. Tambah soal dulu sebelum dibuka.');
+            flash('galat', 'Belum ada soal. Tambah soal dulu sebelum dibuka.');
             Respon::alihkan('/kelola/kuis');
         }
-        Kuis::atur((int) $k['id'], $status, $durasi, !empty($_POST['acak']));
-        flash('sukses', $k['judul'] . ' disimpan. Status: ' . $status . '.');
+        Kuis::atur((int) $k['id'], $status, $durasi, $acak);
+        $nama = $k['jenis'] === 'pretest' ? 'Pretest' : 'Post-test';
+        flash('sukses', $nama . ($status !== $k['status'] ? ($status === 'dibuka' ? ' dibuka' : ' ditutup') : ' tersimpan'));
         Respon::alihkan('/kelola/kuis');
     }
 
@@ -99,7 +102,7 @@ final class KelolaKuisController extends Kontroler
             Respon::alihkan('/kelola/kuis/soal/baru');
         }
         Kuis::tambahSoal($d);
-        flash('sukses', 'Soal ditambahkan.');
+        flash('sukses', 'Soal ditambahkan');
         Respon::alihkan('/kelola/kuis#bank-soal');
     }
 
@@ -127,7 +130,7 @@ final class KelolaKuisController extends Kontroler
             Respon::alihkan($tujuan);
         }
         Kuis::ubahSoal((int) $s['id'], $d);
-        flash('sukses', 'Soal disimpan.');
+        flash('sukses', 'Soal tersimpan');
         Respon::alihkan('/kelola/kuis#bank-soal');
     }
 
@@ -139,14 +142,14 @@ final class KelolaKuisController extends Kontroler
             Respon::alihkan('/kelola/kuis/soal/' . $s['id']);
         }
         Kuis::hapusSoal((int) $s['id']);
-        flash('sukses', 'Soal dihapus.');
+        flash('sukses', 'Soal dihapus');
         Respon::alihkan('/kelola/kuis#bank-soal');
     }
 
     public function hapusContoh(array $p): void
     {
         $n = Kuis::hapusContoh();
-        flash($n > 0 ? 'sukses' : 'info', $n > 0 ? "$n soal contoh dihapus." : 'Tidak ada soal contoh yang bisa dihapus (soal yang dikunci tetap ada).');
+        flash($n > 0 ? 'sukses' : 'info', $n > 0 ? "$n soal contoh dihapus" : 'Tidak ada soal contoh yang bisa dihapus (soal yang dikunci tetap ada).');
         Respon::alihkan('/kelola/kuis#bank-soal');
     }
 
@@ -178,20 +181,20 @@ final class KelolaKuisController extends Kontroler
                 Kuis::tambahSoal($d);
             }
         });
-        flash('sukses', count($soal) . ' soal diimpor.');
+        flash('sukses', count($soal) . ' soal diimpor');
         Respon::alihkan('/kelola/kuis#bank-soal');
     }
 
     // ---------- Hasil ----------
     private function pilihKelas(): array
     {
+        // Kelas yang terakhir dipilih di halaman guru ikut dipakai di sini.
         $daftar = $this->kelasSaya();
-        $id = (int) ($_GET['k'] ?? $_POST['k'] ?? ($daftar[0]['id'] ?? 0));
-        $pilih = null;
-        foreach ($daftar as $k) {
-            if ((int) $k['id'] === $id) {
-                $pilih = $k;
-            }
+        $id = (int) ($_GET['k'] ?? $_POST['k'] ?? $_SESSION['guru_k'] ?? 0);
+        $cocok = array_values(array_filter($daftar, fn($k) => (int) $k['id'] === $id));
+        $pilih = $cocok[0] ?? (isset($_GET['k']) ? null : ($daftar[0] ?? null));
+        if ($pilih) {
+            $_SESSION['guru_k'] = (int) $pilih['id'];
         }
         return [$daftar, $pilih];
     }
@@ -233,7 +236,7 @@ final class KelolaKuisController extends Kontroler
             Respon::galat(404, 'Percobaan tidak ditemukan.');
         }
         Kuis::hapusPercobaan((int) $per['id']);
-        flash('sukses', 'Percobaan direset. Siswa itu bisa mengerjakan kuis dari awal.');
+        flash('sukses', 'Siswa bisa mengerjakan dari awal');
         Respon::alihkan('/kelola/kuis/hasil?k=' . (int) ($_POST['k'] ?? 0));
     }
 }

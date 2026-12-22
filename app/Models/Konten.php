@@ -9,9 +9,9 @@ final class Konten
         'lkpd' => ['berkas' => 'lkpd', 'nama' => 'Pengumpulan', 'ket' => 'Isian hasil praktik kelompok, unggah berkas, dan rubrik penilaian'],
         'lembar' => ['berkas' => 'lembar', 'nama' => 'LKPD', 'ket' => 'Soal pilihan ganda (dinilai otomatis) dan uraian (dinilai guru)'],
         'refleksi' => ['berkas' => 'refleksi', 'nama' => 'Refleksi', 'ket' => 'Pertanyaan refleksi khusus modul (pertanyaan umum selalu ada)'],
-        'remidi' => ['berkas' => 'remidi', 'nama' => 'Soal remidi', 'ket' => 'Soal perbaikan untuk siswa yang belum tuntas'],
-        'pengayaan' => ['berkas' => 'pengayaan', 'nama' => 'Soal pengayaan', 'ket' => 'Soal tantangan untuk siswa yang sudah tuntas'],
-        'diagnostik' => ['berkas' => 'diagnostik', 'nama' => 'Kuis diagnostik', 'ket' => 'Lima soal pilihan ganda di awal pertemuan untuk memetakan kesiapan siswa'],
+        'remidi' => ['berkas' => 'remidi', 'nama' => 'Remidi', 'ket' => 'Soal perbaikan untuk siswa yang belum tuntas'],
+        'pengayaan' => ['berkas' => 'pengayaan', 'nama' => 'Pengayaan', 'ket' => 'Soal tantangan untuk siswa yang sudah tuntas'],
+        'diagnostik' => ['berkas' => 'diagnostik', 'nama' => 'Kuis awal', 'ket' => 'Lima soal pilihan ganda di awal pertemuan untuk memetakan kesiapan siswa'],
     ];
 
     private static array $cache = [];
@@ -31,6 +31,18 @@ final class Konten
         $f = ROOT . '/database/content/' . self::JENIS[$jenis]['berkas'] . '-p' . $nomor . '.json';
         $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
         return self::$cache[$k] = is_array($d) ? $d : null;
+    }
+
+    /** Banyaknya isi dalam beberapa kata, misalnya "18 langkah" atau "13 soal". */
+    public static function jumlah(string $jenis, array $d): string
+    {
+        $butir = fn(string $luar, string $dalam): int => array_sum(array_map(fn($x) => count($x[$dalam] ?? []), $d[$luar] ?? []));
+        return match ($jenis) {
+            'praktikum' => $butir('tahap', 'langkah') . ' langkah',
+            'lkpd' => $butir('bagian', 'butir') . ' isian',
+            'refleksi' => count($d['pertanyaan'] ?? []) . ' pertanyaan',
+            default => count($d['pg'] ?? []) + count($d['uraian'] ?? []) . ' soal',
+        };
     }
 
     /** Asal isi: 'db' (diedit guru), 'berkas' (bawaan), atau null (belum ada). Beserta siapa/kapan mengubah. */
