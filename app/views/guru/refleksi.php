@@ -1,24 +1,22 @@
-<?php meta('judul', 'Refleksi siswa');
-$sudah = array_values(array_filter($baris, fn($r) => $r['refleksi'] !== null));
-$belum = array_values(array_filter($baris, fn($r) => $r['refleksi'] === null));
-$rata = $sudah ? round(array_sum(array_map(fn($r) => (int) ($r['refleksi']['paham'] ?? 0), $sudah)) / count($sudah), 1) : 0; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => 'Refleksi siswa', 'sub' => 'Apa yang sudah dipahami siswa, apa yang masih membingungkan, dan pertanyaan mereka untukmu.', 'naik' => true]) ?>
-<div class="isi isi--naik">
-  <section class="card" style="margin-bottom:22px"><?= View::bagian('partials/pemilih-guru', ['aksi' => '/guru/refleksi', 'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m]) ?></section>
-  <?php if ($kelas && $m): ?>
-    <div class="statistik statistik--3">
-      <div class="stat"><span class="ikon-kotak ikon-kotak--hijau"><?= icon('check', 24) ?></span><div><b><?= count($sudah) ?><small style="display:inline;font-size:16px">/<?= count($baris) ?></small></b><small>siswa sudah mengisi</small></div></div>
-      <div class="stat"><span class="ikon-kotak"><?= icon('star', 24) ?></span><div><b><?= $sudah ? str_replace('.', ',', (string) $rata) : '–' ?><small style="display:inline;font-size:16px">/5</small></b><small>rata-rata tingkat paham</small></div></div>
-      <div class="stat"><span class="ikon-kotak ikon-kotak--kuning"><?= icon('chat', 24) ?></span><div><b><?= count(array_filter($sudah, fn($r) => trim((string) ($r['refleksi']['tanya'] ?? '')) !== '')) ?></b><small>pertanyaan untukmu</small></div></div>
-    </div>
-    <?php foreach ($sudah as $r): $rf = $r['refleksi']; ?>
-      <details class="card refleksi-kartu" data-muncul>
-        <summary><span><b><?= e($r['siswa']['nama']) ?></b> <span class="mini mono"><?= e($r['siswa']['nis']) ?></span></span>
-          <span class="refleksi-ringkas"><span class="persen-pil">Paham <?= (int) ($rf['paham'] ?? 0) ?>/5</span><?= trim((string) ($rf['tanya'] ?? '')) !== '' ? ' <span class="lencana lencana--warn">Ada pertanyaan</span>' : '' ?></span></summary>
-        <div class="lkpd-bagian"><?= View::bagian('partials/refleksi-jawaban', ['refleksi' => $rf, 'tujuan' => $tujuan, 'khusus' => $khusus]) ?></div>
-      </details>
-    <?php endforeach; ?>
-    <?php if ($belum): ?><section class="card"><h2>Belum mengisi (<?= count($belum) ?>)</h2><p class="mini" style="margin:0"><?= e(implode(', ', array_map(fn($r) => $r['siswa']['nama'], $belum))) ?></p></section><?php endif; ?>
-    <?php if (!$baris): ?><section class="card"><p style="margin:0">Belum ada siswa di kelas ini.</p></section><?php endif; ?>
-  <?php endif; ?>
+<?php meta('judul', 'Refleksi siswa'); ?>
+<?= View::bagian('partials/analisis', ['bagian' => 'refleksi', 'daftar' => $daftar, 'kelas' => $kelas, 'modul' => $modul, 'm' => $m]) ?>
+<?php if ($kelas && $m):
+$isi = array_values(array_filter($baris, fn($r) => $r['refleksi'] !== null));
+$tanya = array_values(array_filter($isi, fn($r) => Ringkas::bertanya($r['refleksi'])));
+usort($tanya, fn($x, $y) => (empty($x['refleksi']['jawab']) ? 0 : 1) <=> (empty($y['refleksi']['jawab']) ? 0 : 1));
+$belumJawab = count(array_filter($tanya, fn($r) => empty($r['refleksi']['jawab'])));
+$pendek = [1 => 'Belum', 2 => 'Sedikit', 3 => 'Lumayan', 4 => 'Paham', 5 => 'Bisa ajari'];
+$warna = [1 => 'merah', 2 => 'kuning', 3 => 'abu', 4 => '', 5 => 'hijau'];
+$sebar = array_fill_keys(array_keys($pendek), 0);
+foreach ($isi as $r) { $p = (int) ($r['refleksi']['paham'] ?? 0); if (isset($sebar[$p])) { $sebar[$p]++; } }
+$maks = max(1, ...array_values($sebar)); ?>
+<div class="dua">
+  <section class="kartu"><header><h2><?= $belumJawab ? $belumJawab . ' pertanyaan untukmu' : 'Pertanyaan untukmu' ?></h2></header>
+    <?php if (!$tanya): ?><?= sepi('chat', 'Tidak ada pertanyaan', 'sepi--besar') ?><?php else: ?><ul class="tanya" data-hal="5">
+      <?php foreach ($tanya as $r): $s = $r['siswa']; $j = $r['refleksi']['jawab'] ?? null; ?><li><?= muka($s['nama'], 'muka--tanya') ?><div><b><?= e($s['nama']) ?></b><p><?= nl2br(e((string) $r['refleksi']['tanya'])) ?></p>
+        <?php if ($j): ?><p class="jawabanku"><?= nl2br(e((string) $j['isi'])) ?></p><?php else: ?><form method="post" action="<?= e(url('/guru/refleksi/jawab')) ?>"><?= csrf_field() ?><input type="hidden" name="siswa_id" value="<?= (int) $s['id'] ?>"><input type="hidden" name="modul_id" value="<?= (int) $m['id'] ?>"><input name="isi" maxlength="1000" aria-label="Jawab <?= e($s['nama']) ?>" placeholder="Jawab" required autocomplete="off"><button class="tb" aria-label="Kirim jawaban"><?= icon('arrow', 18) ?></button></form><?php endif; ?></div></li><?php endforeach; ?></ul><?php endif; ?></section>
+  <section class="kartu"><header><h2>Tingkat paham<?= info('tingkat-paham') ?></h2></header><ul class="sebar"><?php foreach ($pendek as $p => $t): ?><li style="--t:<?= round($sebar[$p] / $maks, 3) ?>" class="sebar-<?= $p ?>"><b><?= $sebar[$p] ?></b><i></i><small><?= e($t) ?></small></li><?php endforeach; ?></ul><p class="sebar-kaki"><?= count($isi) ?> dari <?= count($baris) ?> siswa mengisi</p></section>
 </div>
+<section class="kartu"><header><h2>Semua refleksi</h2></header><?php if (!$isi): ?><?= sepi('edit', 'Belum ada yang mengisi', 'sepi--besar') ?><?php else: ?><ul class="cermin" data-hal="10">
+  <?php foreach ($isi as $r): $p = (int) ($r['refleksi']['paham'] ?? 0); ?><li><details name="cermin"><summary><?= muka($r['siswa']['nama']) ?><b><?= e($r['siswa']['nama']) ?></b><?= Ringkas::bertanya($r['refleksi']) ? chip('Bertanya', 'kuning') : '' ?><?= isset($pendek[$p]) ? chip($pendek[$p], $warna[$p]) : '' ?><?= icon('arrow', 17) ?></summary><?= View::bagian('partials/refleksi-jawaban', ['refleksi' => $r['refleksi'], 'tujuan' => $tujuan, 'khusus' => $khusus]) ?></details></li><?php endforeach; ?></ul><?php endif; ?></section>
+<?php endif; ?>

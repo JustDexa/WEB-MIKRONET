@@ -1,47 +1,32 @@
-<?php meta('judul', 'Hasil kuis');
-$f = fn($v) => $v === null ? '–' : number_format((float) $v, 0);
-$g = fn($v) => $v === null ? '–' : number_format((float) $v, 2, ',', ''); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin · Kuis', 'judul' => 'Hasil pretest dan post-test', 'sub' => 'Bandingkan skor sebelum dan sesudah belajar. N-gain menunjukkan seberapa banyak ruang untuk naik yang benar-benar terisi.', 'naik' => true]) ?>
-<div class="isi isi--naik">
-  <?php if (in_array($pengguna['peran'], ['guru', 'admin'], true)): ?><nav class="tab tab--atas" aria-label="Jenis nilai"><a href="<?= e(url('/guru/penilaian' . ($pilih ? '?k=' . $pilih['id'] : ''))) ?>">Praktikum &amp; LKPD</a><a href="<?= e(url('/kelola/kuis/hasil' . ($pilih ? '?k=' . $pilih['id'] : ''))) ?>" aria-current="page">Pretest &amp; post-test</a></nav><?php endif; ?>
-  <section class="card" style="margin-bottom:22px">
-    <form class="penyaring" method="get" action="<?= e(url('/kelola/kuis/hasil')) ?>">
-      <div><label class="label" for="k">Kelas</label><select class="input" id="k" name="k" onchange="this.form.submit()"><?php foreach ($daftar as $k): ?><option value="<?= (int) $k['id'] ?>" <?= $pilih && (int) $k['id'] === (int) $pilih['id'] ? 'selected' : '' ?>><?= e($k['nama']) ?></option><?php endforeach; ?></select></div>
-      <noscript><button class="btn btn--utama" type="submit">Tampilkan</button></noscript>
-      <?php if ($pilih): ?><a class="btn btn--garis" href="<?= e(url('/kelola/kuis/hasil.csv?k=' . (int) $pilih['id'])) ?>">Unduh CSV</a><?php endif; ?>
-    </form>
-  </section>
-  <?php if (!$pilih): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas dulu di menu Kelas, lalu bagikan kodenya ke siswa.</p></section><?php else: ?>
-  <div class="statistik">
-    <div class="stat" data-muncul><span class="ikon-kotak"><?= icon('edit', 24) ?></span><div><b><?= $f($rekap['rata_pre']) ?></b><small>rata-rata pretest (<?= (int) $rekap['n_pre'] ?> siswa)</small></div></div>
-    <div class="stat" data-muncul><span class="ikon-kotak ikon-kotak--kuning"><?= icon('edit', 24) ?></span><div><b><?= $f($rekap['rata_post']) ?></b><small>rata-rata post-test (<?= (int) $rekap['n_post'] ?> siswa)</small></div></div>
-    <div class="stat" data-muncul><span class="ikon-kotak ikon-kotak--hijau"><?= icon('award', 24) ?></span><div><b><?= $g($rekap['rata_ngain']) ?></b><small>rata-rata N-gain · <?= e(Kuis::kategoriNgain($rekap['rata_ngain'])) ?> (<?= (int) $rekap['n_ngain'] ?> siswa)</small></div></div>
-  </div>
-
-  <?php if ($rekap['per_modul']): ?>
-  <section class="card" style="margin-bottom:22px" data-muncul aria-labelledby="jd-modul"><h2 id="jd-modul">Ketuntasan per modul (persen benar)</h2>
-    <p class="per-legenda"><span><i></i>Pretest</span><span><i class="k"></i>Post-test</span></p>
-    <ul class="per-modul per-modul--dua">
-      <?php foreach ($rekap['per_modul'] as $m => $x): ?>
-        <li><span><?= e(label_modul((int) $m)) ?></span>
-          <div class="pasang" aria-hidden="true"><div class="bar"><i style="width:<?= (int) round($x['pre'] ?? 0) ?>%"></i></div><div class="bar bar--kuning"><i style="width:<?= (int) round($x['post'] ?? 0) ?>%"></i></div></div>
-          <span class="mono mini">Pre <?= $f($x['pre']) ?> · Post <?= $f($x['post']) ?></span></li>
-      <?php endforeach; ?>
-    </ul></section>
-  <?php endif; ?>
-
-  <div class="tabel-bungkus" data-muncul><table class="tabel tabel--tumpuk"><thead><tr><th scope="col">Siswa</th><th scope="col">Pretest</th><th scope="col">Post-test</th><th scope="col">N-gain</th><th scope="col"><span class="sr">Aksi</span></th></tr></thead><tbody>
-    <?php foreach ($rekap['baris'] as $b): ?>
-      <tr><td class="utama-sel"><b><?= e($b['nama']) ?></b><br><span class="mini mono"><?= e($b['nis']) ?></span></td>
-        <td data-label="Pretest"><?= $b['pre'] !== null ? '<span class="nilai-angka">' . (int) $b['pre'] . '</span>' : ($b['pre_id'] ? lencana('berjalan') : '<span class="mini">Belum</span>') ?></td>
-        <td data-label="Post-test"><?= $b['post'] !== null ? '<span class="nilai-angka">' . (int) $b['post'] . '</span>' : ($b['post_id'] ? lencana('berjalan') : '<span class="mini">Belum</span>') ?></td>
-        <td data-label="N-gain"><?= $b['ngain'] !== null ? '<span class="mono">' . $g($b['ngain']) . '</span> <span class="mini">' . e(Kuis::kategoriNgain($b['ngain'])) . '</span>' : '<span class="mini">–</span>' ?></td>
-        <td class="aksi-sel"><?php foreach (['pre' => 'pretest', 'post' => 'post-test'] as $sisi => $nama): if ($b[$sisi . '_id']): ?>
-          <form method="post" action="<?= e(url('/kelola/kuis/percobaan/' . $b[$sisi . '_id'] . '/reset')) ?>" data-konfirmasi="Reset <?= e($nama) ?> milik <?= e($b['nama']) ?>? Jawaban dan skornya dihapus, lalu ia bisa mengerjakan dari awal." data-ya="Reset"><?= csrf_field() ?><input type="hidden" name="k" value="<?= (int) $pilih['id'] ?>"><button class="btn btn--garis btn--kecil" type="submit">Reset <?= e($nama) ?><span class="sr"> <?= e($b['nama']) ?></span></button></form>
-        <?php endif; endforeach; ?></td></tr>
-    <?php endforeach; ?>
-    <?php if (!$rekap['baris']): ?><tr><td colspan="5" class="kosong">Belum ada siswa di kelas ini.</td></tr><?php endif; ?>
-  </tbody></table></div>
-  <p class="hint">N-gain = (post − pre) / (100 − pre). Kategori: Tinggi ≥ 0,70 · Sedang 0,30 sampai 0,69 · Rendah &lt; 0,30. Siswa yang pretest-nya 100 tidak dihitung karena tidak ada ruang naik.</p>
-  <?php endif; ?>
+<?php meta('judul', 'Pretest dan post-test');
+$f = fn($v): string => $v === null ? 'Belum' : number_format((float) $v, 0);
+$g = fn($v): string => number_format((float) $v, 2, ',', ''); ?>
+<?= View::bagian('partials/analisis', ['bagian' => 'pretest', 'daftar' => $daftar, 'kelas' => $pilih]) ?>
+<?php if ($pilih):
+$baris = $rekap['baris'];
+usort($baris, fn($x, $y) => ($x['pre'] ?? 101) <=> ($y['pre'] ?? 101) ?: strcmp($x['nama'], $y['nama']));
+$adaPost = $rekap['rata_post'] !== null;
+$nama = ['pre' => 'pretest', 'post' => 'post-test'];
+// Skor beserta tombol untuk memberi kesempatan mengulang tes itu.
+$sel = function (array $b, string $s) use ($nama, $pilih): string {
+    if (!$b[$s . '_id']) {
+        return '–';
+    }
+    return '<span class="skor-ulang"><form method="post" action="' . e(url('/kelola/kuis/percobaan/' . $b[$s . '_id'] . '/reset')) . '" data-konfirmasi="' . e('Beri ' . $b['nama'] . ' kesempatan mengulang ' . $nama[$s] . '? Jawaban dan nilainya dihapus.') . '" data-ya="Beri kesempatan">'
+        . csrf_field() . '<input type="hidden" name="k" value="' . (int) $pilih['id'] . '"><button class="ikon-tb" aria-label="' . e('Beri ' . $b['nama'] . ' kesempatan ulang ' . $nama[$s]) . '" title="Beri kesempatan ulang">' . icon('balas', 16) . '</button></form>'
+        . ($b[$s] !== null ? '<strong>' . (int) $b[$s] . '</strong>' : '<i>berjalan</i>') . '</span>';
+}; ?>
+<?= kartu_angka([
+    ['Pretest', $f($rekap['rata_pre']), 'clip', ukur((float) $rekap['rata_pre']), $rekap['rata_pre'] === null ? 'pucat' : ''],
+    ['Post-test', $f($rekap['rata_post']), $adaPost ? 'check' : 'lock', ukur((float) $rekap['rata_post']), $adaPost ? '' : 'pucat'],
+    ['N-gain' . info('ngain'), $rekap['rata_ngain'] === null ? 'Belum' : $g($rekap['rata_ngain']), 'chart', $rekap['rata_ngain'] === null ? ukur(0) : '<em>' . e(Kuis::kategoriNgain($rekap['rata_ngain'])) . '</em>', $rekap['rata_ngain'] === null ? 'pucat' : ''],
+]) ?>
+<div class="dua">
+  <section class="kartu kartu--tabel"><?php if (!$baris): ?><?= sepi('users', 'Belum ada siswa di kelas ini', 'sepi--besar') ?><?php else: ?><table class="tabel tabel--kuis"><thead><tr><th scope="col">Nama</th><th scope="col">Pretest</th><th scope="col">Post-test</th><th scope="col">N-gain</th></tr></thead><tbody data-hal="10">
+    <?php foreach ($baris as $b): ?><tr><td><span><?= muka($b['nama']) ?><b><?= e($b['nama']) ?></b></span></td><td><?= $sel($b, 'pre') ?></td><td><?= $sel($b, 'post') ?></td><td<?= $b['ngain'] !== null ? ' title="' . e(Kuis::kategoriNgain($b['ngain'])) . '"' : '' ?>><?= $b['ngain'] !== null ? $g($b['ngain']) : '–' ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?></section>
+  <section class="kartu"><header><h2>Benar per modul<?= info('pretest-modul') ?></h2><a class="tb tb--garis" href="<?= e(url('/kelola/kuis/hasil.csv?k=' . (int) $pilih['id'])) ?>" aria-label="Unduh CSV" download><?= icon('down', 18) ?>CSV</a></header>
+    <?php if (!$rekap['per_modul']): ?><?= sepi('clip', 'Belum ada yang mengerjakan', 'sepi--besar') ?><?php else: ?>
+    <?php if ($adaPost): ?><p class="per-legenda"><span>Pretest</span><span>Post-test</span></p><?php endif; ?>
+    <ul class="skor skor--rapat"><?php foreach ($rekap['per_modul'] as $no => $x): ?><li><span><b><?= $no ? 'Modul ' . (int) $no : 'Umum' ?></b></span><strong><?= $x['pre'] === null ? '–' : round($x['pre']) . '%' ?><?= $adaPost && $x['post'] !== null ? ' <small>ke</small> ' . round($x['post']) . '%' : '' ?></strong><?php if ($adaPost): ?><?= batang_capaian((float) $x['pre'], 'pucat') ?><?= batang_capaian((float) $x['post'], 'biru') ?><?php else: ?><?= batang_capaian((float) $x['pre']) ?><?php endif; ?></li><?php endforeach; ?></ul><?php endif; ?></section>
 </div>
+<?php endif; ?>
