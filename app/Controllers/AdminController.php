@@ -5,14 +5,9 @@ final class AdminController extends Kontroler
     public function ringkasan(array $p): void
     {
         $this->tampil('admin/ringkasan', [
-            'jumlah' => [
-                'siswa' => Pengguna::hitung('siswa'), 'guru' => Pengguna::hitung('guru'),
-                'kelas' => (int) DB::nilai('SELECT COUNT(*) FROM kelas'),
-                'lkpd' => (int) DB::nilai("SELECT COUNT(*) FROM lkpd_pengumpulan WHERE status = 'dikumpulkan'"),
-            ],
+            'jumlah' => ['siswa' => Pengguna::hitung('siswa'), 'guru' => Pengguna::hitung('guru')],
             'modul' => Modul::semua(),
-            'terbaru' => DB::semua("SELECT u.nama, u.peran, u.dibuat_pada FROM users u ORDER BY u.id DESC LIMIT 6"),
-        ]);
+        ] + $this->dataKelas());
     }
 
     public function pengguna(array $p): void
@@ -22,22 +17,41 @@ final class AdminController extends Kontroler
         $this->tampil('admin/pengguna', ['daftar' => Pengguna::daftar($peran, $cari), 'peran' => $peran, 'cari' => $cari]);
     }
 
+    /** Satu akun: ubah data, aktif atau nonaktif, dan reset password. */
+    public function akun(array $p): void
+    {
+        $u = Pengguna::byId($this->id($p));
+        if (!$u) {
+            Respon::galat(404, 'Akun tidak ditemukan.');
+        }
+        $kelas = $u['peran'] === 'siswa' ? array_filter([Kelas::dariSiswa((int) $u['id'])]) : ($u['peran'] === 'guru' ? Kelas::milikGuru((int) $u['id']) : []);
+        $this->tampil('admin/akun', ['u' => $u, 'kelas' => array_column($kelas, 'nama')]);
+    }
+
+    public function formGuru(array $p): void
+    {
+        $this->tampil('admin/guru-baru');
+        hapus_lama();
+    }
+
     public function tambahGuru(array $p): void
     {
         $nama = $this->teks('nama', 100);
         $email = strtolower($this->teks('email', 190));
         if (mb_strlen($nama) < 3 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            flash('galat', 'Isi nama (min. 3 huruf) dan email yang valid.');
-            Respon::alihkan('/admin/pengguna');
+            simpan_lama($_POST);
+            flash('galat', 'Isi nama (minimal 3 huruf) dan email yang benar.');
+            Respon::alihkan('/admin/guru/baru');
         }
         if (Pengguna::emailAda($email)) {
+            simpan_lama($_POST);
             flash('galat', 'Email itu sudah terdaftar.');
-            Respon::alihkan('/admin/pengguna');
+            Respon::alihkan('/admin/guru/baru');
         }
         $sandi = sandi_acak(10);
-        Pengguna::buatGuru($nama, $email, $sandi);
-        flash('sukses', "Akun guru dibuat.\nEmail: $email\nPassword sementara: $sandi\n(Catat sekarang, karena tidak akan ditampilkan lagi. Guru wajib menggantinya saat pertama masuk.)");
-        Respon::alihkan('/admin/pengguna');
+        $id = Pengguna::buatGuru($nama, $email, $sandi);
+        flash('sukses', "Akun guru dibuat.\nEmail: $email\nPassword sementara: $sandi\nCatat sekarang, password ini hanya tampil sekali.");
+        Respon::alihkan('/admin/pengguna/' . $id);
     }
 
     public function resetSandi(array $p): void
@@ -49,32 +63,31 @@ final class AdminController extends Kontroler
         $sandi = sandi_acak(10);
         Pengguna::setSandi((int) $u['id'], $sandi, true);
         Token::hapusMilik((int) $u['id']);
-        flash('sukses', "Password {$u['nama']} direset.\nPassword sementara: $sandi\n(Catat sekarang, karena tidak akan ditampilkan lagi.)");
-        Respon::alihkan('/admin/pengguna');
+        flash('sukses', "Password {$u['nama']} direset.\nPassword sementara: $sandi\nCatat sekarang, password ini hanya tampil sekali.");
+        Respon::alihkan('/admin/pengguna/' . $u['id']);
     }
 
-    /** Ubah nama dan NIS/nomor absen siswa. NIS cukup unik di dalam kelasnya. */
-    public function ubahSiswa(array $p): void
+    /** Ubah nama, dan NIS/nomor absen untuk siswa. NIS cukup unik di dalam kelasnya. */
+    public function ubahData(array $p): void
     {
         $u = Pengguna::byId($this->id($p));
-        if (!$u || $u['peran'] !== 'siswa') {
+        if (!$u) {
             Respon::galat(404);
         }
         $nama = preg_replace('/\s+/', ' ', $this->teks('nama', 100));
-        $nis = $this->teks('nis', 30);
-        $kembali = '/admin/pengguna?peran=siswa&q=' . rawurlencode((string) ($_POST['q'] ?? ''));
-        $kelas = Kelas::dariSiswa((int) $u['id']);
+        $nis = $u['peran'] === 'siswa' ? $this->teks('nis', 30) : null;
+        $kelas = $nis !== null ? Kelas::dariSiswa((int) $u['id']) : null;
         if (mb_strlen($nama) < 3) {
             flash('galat', 'Nama minimal 3 huruf.');
-        } elseif (!Pengguna::nisValid($nis)) {
+        } elseif ($nis !== null && !Pengguna::nisValid($nis)) {
             flash('galat', 'NIS/nomor absen harus huruf/angka, maksimal 30 karakter.');
         } elseif ($kelas && Kelas::nisDipakai((int) $kelas['id'], $nis, (int) $u['id'])) {
             flash('galat', 'NIS ' . $nis . ' sudah dipakai siswa lain di ' . $kelas['nama'] . '.');
         } else {
-            Pengguna::ubahDataSiswa((int) $u['id'], $nama, $nis);
-            flash('sukses', 'Data ' . $nama . ' disimpan (NIS ' . $nis . ').');
+            Pengguna::ubahData((int) $u['id'], $nama, $nis);
+            flash('sukses', 'Data ' . $nama . ' disimpan');
         }
-        Respon::alihkan($kembali);
+        Respon::alihkan('/admin/pengguna/' . $u['id']);
     }
 
     public function ubahAktif(array $p): void
@@ -85,12 +98,12 @@ final class AdminController extends Kontroler
         }
         if ((int) $u['id'] === Auth::id()) {
             flash('galat', 'Kamu tidak bisa menonaktifkan akunmu sendiri.');
-            Respon::alihkan('/admin/pengguna');
+            Respon::alihkan('/admin/pengguna/' . $u['id']);
         }
         $aktif = (int) $u['aktif'] !== 1;
         Pengguna::setAktif((int) $u['id'], $aktif);
-        flash('sukses', $u['nama'] . ($aktif ? ' diaktifkan.' : ' dinonaktifkan.'));
-        Respon::alihkan('/admin/pengguna');
+        flash('sukses', $u['nama'] . ($aktif ? ' diaktifkan' : ' dinonaktifkan'));
+        Respon::alihkan('/admin/pengguna/' . $u['id']);
     }
 
     public function tambahModul(array $p): void
@@ -98,10 +111,10 @@ final class AdminController extends Kontroler
         $judul = $this->teks('judul', 200);
         if (mb_strlen($judul) < 3) {
             flash('galat', 'Judul modul minimal 3 huruf.');
-            Respon::alihkan('/kelola/modul');
+            Respon::alihkan('/kelola/modul/baru');
         }
         $id = Modul::tambah($judul);
-        flash('sukses', 'Modul baru dibuat (status Terkunci). Lengkapi isinya lalu ubah status menjadi Terbit.');
+        flash('sukses', 'Modul dibuat, masih ditutup untuk siswa');
         Respon::alihkan('/kelola/modul/' . $id);
     }
 
@@ -110,56 +123,84 @@ final class AdminController extends Kontroler
         $this->tampil('admin/modul', ['daftar' => Modul::semua()]);
     }
 
+    public function modulBaru(array $p): void
+    {
+        $this->tampil('admin/modul-baru');
+    }
+
     public function formModul(array $p): void
     {
         $m = Modul::byId($this->id($p));
         if (!$m) {
             Respon::galat(404);
         }
-        $games = [];
-        foreach (glob(ROOT . '/public/games/*', GLOB_ONLYDIR) ?: [] as $d) {
-            if (is_file($d . '/index.html')) {
-                $games[] = basename($d);
-            }
-        }
-        $this->tampil('admin/modul-form', ['m' => $m, 'games' => $games, 'materi' => Modul::berkasMateri($m), 'lkpd' => Lkpd::definisi((int) $m['nomor'])]);
+        $this->tampil('admin/modul-form', ['m' => $m]);
     }
 
+    /** Buka atau tutup modul untuk siswa lewat sakelar. */
+    public function bukaModul(array $p): void
+    {
+        $m = Modul::byId($this->id($p));
+        if (!$m) {
+            Respon::galat(404);
+        }
+        $status = $this->teks('status', 10) === 'terbit' ? 'terbit' : 'terkunci';
+        Modul::simpan((int) $m['id'], ['status' => $status] + $m);
+        if ($status === 'terbit' && $m['status'] !== 'terbit') {
+            Notifikasi::modulTerbit($m);
+        }
+        flash('sukses', 'Modul ' . $m['nomor'] . ($status === 'terbit' ? ' dibuka' : ' ditutup'));
+        Respon::alihkan('/kelola/modul');
+    }
+
+    /** Simpan info modul. Isian yang tidak ikut dikirim tidak berubah, jadi info, video, dan simulasi bisa disimpan terpisah. */
     public function simpanModul(array $p): void
     {
         $m = Modul::byId($this->id($p));
         if (!$m) {
             Respon::galat(404);
         }
-        $tgl = $this->teks('tanggal', 10);
-        $status = $this->teks('status', 10);
-        $game = $this->teks('game_folder', 100);
-        $video = trim((string) ($_POST['video_url'] ?? ''));
-        if (!Modul::videoUrlValid($video)) {
-            flash('galat', 'Link video harus diawali https:// (misalnya link YouTube).');
-            Respon::alihkan('/kelola/modul/' . $m['id']);
+        $balik = '/kelola/modul/' . $m['id'];
+        $kirim = fn(string $k): bool => array_key_exists($k, $_POST);
+        $baru = $m;
+        if ($kirim('judul')) {
+            $baru['judul'] = $this->teks('judul', 200);
         }
-        if (!in_array($status, ['terbit', 'segera', 'terkunci'], true)) {
-            $status = 'segera';
+        if ($kirim('ringkasan')) {
+            $baru['ringkasan'] = $this->teks('ringkasan', 300) ?: null;
         }
-        if ($game !== '' && !preg_match('/^[a-z0-9_-]+$/i', $game)) {
-            $game = '';
+        if ($kirim('tujuan')) {
+            $baru['tujuan'] = mb_substr(trim((string) $_POST['tujuan']), 0, 2000) ?: null;
         }
-        if ($judul = $this->teks('judul', 200)) {
-            Modul::simpan((int) $m['id'], [
-                'judul' => $judul, 'ringkasan' => $this->teks('ringkasan', 300) ?: null,
-                'tujuan' => mb_substr(trim((string) ($_POST['tujuan'] ?? '')), 0, 2000) ?: null,
-                'tanggal' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl) ? $tgl : null,
-                'status' => $status, 'game_folder' => $game ?: null, 'video_url' => $video ?: null,
-            ]);
-            if ($status === 'terbit' && $m['status'] !== 'terbit') {
-                Notifikasi::modulTerbit(['judul' => $judul] + $m);
+        if ($kirim('tanggal')) {
+            $tgl = $this->teks('tanggal', 10);
+            $baru['tanggal'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl) ? $tgl : null;
+        }
+        if ($kirim('status')) {
+            $status = $this->teks('status', 10);
+            $baru['status'] = in_array($status, ['terbit', 'segera', 'terkunci'], true) ? $status : 'segera';
+        }
+        if ($kirim('game_folder')) {
+            $game = $this->teks('game_folder', 100);
+            $baru['game_folder'] = preg_match('/^[a-z0-9_-]+$/i', $game) ? $game : null;
+        }
+        if ($kirim('video_url')) {
+            $baru['video_url'] = trim((string) $_POST['video_url']) ?: null;
+            if (!Modul::videoUrlValid((string) $baru['video_url'])) {
+                flash('galat', 'Link video harus diawali https:// (misalnya link YouTube).');
+                Respon::alihkan($balik . '#m1');
             }
-            flash('sukses', 'Modul ' . $m['nomor'] . ' disimpan.');
-        } else {
-            flash('galat', 'Judul modul tidak boleh kosong.');
         }
-        Respon::alihkan('/kelola/modul/' . $m['id']);
+        if ($baru['judul'] === '') {
+            flash('galat', 'Judul modul tidak boleh kosong.');
+            Respon::alihkan($balik . '#m2');
+        }
+        Modul::simpan((int) $m['id'], $baru);
+        if ($baru['status'] === 'terbit' && $m['status'] !== 'terbit') {
+            Notifikasi::modulTerbit($baru);
+        }
+        flash('sukses', 'Modul ' . $m['nomor'] . ' tersimpan');
+        Respon::alihkan($balik . ($kirim('judul') ? '#m2' : ($kirim('video_url') ? '#m1' : '')));
     }
 
     /** Slide materi untuk guru: PDF yang dilihat siswa, atau PPT bawaan (database/content/materi-pN.pptx) untuk dibawakan di kelas. */
@@ -187,7 +228,7 @@ final class AdminController extends Kontroler
             Respon::galat(404);
         }
         $f = $_FILES['materi'] ?? null;
-        $balik = '/kelola/modul/' . $m['id'];
+        $balik = '/kelola/modul/' . $m['id'] . '#m1';
         if (!$f || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
             flash('galat', 'Unggahan gagal. Pastikan ukuran PDF tidak melebihi batas server (maks. 25 MB).');
             Respon::alihkan($balik);
@@ -208,12 +249,12 @@ final class AdminController extends Kontroler
         }
         Modul::setMateri((int) $m['id'], $nama);
         // Jumlah halaman dihitung ulang otomatis saat siswa membuka materi.
-        flash('sukses', 'PDF materi Modul ' . $m['nomor'] . ' diunggah.');
+        flash('sukses', 'Slide Modul ' . $m['nomor'] . ' diganti');
         Respon::alihkan($balik);
     }
 
     public function kelas(array $p): void
     {
-        $this->tampil('admin/kelas', ['daftar' => Kelas::semua()]);
+        $this->tampil('guru/kelas', $this->dataKelas());
     }
 }

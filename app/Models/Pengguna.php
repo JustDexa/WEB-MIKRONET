@@ -23,9 +23,9 @@ final class Pengguna
         return (bool) preg_match('/^[A-Za-z0-9.\-]{1,30}$/', $nis);
     }
 
-    public static function ubahDataSiswa(int $id, string $nama, string $nis): void
+    public static function ubahData(int $id, string $nama, ?string $nis): void
     {
-        DB::jalankan('UPDATE users SET nama = ?, nis = ?, diperbarui_pada = ? WHERE id = ? AND peran = ?', [$nama, $nis, sekarang(), $id, 'siswa']);
+        DB::jalankan('UPDATE users SET nama = ?, nis = ?, diperbarui_pada = ? WHERE id = ?', [$nama, $nis, sekarang(), $id]);
     }
 
     /** Guru aktif (untuk pilihan guru pendamping kelas). */
@@ -94,7 +94,7 @@ final class Pengguna
             $p[] = '%' . $cari . '%';
             $p[] = $cari;
         }
-        $sql .= ' ORDER BY u.peran, u.nama LIMIT 200';
+        $sql .= ' ORDER BY u.peran, u.nama LIMIT 1000';
         return DB::semua($sql, $p);
     }
 
