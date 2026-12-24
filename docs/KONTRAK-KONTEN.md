@@ -1,18 +1,18 @@
 # Kontrak konten (untuk tim materi, tim DMI, dan tim mobile)
 
 Aplikasi sudah jalan **tanpa menunggu** konten. **Modul 1 sampai 10 sudah berisi konten asli** (slide + PPT guru, bahan bacaan,
-modul ajar, game DMI, panduan praktikum, form pengumpulan, LKPD, remidi/pengayaan, refleksi, kuis diagnostik Modul 2–10, dan 30 soal
+modul ajar, game DMI, panduan praktikum, form pengumpulan, LKPD, remidi/pengayaan, refleksi, kuis awal Modul 2–10, dan 30 soal
 pretest/post-test). Modul baru memakai format yang sama; kotak kuning "Konten contoh" muncul bila ada yang belum diganti. Batas waktu yang disarankan:
 **Sabtu, 3 Oktober**, supaya ada satu hari uji sebelum P1 (Senin, 5 Oktober).
 
 | # | Konten | Dari siapa | Format | Dipasang oleh | Cara pasang |
 |---|---|---|---|---|---|
 | 1 | Materi P1 | tim materi | PDF, maks 25 MB | admin | Login admin > **Modul** > Edit Modul 1 > **Unggah PDF** |
-| 2 | Simulasi (game) | tim DMI | satu folder HTML5 | siapa saja yang punya akses berkas | salin folder ke `public/games/<nama>/`, lalu Kelola Modul 1 > pilih folder game |
+| 2 | Simulasi (game) | tim DMI | satu folder HTML5 | siapa saja yang punya akses berkas | salin folder ke `public/games/<nama>/`, lalu Modul 1 > pilih folder game |
 | 3 | Panduan praktikum | tim materi | berkas JSON + gambar | siapa saja yang punya akses berkas | `database/content/praktikum-p{N}.json`, gambar di `public/assets/praktikum/p{N}/` |
 | 3b | Form pengumpulan + rubrik | tim materi / guru | berkas JSON | siapa saja yang punya akses berkas | `database/content/lkpd-p{N}.json` (lihat templat) |
 | 4 | Soal pretest dan post-test (Modul 1-4) | tim materi / guru | teks, format impor di bawah | guru/admin | menu **Kuis** > Impor massal atau Tambah soal |
-| 5 | Tujuan pembelajaran + ringkasan | dari modul ajar | teks | guru/admin | Kelola Modul 1 (satu tujuan per baris) |
+| 5 | Tujuan pembelajaran + ringkasan | dari modul ajar | teks | guru/admin | Modul → Ubah → tab Info (satu tujuan per baris) |
 
 ## Kontrak materi (PDF)
 
@@ -127,10 +127,10 @@ Aturan:
 REST API untuk aplikasi Flutter sudah tersedia di `/api/v1` (login token, modul, materi PDF, panduan praktikum, isian dan unggah
 foto pengumpulan, rekap untuk guru). Rincian alamat, kode status, dan contoh kode Dart ada di `docs/API.md`.
 
-## Alur 6 langkah per modul (urut, terkunci)
+## Alur 6 langkah per modul
 
-Materi → Simulasi → Praktikum → Pengumpulan → LKPD → Refleksi. Siswa hanya bisa membuka langkah berikutnya setelah langkah sebelumnya selesai
-(dijaga di server, bukan sekadar tombol yang disembunyikan). Syarat selesai:
+Materi → Simulasi → Praktikum → Pengumpulan → LKPD → Refleksi. Bawaannya siswa boleh membuka langkah mana pun;
+dengan `LANGKAH_URUT=1` di `.env`, langkah berikutnya baru terbuka setelah langkah sebelumnya selesai (dijaga di server). Syarat selesai:
 
 | Langkah | Selesai bila |
 |---|---|
@@ -195,7 +195,7 @@ Judul tahap yang diawali kata "Tahap" ditampilkan apa adanya (tanpa nomor tambah
 
 ## Isi modul diedit guru (sejak v10)
 
-Semua isi langkah modul sekarang bisa diubah guru dari **Kelola modul → Edit modul → Isi langkah modul**, tanpa menyentuh berkas:
+Semua isi langkah modul sekarang bisa diubah guru dari **Modul → Ubah → tab Isi**, tanpa menyentuh berkas:
 
 | Jenis | Berkas bawaan (dipakai bila belum diedit) | Keterangan |
 |---|---|---|
@@ -208,7 +208,7 @@ Semua isi langkah modul sekarang bisa diubah guru dari **Kelola modul → Edit m
 - Hasil edit disimpan di tabel `modul_konten` dan **mengalahkan** berkas JSON. Versi lama (termasuk isi bawaan) masuk `modul_konten_riwayat` (20 versi) dan bisa dipulihkan.
 - Setelah ada jawaban siswa, soal/butir lama terkunci: kunci jawaban, jumlah pilihan, jenis isian, dan skor maksimal tidak bisa diubah atau dihapus. Teks boleh dirapikan dan soal baru boleh ditambah.
 - Slide materi: guru mengunggah **PDF** (PowerPoint/Google Slides disimpan sebagai PDF dulu).
-- Simulasi: **admin** memasang folder simulasi dari ZIP di **Kelola simulasi** (harus ada `index.html`; hanya berkas web statis, tanpa PHP). Lalu folder dipilih di pengaturan modul. Kontrak `postMessage` di atas tetap berlaku.
+- Simulasi: **admin** memasang folder simulasi dari ZIP di **Modul → tab Simulasi** (harus ada `index.html`; hanya berkas web statis, tanpa PHP). Lalu folder dipilih di pengaturan modul. Kontrak `postMessage` di atas tetap berlaku.
 
 ## Nilai modul, KKM, remidi, dan pengayaan (sejak v11)
 
@@ -229,12 +229,12 @@ Semua isi langkah modul sekarang bisa diubah guru dari **Kelola modul → Edit m
 | Berkas | Dipakai di | Catatan |
 |---|---|---|
 | `materi-pN.pdf` | langkah Materi (PDF.js) | slide yang dibaca siswa |
-| `materi-pN.pptx` | Kelola Modul → **Unduh PPT** | hanya guru/admin; tanpa berkas ini tombolnya tidak muncul |
+| `materi-pN.pptx` | Modul → Ubah → tab **Berkas** | hanya guru/admin; tanpa berkas ini tombolnya tidak muncul |
 | `bacaan-pN.pdf` | tombol bahan bacaan siswa | ringkasan materi untuk dibaca ulang |
-| `modul-ajar-pN.pdf` | Kelola Modul → dokumen ajar | hanya guru/admin |
+| `modul-ajar-pN.pdf` | Modul → Ubah → tab **Berkas** | hanya guru/admin |
 | `praktikum-pN.json`, `lkpd-pN.json`, `lembar-pN.json` | Praktikum, Pengumpulan, LKPD | total skor LKPD dan rubrik = 100 |
 | `remidi-pN.json`, `pengayaan-pN.json`, `refleksi-pN.json` | tindak lanjut dan refleksi | remidi 7 PG + 2 uraian, pengayaan 5 PG + 2 uraian |
-| `diagnostik-pN.json` | kartu "Kuis diagnostik" di halaman modul | 5 PG, bukan langkah, tidak mengunci apa pun |
+| `diagnostik-pN.json` | kartu "Kuis awal" di halaman modul | 5 PG, bukan langkah, tidak mengunci apa pun |
 
 Game simulasi ada di `public/games/simulasi-pN/` (beranda, tiga misi, hasil). Kunci simpan `mikronet_pN_v1`; skor dikirim lewat
 `mikronet:hasil` dengan skor maksimal 100. Setiap game memuat navigasi antarhalaman, objek interaktif beranimasi, seret-lepas,

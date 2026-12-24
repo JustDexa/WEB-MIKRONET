@@ -1,8 +1,16 @@
 # MIKRO-NET
 
-Platform belajar jaringan komputer untuk kelas XI TKJ SMKN 1 Sawit (proyek MBKM). Isinya 10 modul pertemuan: materi, simulasi interaktif, panduan praktikum, pengumpulan tugas, LKPD, refleksi, kuis diagnostik, serta pretest dan post-test. Ada ruang guru untuk penilaian dan analisis, panel admin, dan REST API untuk aplikasi mobile.
+Platform belajar jaringan komputer untuk kelas XI TKJ SMKN 1 Sawit (proyek MBKM). Isinya 10 modul pertemuan: materi, simulasi interaktif, panduan praktikum, pengumpulan tugas, LKPD, refleksi, kuis awal, serta pretest dan post-test. Ada ruang guru untuk penilaian dan analisis, panel admin, ruang diskusi, dan REST API untuk aplikasi Android.
 
 Dibuat dengan PHP 8 (tanpa framework), MySQL/MariaDB, dan JavaScript biasa.
+
+## Tiga peran
+
+| Peran | Yang dikerjakan |
+|---|---|
+| Siswa | belajar 10 modul dalam 6 langkah, pretest dan post-test, tugas, nilai, diskusi |
+| Guru | kelas, penilaian, analisis, isi modul, bank soal |
+| Admin | akun, kelas, modul, simulasi |
 
 ## Dokumen
 

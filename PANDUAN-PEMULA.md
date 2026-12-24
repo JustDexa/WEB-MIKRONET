@@ -4,7 +4,7 @@ Ikuti berurutan. Setiap langkah ada tanda **✅ Berhasil kalau...** supaya kamu 
 Total waktu sekitar 45–60 menit untuk pertama kali.
 
 Yang kamu punya: aplikasi web PHP lengkap (masuk/daftar dengan kode kelas, 10 modul, materi PDF, simulasi,
-praktikum, pengumpulan hasil dengan simpan otomatis + unggah, LKPD, kuis diagnostik, penilaian rubrik guru, panel admin).
+praktikum, pengumpulan hasil dengan simpan otomatis + unggah, LKPD, kuis awal, penilaian rubrik guru, panel admin).
 **Modul 1 sampai 10 sudah berisi konten asli**: slide materi (guru juga bisa mengunduh PPT-nya), bahan bacaan, modul ajar untuk guru,
 game simulasi (tim DMI), panduan praktikum, form pengumpulan, LKPD, remidi/pengayaan, refleksi, serta 30 soal pretest/post-test.
 
@@ -101,15 +101,14 @@ Untuk berhenti: tekan `Ctrl + C` di terminal.
 Kode kelas uji: **TKJ1-7K2Q** (kelas XI TKJ 1). Coba daftar sebagai siswa baru memakai kode itu.
 
 ### Jalan-jalan 10 menit (ini sekaligus uji manual P1)
-1. **Siswa:** masuk sebagai `siswa1` → Modul → Modul 1. Enam langkah **berurutan** (langkah berikutnya terkunci sampai yang sebelumnya selesai):
-   Materi (baca sampai slide terakhir → tombol *Lanjut ke Simulasi*), Simulasi (mainkan game sampai skor muncul → *Lanjut ke Praktikum*),
-   Praktikum (18 langkah Packet Tracer, tekan *Sudah, lanjut* tiap langkah → *Selesai praktikum* → *Lanjut ke Pengumpulan*),
-   Pengumpulan (isi form, unggah screenshot + file .pkt, Kumpulkan), LKPD (10 pilihan ganda dinilai otomatis + 5 uraian dinilai guru), lalu Refleksi (skala paham, hal penting, yang masih bingung).
-   Di Beranda muncul pengingat "Kamu belum mengerjakan pretest" selama pretest sudah dibuka guru tapi belum dikerjakan.
-2. **Guru:** keluar, masuk sebagai `guru1` → Penilaian → pilih siswa → isi skor tiap aspek (Topologi 20, Kabel & port 15, IP 25, Ping 25, Dokumentasi & .pkt 15; total 100) → Simpan nilai.
-3. **Siswa lagi:** menu Nilai → nilai dan catatan guru muncul.
-4. **Kuis:** masuk sebagai `guru1` → Kuis → ubah status pretest menjadi *Dibuka* → Simpan. Masuk sebagai `siswa1` → Kuis → kerjakan pretest. Lalu guru → Kuis → *Lihat hasil kelas*.
-5. **Admin:** menu Pengguna → tambah guru (sandi sementara muncul sekali) → Modul → Edit Modul 1.
+1. **Siswa:** masuk sebagai `siswa1`, buka **Modul** → Modul 1. Ada enam langkah:
+   Materi (baca sampai slide terakhir), Simulasi (mainkan sampai skor muncul), Praktikum (18 langkah Packet Tracer, satu langkah per layar),
+   Pengumpulan (isi form, unggah screenshot dan file .pkt, lalu Kumpulkan), LKPD (10 pilihan ganda dinilai otomatis + 5 uraian dinilai guru), dan Refleksi.
+   Tombol lanjut di akhir setiap langkah membuka langkah berikutnya.
+2. **Guru:** keluar, masuk sebagai `guru1` → **Penilaian** → pilih siswa → isi skor tiap kriteria → Simpan nilai.
+3. **Siswa lagi:** menu **Nilai** → nilai dan catatan guru muncul.
+4. **Pretest:** masuk sebagai `guru1` → **Modul** → tab **Pretest dan post-test** → nyalakan saklar Pretest. Masuk sebagai `siswa1` → **Kuis** → kerjakan pretest. Lalu guru → **Analisis** → tab **Pretest**.
+5. **Admin:** menu **Pengguna** → Tambah guru (password sementara muncul sekali) → **Modul** → Ubah Modul 1.
 
 ### Uji otomatis (opsional, 1 menit)
 Sambil server jalan di satu terminal, buka terminal kedua:
@@ -118,7 +117,7 @@ Sambil server jalan di satu terminal, buka terminal kedua:
 php tests/smoke.php http://localhost:8080
 ```
 
-Ini menjalankan sekitar 100 pemeriksaan (daftar, login, LKPD, unggah, nilai, hak akses…). Ia membuat data uji,
+Ini menjalankan sekitar 680 pemeriksaan (daftar, login, LKPD, unggah, nilai, hak akses, API…). Ia membuat data uji,
 jadi jalankan di database yang **baru diimpor**. Ulang impor (Bagian B4) bila ingin mengulanginya.
 
 ---
@@ -129,14 +128,14 @@ Detail format ada di `docs/KONTRAK-KONTEN.md`. Ringkasnya:
 
 | Konten | Cara pasang |
 |---|---|
-| PDF materi | Modul 1 sudah memakai `database/content/materi-p1.pdf` (slide dari materi tim). Untuk mengganti: login guru/admin → Kelola Modul → Edit → **Unggah PDF** |
-| Game HTML5 | Modul 1 sudah memakai `public/games/simulasi-p1/`. Game baru: salin folder ke `public/games/<nama>/` → Kelola Modul → pilih folder game → Simpan |
-| Soal pretest dan post-test | menu **Kuis** (guru/admin) → Tambah soal atau Impor massal → ubah status kuis menjadi *Dibuka* (30 soal asli sudah terpasang; modul "Umum" = materi umum jaringan) |
-| Form pengumpulan + rubrik | `database/content/lkpd-pN.json` (N = nomor modul), atau Kelola Modul → **Edit isi** |
+| PDF materi | Modul 1 sudah memakai `database/content/materi-p1.pdf` (slide dari materi tim). Untuk mengganti: masuk sebagai guru/admin → **Modul** → Ubah → tab **Berkas** → unggah PDF |
+| Game HTML5 | Modul 1 sudah memakai `public/games/simulasi-p1/`. Game baru: admin → **Modul** → tab **Simulasi** → Pasang simulasi (ZIP), lalu pilih di Modul → Ubah → Simulasi |
+| Soal pretest dan post-test | **Modul** → tab **Pretest dan post-test** → Tambah soal atau Impor → nyalakan saklarnya (30 soal asli sudah terpasang; modul "Umum" = materi umum jaringan) |
+| Form pengumpulan + rubrik | `database/content/lkpd-pN.json` (N = nomor modul), atau **Modul** → Ubah → Pengumpulan |
 | Panduan praktikum | `database/content/praktikum-pN.json`; gambar di `public/assets/praktikum/pN/` |
-| Kuis diagnostik | `database/content/diagnostik-pN.json` (5 soal PG, Modul 2–10) |
-| Slide PPT untuk guru | `database/content/materi-pN.pptx`; guru membukanya lewat Kelola Modul → **Unduh PPT** |
-| Menutup/membuka modul | Kelola Modul → ubah **Status** (*Terbit*, *Segera*, *Terkunci*) |
+| Kuis awal | `database/content/diagnostik-pN.json` (5 soal PG, Modul 2–10) |
+| Slide PPT untuk guru | `database/content/materi-pN.pptx`; guru mengunduhnya di **Modul** → Ubah → tab **Berkas** |
+| Menutup/membuka modul | **Modul** → saklar di sebelah kanan setiap modul |
 
 Penampil materi memakai PDF.js yang sudah disertakan di `public/assets/vendor/` (v3.11.174), jadi tidak perlu internet.
 Kalau berkas itu terhapus, aplikasi mengambilnya dari cdnjs; bila itu juga gagal, dipakai penampil PDF bawaan browser (siswa lalu menekan tombol "Saya sudah selesai membaca").
@@ -176,14 +175,11 @@ Ikuti `docs/DEPLOY-CPANEL.md` (langkah demi langkah, termasuk daftar centang kea
 | Unggah gambar gagal | batas ukuran PHP | di laptop biasanya aman; di hosting lihat DEPLOY-CPANEL |
 | Port 8080 dipakai | program lain | ganti: `php -S localhost:8081 -t public` |
 
-## Apa yang belum ada di sprint ini (jujur)
+## Batasan versi ini
 
-- Aplikasi mobile Flutter-nya sendiri (REST API-nya sudah ada: `docs/API.md`).
-- Penilaian kelompok (praktiknya per kelompok, nilai masih per siswa).
-- Pengumpulan praktikum bersifat per siswa (praktiknya per kelompok), jadi tiap anggota mengumpulkan file yang sama.
-- Ekspor nilai LKPD ke Excel — belum (hasil kuis sudah bisa diunduh CSV).
-- Aplikasi ini diuji otomatis dengan SQLite dan server bawaan PHP; **belum diuji di MySQL/Apache sungguhan**.
-  Uji pertamamu: impor `schema.sql` dan buka `/health`.
+- Penilaian per siswa. Praktiknya boleh berkelompok, tetapi tiap anggota mengumpulkan dan dinilai sendiri.
+- Tidak ada reset password lewat email. Siswa dan guru yang lupa password meminta admin meresetnya di menu Pengguna.
+- Satu siswa hanya berada di satu kelas.
 
 
 ## Langkah modul boleh dilompati
@@ -192,10 +188,11 @@ Bawaan aplikasi: siswa boleh membuka langkah modul mana pun (misalnya langsung k
 
 ## Ruang guru
 
-- **Beranda** (`/guru`): ringkasan semua kelasmu, tugas yang menunggu dinilai, dan saklar buka/tutup LKPD modul minggu ini.
-- **Kemajuan**: status 6 langkah tiap siswa (materi sampai refleksi), skor game, dan nilai LKPD.
-- **Penilaian**: nilai pengumpulan praktikum dengan rubrik dan uraian LKPD.
-- **Refleksi** (dari Beranda atau Kemajuan): semua refleksi siswa satu kelas untuk satu modul.
-- **Guru pendamping**: di menu Kelas, bagian "Guru pengajar", pilih guru lain lalu Tambahkan. Kelas itu langsung muncul di akunnya. Akun guru dibuat admin.
-- **Buka/tutup LKPD**: berlaku per kelas per modul. Saat ditutup, siswa tidak bisa mengerjakan atau mengumpulkan; yang sudah dikumpulkan tetap bisa dilihat.
-- **NIS**: cukup unik di dalam satu kelas (nomor absen boleh dipakai). Admin bisa mengubah nama dan NIS siswa di menu Pengguna.
+- **Beranda** (`/guru`): jumlah tugas yang perlu dinilai, siswa yang perlu remidi, pertanyaan refleksi, dan topik terlemah.
+- **Penilaian**: nilai praktik memakai rubrik dan uraian LKPD, remidi, serta pengayaan.
+- **Kelas**: kemajuan 6 langkah tiap siswa, daftar siswa, guru pengajar, kode kelas, dan saklar LKPD per modul.
+- **Analisis**: nilai modul, topik terlemah, kuis awal, refleksi, pretest dan post-test. KKM dan bobot ada di **Aturan nilai**.
+- **Modul**: isi setiap langkah, berkas, bank soal, dan saklar buka/tutup.
+- **Guru pendamping**: Kelas → tab **Guru dan kode** → pilih guru → Tambah. Akun guru dibuat admin.
+- **Saklar LKPD**: berlaku per kelas per modul. Saat ditutup, siswa tidak bisa mengerjakan atau mengumpulkan; yang sudah dikumpulkan tetap bisa dilihat.
+- **NIS**: cukup unik di dalam satu kelas (nomor absen boleh dipakai). Nama dan NIS siswa diubah admin di menu Pengguna.
