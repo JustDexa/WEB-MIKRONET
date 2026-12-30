@@ -115,7 +115,7 @@
     },
     {
      "judul": "Wawancarai klien (5 menit)",
-     "isi": "Analis Kebutuhan mewawancarai guru yang berperan sebagai klien. Tanyakan dengan santun dan catat jawabannya. Kalau ada data yang tidak tersedia, tulis asumsi kelompokmu.",
+     "isi": "Analis Kebutuhan mewawancarai guru yang berperan sebagai klien. Tanyakan dengan santun dan catat jawabannya. Jika data tidak tersedia, tulis asumsi kelompok Anda.",
      "gambar": [],
      "tabel": {
       "kolom": [
@@ -454,7 +454,7 @@
        ]
       ]
      },
-     "catatan": "Contoh di atas memakai blok 172.16.0.0/22. Lanjutkan sendiri dengan blok kelompokmu sampai link core–router /30.",
+     "catatan": "Contoh di atas memakai blok 172.16.0.0/22. Lanjutkan sendiri dengan blok kelompok Anda sampai link core–router /30.",
      "cek": [
       "Tidak ada subnet yang tumpang tindih.",
       "Setiap network berada di kelipatan ukuran bloknya."
@@ -489,11 +489,11 @@
      "gambar": [],
      "kode_label": "CLI SW-Lab",
      "kode": "SW-Lab(config)# vlan 20\nSW-Lab(config-vlan)# name LAB\nSW-Lab(config-vlan)# exit\nSW-Lab(config)# interface range fastEthernet0/1-24\nSW-Lab(config-if-range)# switchport mode access\nSW-Lab(config-if-range)# switchport access vlan 20\nSW-Lab(config-if-range)# exit\nSW-Lab(config)# interface gigabitEthernet0/1\nSW-Lab(config-if)# switchport mode trunk",
-     "catatan": "SW-Guru memakai VLAN 30 dan 60, SW-Perpus VLAN 10 dan 50, SW-PoE VLAN 40. Bagi port sesuai rancangan kelompokmu."
+     "catatan": "SW-Guru memakai VLAN 30 dan 60, SW-Perpus VLAN 10 dan 50, SW-PoE VLAN 40. Bagi port sesuai rancangan kelompok Anda."
     },
     {
      "judul": "Konfigurasi core: VLAN, SVI, dan DHCP",
-     "isi": "Aktifkan routing di switch core, buat VLAN, beri IP gateway pada SVI, lalu buat pool DHCP. Contoh untuk VLAN 20; ulangi pola yang sama untuk VLAN lain dengan alamat dari tabel VLSM kelompokmu.",
+     "isi": "Aktifkan routing di switch core, buat VLAN, beri IP gateway pada SVI, lalu buat pool DHCP. Contoh untuk VLAN 20; ulangi pola yang sama untuk VLAN lain dengan alamat dari tabel VLSM kelompok Anda.",
      "gambar": [],
      "kode_label": "CLI Core",
      "kode": "Core(config)# ip routing\nCore(config)# vlan 20\nCore(config-vlan)# name LAB\nCore(config-vlan)# exit\nCore(config)# interface vlan 20\nCore(config-if)# ip address 172.16.2.1 255.255.255.128\nCore(config-if)# no shutdown\nCore(config-if)# exit\nCore(config)# ip dhcp excluded-address 172.16.2.1 172.16.2.10\nCore(config)# ip dhcp pool LAB\nCore(dhcp-config)# network 172.16.2.0 255.255.255.128\nCore(dhcp-config)# default-router 172.16.2.1\nCore(dhcp-config)# exit",
@@ -570,7 +570,7 @@
  ],
  "tantangan": [
   "Tambahkan redundansi pada lapisan core: dua switch core dan dua uplink untuk setiap switch akses. Jelaskan dampaknya terhadap biaya dan keandalan.",
-  "Perluas rancangan untuk Gedung D (satu lab dan satu bengkel) tanpa mengubah alamat yang sudah dipakai, memanfaatkan sisa blok VLSM kelompokmu.",
+  "Perluas rancangan untuk Gedung D (satu lab dan satu bengkel) tanpa mengubah alamat yang sudah dipakai, memanfaatkan sisa blok VLSM kelompok Anda.",
   "Proyeksikan kebutuhan host lima tahun ke depan dengan pertumbuhan 15% per tahun, lalu tentukan apakah blok /22 masih mencukupi."
  ],
  "masalah": [

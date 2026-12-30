@@ -516,7 +516,7 @@
   }
  ],
  "tantangan": [
-  "Ubah nama router menjadi nama kelompokmu melalui System → Identity. Di mana nama itu muncul?",
+  "Ubah nama router menjadi nama kelompok Anda melalui System → Identity. Di mana nama itu muncul?",
   "Buat DHCP Server pada ether2 (IP → DHCP Server → DHCP Setup) agar PC1 mendapat IP otomatis. IP berapa yang diperoleh PC1?",
   "Ubah aturan firewall agar hanya memblokir PC1 → PC2, sedangkan PC2 masih dapat ping PC1. Petunjuk: perhatikan Connection State."
  ],

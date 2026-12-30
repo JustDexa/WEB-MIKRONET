@@ -88,7 +88,7 @@
     "192.168.20.1/24"
    ]
   ],
-  "catatan": "Aktifkan VLAN Filtering paling akhir dan selalu nyalakan Safe Mode di Winbox. Kalau akses ke router hilang, Safe Mode membatalkan perubahan otomatis."
+  "catatan": "Aktifkan VLAN Filtering paling akhir dan selalu nyalakan Safe Mode di Winbox. Jika akses ke router hilang, Safe Mode membatalkan perubahan otomatis."
  },
  "tahap": [
   {
@@ -226,14 +226,14 @@
     },
     {
      "judul": "Aktifkan VLAN Filtering (langkah terakhir)",
-     "isi": "Pastikan Safe Mode masih menyala, lalu aktifkan VLAN Filtering di bridge1. Kalau Winbox putus dan tidak bisa masuk lagi, tunggu Safe Mode membatalkan perubahan, lalu periksa ulang tabel VLAN.",
+     "isi": "Pastikan Safe Mode masih menyala, lalu aktifkan VLAN Filtering di bridge1. Jika Winbox putus dan tidak bisa masuk lagi, tunggu Safe Mode membatalkan perubahan, lalu periksa ulang tabel VLAN.",
      "gambar": [],
      "kode_label": "Terminal",
      "kode": "/interface bridge set bridge1 vlan-filtering=yes"
     },
     {
      "judul": "Uji dan catat hasil",
-     "isi": "Di kedua PC jalankan ipconfig /renew, lalu lakukan pengujian berikut dan catat di LKPD bagian B. Kalau semua sesuai, matikan Safe Mode supaya konfigurasi tersimpan.",
+     "isi": "Di kedua PC jalankan ipconfig /renew, lalu lakukan pengujian berikut dan catat di LKPD bagian B. Jika semua sesuai, matikan Safe Mode supaya konfigurasi tersimpan.",
      "gambar": [],
      "kode_label": "CMD",
      "kode": "ipconfig /renew\nipconfig\nping 192.168.10.1\nping 192.168.20.11\nping 8.8.8.8\ntracert 192.168.10.11",
@@ -278,7 +278,7 @@
    "langkah": [
     {
      "judul": "Terima gangguan dari guru",
-     "isi": "Guru menyisipkan satu gangguan di router kelompokmu. Jangan langsung menebak: catat gejalanya dulu.",
+     "isi": "Guru menyisipkan satu gangguan di router kelompok Anda. Catat gejala sebelum menentukan penyebabnya.",
      "gambar": []
     },
     {
@@ -311,7 +311,7 @@
     },
     {
      "judul": "Buktikan VLAN lewat trunk",
-     "isi": "PC1 kelompok A menjalankan ipconfig /renew. Kalau trunk benar, PC1 kelompok A menerima IP 192.168.10.x dari DHCP kelompok B. PC VLAN 20 tidak boleh ikut menerima IP VLAN 10.",
+     "isi": "PC1 kelompok A menjalankan ipconfig /renew. Jika trunk benar, PC1 kelompok A menerima IP 192.168.10.x dari DHCP kelompok B. PC VLAN 20 tidak boleh ikut menerima IP VLAN 10.",
      "gambar": [],
      "kode_label": "CMD PC1 kelompok A",
      "kode": "ipconfig /renew\nipconfig",

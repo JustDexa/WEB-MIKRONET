@@ -254,7 +254,7 @@
      "isi": "Gunakan templat berikut pada layanan AI yang diizinkan sekolah. Minta paling banyak lima rekomendasi beserta alasannya.",
      "gambar": [],
      "kode_label": "Templat prompt",
-     "kode": "Peranmu: auditor jaringan untuk sekolah menengah kejuruan.\nKonteks: jaringan SMK dengan kebutuhan Lab TKJ 40 host, Lab RPL 40 host,\nkantor guru 25 host, WiFi siswa 100 host, server 6 host.\nRancangan kami: [tempel deskripsi topologi dan tabel VLSM,\ntanpa password, tanpa IP publik].\nTugas: evaluasi rancangan dari aspek efisiensi alamat IP, keamanan,\ndan skalabilitas. Berikan paling banyak 5 rekomendasi perbaikan.\nFormat: tabel berisi aspek, temuan, rekomendasi, dan alasan.\nTandai bagian yang kamu tidak yakin kebenarannya."
+     "kode": "Peran Anda: auditor jaringan untuk sekolah menengah kejuruan.\nKonteks: jaringan SMK dengan kebutuhan Lab TKJ 40 host, Lab RPL 40 host,\nkantor guru 25 host, WiFi siswa 100 host, server 6 host.\nRancangan kami: [tempel deskripsi topologi dan tabel VLSM,\ntanpa password, tanpa IP publik].\nTugas: evaluasi rancangan dari aspek efisiensi alamat IP, keamanan,\ndan skalabilitas. Berikan paling banyak 5 rekomendasi perbaikan.\nFormat: tabel berisi aspek, temuan, rekomendasi, dan alasan.\nTandai informasi yang masih perlu diverifikasi."
     },
     {
      "judul": "Simpan log prompt dan jawaban",
@@ -431,7 +431,7 @@
     },
     {
      "judul": "Beri nama versi penting",
-     "isi": "Di Google Docs buka File > Histori versi > Beri nama versi saat ini. Beri nama misalnya \"Sebelum audit\" dan \"Final\". Kalau ada bagian yang terhapus, pulihkan dari histori versi.",
+     "isi": "Di Google Docs buka File > Histori versi > Beri nama versi saat ini. Beri nama misalnya \"Sebelum audit\" dan \"Final\". Jika ada bagian yang terhapus, pulihkan dari histori versi.",
      "gambar": []
     },
     {
@@ -534,7 +534,7 @@
    "Lengkapi peran, kebutuhan host, tugas, jumlah rekomendasi, dan format tabel"
   ],
   [
-   "AI menyebut angka host atau prefix yang berbeda dengan hitunganmu",
+   "AI menyebut angka host atau prefix yang berbeda dengan hasil perhitungan Anda",
    "Halusinasi atau salah hitung",
    "Hitung ulang dengan 2ⁿ − 2 dan tulis buktinya di lembar verifikasi"
   ],

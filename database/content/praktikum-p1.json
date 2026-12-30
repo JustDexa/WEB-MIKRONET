@@ -1,6 +1,6 @@
 {
  "judul": "Praktikum Pertemuan 1 · LAN sederhana di Cisco Packet Tracer",
- "sub": "Susun 2 PC dan 1 Switch, atur IP address, lalu uji dengan ping. Kerjakan bersama kelompokmu di 1 laptop.",
+ "sub": "Susun 2 PC dan 1 Switch, atur IP address, lalu uji dengan ping. Kerjakan bersama kelompok Anda di 1 laptop.",
  "durasi": "60 menit",
  "tujuan": [
   "Menyusun topologi LAN sederhana (2 PC dan 1 Switch) pada Cisco Packet Tracer.",
@@ -104,7 +104,7 @@
     },
     {
      "judul": "Cocokkan dengan hasil ini",
-     "isi": "Susunan perangkatmu sebaiknya terlihat seperti gambar berikut sebelum lanjut memasang kabel.",
+     "isi": "Susunan perangkat Anda sebaiknya terlihat seperti gambar berikut sebelum lanjut memasang kabel.",
      "gambar": [
       "g06.png"
      ]
@@ -209,7 +209,7 @@
    "langkah": [
     {
      "judul": "Ambil screenshot",
-     "isi": "Ambil screenshot topologi lengkap (tampak indikator link hijau) dan screenshot hasil ping yang berhasil. Kamu akan mengunggahnya di langkah Pengumpulan.",
+     "isi": "Ambil screenshot topologi lengkap (tampak indikator link hijau) dan screenshot hasil ping yang berhasil. Unggah berkas tersebut pada langkah Pengumpulan.",
      "gambar": []
     },
     {

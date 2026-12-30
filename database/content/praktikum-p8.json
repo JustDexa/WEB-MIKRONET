@@ -322,7 +322,7 @@
    "langkah": [
     {
      "judul": "Terima gangguan dari guru",
-     "isi": "Guru menyisipkan satu gangguan di router kelompokmu, misalnya default route dihapus, out-interface masquerade salah, DNS dimatikan, filter forward memblokir LAN, atau to-addresses dstnat salah. Catat gejalanya dulu dan siapa yang terdampak.",
+     "isi": "Guru menyisipkan satu gangguan di router kelompok Anda, misalnya default route dihapus, out-interface masquerade salah, DNS dimatikan, filter forward memblokir LAN, atau to-addresses dstnat salah. Catat gejalanya dulu dan siapa yang terdampak.",
      "gambar": []
     },
     {

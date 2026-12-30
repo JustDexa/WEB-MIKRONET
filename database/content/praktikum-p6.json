@@ -133,7 +133,7 @@
      "gambar": [],
      "kode": "/ip firewall filter add chain=forward src-address=192.168.10.0/24 protocol=tcp \\\n    dst-port=443 tls-host=*example.org action=reject reject-with=tcp-reset",
      "kode_label": "Terminal",
-     "catatan": "Ganti example.org dengan situs HTTPS yang kalian uji. Aturan firewall dibaca dari atas ke bawah."
+     "catatan": "Ganti example.org dengan situs HTTPS yang Anda uji. Aturan firewall dibaca dari atas ke bawah."
     },
     {
      "judul": "Uji dan catat",
@@ -182,7 +182,7 @@
     },
     {
      "judul": "Nonaktifkan FastTrack",
-     "isi": "FastTrack melewatkan proses queue. Kalau tidak dinonaktifkan, queue terlihat terpasang tetapi kecepatan tidak terbatas.",
+     "isi": "FastTrack melewatkan proses queue. Jika tidak dinonaktifkan, queue terlihat terpasang tetapi kecepatan tidak terbatas.",
      "gambar": [],
      "kode": "/ip firewall filter disable [find action=fasttrack-connection]",
      "kode_label": "Terminal",
@@ -290,7 +290,7 @@
    "langkah": [
     {
      "judul": "Terima gangguan dari guru",
-     "isi": "Guru menyisipkan satu gangguan di router kelompokmu, misalnya FastTrack aktif lagi, NAT WAN2 hilang, atau port redirect proxy salah. Jangan langsung menebak: catat gejalanya dulu.",
+     "isi": "Guru menyisipkan satu gangguan di router kelompok Anda, misalnya FastTrack aktif lagi, NAT WAN2 hilang, atau port redirect proxy salah. Catat gejala sebelum menentukan penyebabnya.",
      "gambar": []
     },
     {
@@ -386,6 +386,6 @@
     "Klien uji"
    ]
   ],
-  "catatan": "X = nomor kelompok. Contoh perintah di bawah memakai Kelompok 1 (WAN1 10.10.1.11, WAN2 10.10.2.11, LAN 192.168.10.0/24); sesuaikan dengan nomor kelompokmu."
+  "catatan": "X = nomor kelompok. Contoh perintah di bawah memakai Kelompok 1 (WAN1 10.10.1.11, WAN2 10.10.2.11, LAN 192.168.10.0/24); sesuaikan dengan nomor kelompok Anda."
  }
 }

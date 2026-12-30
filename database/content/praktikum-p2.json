@@ -158,7 +158,7 @@
        ]
       ]
      },
-     "catatan": "Router ke router memakai kabel Cross-over. Kalau memakai Straight-through, link R1–R2 tetap merah."
+     "catatan": "Router ke router memakai kabel Cross-over. Jika memakai Straight-through, link R1–R2 tetap merah."
     },
     {
      "judul": "Ganti nama perangkat",
@@ -193,7 +193,7 @@
     },
     {
      "judul": "Checkpoint B",
-     "isi": "Prediksi dulu: apakah PC1 sudah bisa ping PC2 sekarang? Kenapa? Tulis jawabanmu di Pengumpulan. Lalu cek dengan perintah berikut di kedua switch.",
+     "isi": "Prediksi dulu: apakah PC1 sudah bisa ping PC2 sekarang? Jelaskan alasannya. Tulis jawaban Anda di Pengumpulan. Lalu cek dengan perintah berikut di kedua switch.",
      "gambar": [],
      "kode": "show vlan brief\nshow interfaces trunk",
      "cek": [
@@ -254,7 +254,7 @@
      "isi": "Port fisik g0/0 tidak diberi IP, cukup dinyalakan. Setiap VLAN mendapat satu subinterface yang menjadi gateway-nya.",
      "gambar": [],
      "kode": "enable\nconfigure terminal\nhostname R1\ninterface g0/0\nno ip address\nno shutdown\ninterface g0/0.10\nencapsulation dot1Q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0.20\nencapsulation dot1Q 20\nip address 192.168.20.1 255.255.255.0\nend\ncopy running-config startup-config",
-     "catatan": "Jangan lupa no shutdown di g0/0. Kalau lupa, semua subinterface ikut mati."
+     "catatan": "Jangan lupa no shutdown di g0/0. Jika lupa, semua subinterface ikut mati."
     },
     {
      "judul": "Konfigurasi R2",
@@ -318,7 +318,7 @@
      "gambar": [
       "p2-10.png"
      ],
-     "catatan": "Pertanyaan diskusi: kenapa alamat .1 sampai .5 dikecualikan dari pool? Apa yang terjadi kalau tidak?"
+     "catatan": "Pertanyaan diskusi: mengapa alamat .1 sampai .5 dikecualikan dari pool? Apa yang terjadi jika tidak?"
     },
     {
      "judul": "Checkpoint D",
@@ -328,7 +328,7 @@
      "cek": [
       "PC2 dan PC4 mendapat IP, mask, gateway, dan DNS otomatis (IP mulai dari .6).",
       "show ip dhcp binding di R1 dan R2 menampilkan satu entri.",
-      "Kalau PC mendapat 169.254.x.x, periksa kabel, VLAN, trunk, dan status subinterface."
+      "Jika PC mendapat 169.254.x.x, periksa kabel, VLAN, trunk, dan status subinterface."
      ]
     }
    ]
@@ -404,7 +404,7 @@
     },
     {
      "judul": "Checkpoint akhir: keempat PC saling ping",
-     "isi": "Uji dari setiap PC ke PC lain. Kalau gagal, uji bertahap: ping gateway sendiri, lalu IP router di seberang link, lalu PC tujuan.",
+     "isi": "Uji dari setiap PC ke PC lain. Jika gagal, uji bertahap: ping gateway sendiri, lalu IP router di seberang link, lalu PC tujuan.",
      "gambar": [
       "p2-14.png",
       "p2-15.png",
@@ -423,7 +423,7 @@
    "langkah": [
     {
      "judul": "Ambil screenshot",
-     "isi": "Screenshot topologi (semua link hijau), hasil show vlan brief, show ip interface brief, show ip route, IP Configuration PC2/PC4 (DHCP), dan ping antar-PC. Kamu akan mengunggahnya di langkah Pengumpulan.",
+     "isi": "Screenshot topologi (semua link hijau), hasil show vlan brief, show ip interface brief, show ip route, IP Configuration PC2/PC4 (DHCP), dan ping antar-PC. Unggah berkas tersebut pada langkah Pengumpulan.",
      "gambar": []
     },
     {

@@ -74,7 +74,7 @@
     "3.3.3.3"
    ]
   ],
-  "catatan": "Ganti huruf Z dengan nomor zonamu. Contoh Zona 1: link R1–R2 = 10.1.12.0/30 dan LAN R1 = 192.168.11.0/24. PC memakai alamat .10 dan .11 di LAN masing-masing dengan gateway .1."
+  "catatan": "Ganti huruf Z dengan nomor zona Anda. Contoh Zona 1: link R1–R2 = 10.1.12.0/30 dan LAN R1 = 192.168.11.0/24. PC memakai alamat .10 dan .11 di LAN masing-masing dengan gateway .1."
  },
  "tahap": [
   {
@@ -104,7 +104,7 @@
      "gambar": [],
      "kode_label": "Terminal R1",
      "kode": "/ip address add address=10.Z.12.1/30 interface=ether1\n/ip address add address=10.Z.13.1/30 interface=ether2\n/ip address add address=192.168.Z1.1/24 interface=ether3",
-     "catatan": "Huruf Z diganti nomor zona. Kalau terminal menolak alamat, periksa lagi apakah Z sudah diganti angka."
+     "catatan": "Huruf Z diganti nomor zona. Jika terminal menolak alamat, periksa lagi apakah Z sudah diganti angka."
     },
     {
      "judul": "Atur IP PC dan uji ping awal",
@@ -125,7 +125,7 @@
    "langkah": [
     {
      "judul": "Buktikan dulu: LAN lain belum terjangkau",
-     "isi": "Dari PC kelompokmu, ping PC kelompok lain di zona yang sama. Hasilnya pasti gagal, karena router hanya mengenal jaringan yang terhubung langsung.",
+     "isi": "Dari PC kelompok Anda, ping PC kelompok lain di zona yang sama. Hasilnya pasti gagal, karena router hanya mengenal jaringan yang terhubung langsung.",
      "gambar": [],
      "kode_label": "CMD PC1",
      "kode": "ping 192.168.Z2.10"
@@ -160,11 +160,11 @@
        ]
       ]
      },
-     "catatan": "Komunikasi dua arah butuh rute pergi dan rute balik. Kalau satu router saja yang lupa, ping tetap gagal."
+     "catatan": "Komunikasi dua arah butuh rute pergi dan rute balik. Jika satu router saja yang lupa, ping tetap gagal."
     },
     {
      "judul": "Uji ping dan traceroute antar-PC",
-     "isi": "Setelah ketiga router selesai, ping dan traceroute dari PC kelompokmu ke PC dua kelompok lain. Catat hop yang dilalui di LKPD bagian B.1.",
+     "isi": "Setelah ketiga router selesai, ping dan traceroute dari PC kelompok Anda ke PC dua kelompok lain. Catat hop yang dilalui di LKPD bagian B.1.",
      "gambar": [],
      "kode_label": "CMD PC1",
      "kode": "ping 192.168.Z2.10\nping 192.168.Z3.10\ntracert 192.168.Z2.10",
@@ -182,7 +182,7 @@
     },
     {
      "judul": "Tambahkan floating static route (cadangan)",
-     "isi": "Rute cadangan melewati router ketiga dengan distance 2, sehingga baru dipakai kalau rute utama (distance 1) tidak aktif.",
+     "isi": "Rute cadangan melewati router ketiga dengan distance 2, sehingga baru dipakai jika rute utama (distance 1) tidak aktif.",
      "gambar": [],
      "kode_label": "Terminal R1",
      "kode": "/ip route add dst-address=192.168.Z2.0/24 gateway=10.Z.13.2 distance=2 comment=\"cadangan ke LAN R2\"\n/ip route add dst-address=192.168.Z3.0/24 gateway=10.Z.12.2 distance=2 comment=\"cadangan ke LAN R3\"\n/ip route print",
@@ -302,7 +302,7 @@
    "langkah": [
     {
      "judul": "Terima gangguan dari guru",
-     "isi": "Guru menyisipkan satu gangguan di zonamu. Jangan langsung menebak: catat dulu gejalanya, misalnya ping yang gagal, neighbor yang hilang, atau jalur yang tidak berpindah.",
+     "isi": "Guru menyisipkan satu gangguan di zona Anda. Catat gejala terlebih dahulu, misalnya ping yang gagal, neighbor yang hilang, atau jalur yang tidak berpindah.",
      "gambar": []
     },
     {
