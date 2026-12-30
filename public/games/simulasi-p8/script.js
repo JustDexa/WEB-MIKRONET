@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas ---------- */
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function () {
     m1: [
       { q: 'Alamat berikut yang termasuk IP privat (RFC 1918) adalah…', opsi: ['172.32.10.1', '192.168.50.10', '11.0.0.5', '8.8.4.4'], benar: 1,
         jelas: 'Rentang privat: 10.0.0.0/8, 172.16.0.0–172.31.255.255, dan <b>192.168.0.0/16</b>. 172.32.x.x sudah di luar rentang.' },
-      { q: 'Mengapa balasan dari internet tidak bisa kembali ke PC 192.168.10.11 bila tidak ada NAT?', opsi: ['PC mematikan ping', 'Kabel WAN terlalu panjang', 'DNS belum diisi', 'Router di internet tidak punya rute ke alamat privat'], benar: 3,
+      { q: 'Mengapa balasan dari internet tidak bisa kembali ke PC 192.168.10.11 bila tidak ada NAT?', opsi: ['PC mematikan ping', 'Kabel WAN terlalu panjang', 'DNS belum diisi', 'Router di internet tidak memiliki rute ke alamat privat'], benar: 3,
         jelas: 'Alamat privat tidak dirutekan di internet, jadi router ISP <b>membuang</b> balasan ke 192.168.10.11.' },
       { q: 'Dengan NAT masquerade, alamat asal paket PC saat keluar ether1 menjadi…', opsi: ['Alamat WAN router (10.10.10.11)', 'Alamat gateway LAN (192.168.10.1)', 'Alamat server tujuan', 'Tetap 192.168.10.11'], benar: 0,
         jelas: 'Masquerade mengganti alamat asal dengan <b>IP interface keluar</b>, yaitu alamat WAN router.' },
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -332,11 +332,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ok && !p[m]) { var patch = {}; patch[m] = true; setProg(patch); }
     var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
     if (tombol) tombol.disabled = !ok;
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
+    if (syarat) syarat.textContent = ok ? 'Misi selesai. Gunakan tombol di atas untuk melanjutkan.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
-  // Misi bisa dibuka langsung (tanpa lewat beranda). Kalau misi sebelumnya belum selesai, cukup beri pengingat.
+  // Misi bisa dibuka langsung (tanpa lewat beranda). Jika misi sebelumnya belum selesai, cukup beri pengingat.
   function bannerUrut(prasyarat, nama, href) {
     var b = $('banner-urut');
     if (!b || prog()[prasyarat]) return;
@@ -639,7 +639,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(function () {
               pgFw.node('Penguji').classList.add('sampai');
               $('fw-browser').hidden = false;
-              $('fw-browser').innerHTML = '<div class="browser-bar"><span class="browser-titik"></span><span class="mono">http://10.10.10.11:8080</span></div><div class="browser-isi"><b>Web Server Kelompok 1</b><span>Halo dari 192.168.10.100! Halaman ini dibuka dari jaringan ISP.</span></div>';
+              $('fw-browser').innerHTML = '<div class="browser-bar"><span class="browser-titik"></span><span class="mono">http://10.10.10.11:8080</span></div><div class="browser-isi"><b>Web Server Kelompok 1</b><span>Server 192.168.10.100. Halaman ini dibuka dari jaringan ISP.</span></div>';
               return 'Berhasil. Router menerjemahkan tujuan menjadi 192.168.10.100:80, lalu membalas atas nama 10.10.10.11:8080.';
             });
         });
@@ -849,7 +849,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ph = prog(), s = skor(ph), semua = !!(ph.m1 && ph.m2 && ph.m3);
     $('result-final').textContent = String(s.total);
     if (semua) {
-      $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap memasang internet gateway.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+      $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     } else {
       $('hasil-judul').textContent = 'Simulasi belum selesai';

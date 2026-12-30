@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas ---------- */
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Tabel R1 berisi 0.0.0.0/0, 192.168.0.0/16, dan 192.168.12.0/24. Paket ke 192.168.12.9 memakai rute…', opsi: ['0.0.0.0/0', '192.168.0.0/16', '192.168.12.0/24', 'Tidak ada, paket dibuang'], benar: 2,
         jelas: 'Ketiganya cocok, tetapi <b>/24 paling panjang</b> (paling spesifik), jadi itulah yang dipakai.' },
       { q: 'Rute 0.0.0.0/0 disebut…', opsi: ['Default route, cocok untuk semua tujuan', 'Connected route', 'Rute OSPF', 'Rute yang selalu dibuang'], benar: 0,
-        jelas: '<b>0.0.0.0/0</b> cocok dengan semua alamat, tetapi prefix-nya paling pendek. Rute ini dipakai kalau tidak ada rute yang lebih spesifik.' },
+        jelas: '<b>0.0.0.0/0</b> cocok dengan semua alamat, tetapi prefix-nya paling pendek. Rute ini dipakai jika tidak ada rute yang lebih spesifik.' },
       { q: 'R1 punya dua rute ke 192.168.12.0/24: static (distance 1) dan OSPF (distance 110). Yang dipakai adalah…', opsi: ['OSPF, karena lebih canggih', 'Keduanya bergantian', 'Tidak ada yang dipakai', 'Static, karena distance-nya lebih kecil'], benar: 3,
         jelas: 'Prefix sama panjang, jadi router memakai <b>distance terkecil</b>: static 1 mengalahkan OSPF 110.' },
       { q: 'Distance bawaan rute connected di MikroTik adalah…', opsi: ['0', '1', '110', '120'], benar: 0,
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Keadaan ketika semua router sudah memiliki informasi routing yang sama setelah terjadi perubahan disebut…', opsi: ['Konvergensi', 'Broadcast', 'Looping', 'Flapping'], benar: 0,
         jelas: '<b>Konvergensi</b>. Selama router belum konvergen, beberapa ping bisa hilang.' },
       { q: 'Ping PC1 ke PC3 gagal, padahal R1 sudah punya rute aktif ke LAN R3. Penyebab paling mungkin adalah…', opsi: ['DNS salah', 'Kabel LAN terbalik', 'R3 tidak punya rute balik ke LAN R1', 'OSPF terlalu cepat'], benar: 2,
-        jelas: 'Ping butuh dua arah. Balasan dari PC3 hanya sampai kalau <b>R3 punya rute balik</b> ke LAN R1.' },
+        jelas: 'Ping butuh dua arah. Balasan dari PC3 hanya sampai jika <b>R3 punya rute balik</b> ke LAN R1.' },
       { q: 'Perintah Windows untuk ping terus-menerus saat uji failover adalah…', opsi: ['ping -n 1', 'ping -t', 'tracert -d', 'ipconfig /all'], benar: 1,
         jelas: '<b>ping -t</b> berjalan terus sampai dihentikan (Ctrl+C), sehingga ping yang hilang saat kabel dicabut bisa dihitung.' },
       { q: 'Untuk melihat jalur (hop) yang dilalui paket setelah kabel dicabut, dipakai perintah…', opsi: ['ipconfig', 'arp -a', 'nslookup', 'tracert'], benar: 3,
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -332,11 +332,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ok && !p[m]) { var patch = {}; patch[m] = true; setProg(patch); }
     var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
     if (tombol) tombol.disabled = !ok;
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
+    if (syarat) syarat.textContent = ok ? 'Misi selesai. Gunakan tombol di atas untuk melanjutkan.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
-  // Misi bisa dibuka langsung (tanpa lewat beranda). Kalau misi sebelumnya belum selesai, cukup beri pengingat.
+  // Misi bisa dibuka langsung (tanpa lewat beranda). Jika misi sebelumnya belum selesai, cukup beri pengingat.
   function bannerUrut(prasyarat, nama, href) {
     var b = $('banner-urut');
     if (!b || prog()[prasyarat]) return;
@@ -801,7 +801,7 @@ document.addEventListener('DOMContentLoaded', function () {
       else if (!dalamJaringan(gw, '10.1.12.0', 30) && !dalamJaringan(gw, '10.1.13.0', 30)) g = 'Gateway ' + gw + ' tidak terhubung langsung ke R1. Pakai IP tetangga di link: 10.1.12.2 (R2) atau 10.1.13.2 (R3).';
       else if (parseIP(gw)[3] % 4 === 0 || parseIP(gw)[3] % 4 === 3) g = gw + ' adalah alamat network/broadcast link /30, bukan IP router.';
       else if (!/^\d{1,3}$/.test(ds) || +ds < 1 || +ds > 255) g = 'Distance diisi angka 1–255.';
-      else if (rute.some(function (x) { return x.dst === c.dst && samaIP(x.gw, gw); })) g = 'Rute ke ' + c.dst + ' lewat ' + gw + ' sudah ada. Hapus yang lama kalau ingin mengubah distance.';
+      else if (rute.some(function (x) { return x.dst === c.dst && samaIP(x.gw, gw); })) g = 'Rute ke ' + c.dst + ' lewat ' + gw + ' sudah ada. Hapus yang lama jika ingin mengubah distance.';
       else if (rute.length >= 8) g = 'Daftar rute sudah penuh. Hapus rute yang tidak perlu.';
       if (g) { $('rt-galat').textContent = g; return; }
       rute.push({ dst: c.dst, gw: intKeIP(ipKeInt(gw)), d: +ds }); taruh('wbRute', rute);
@@ -901,7 +901,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ph = prog(), s = skor(ph), semua = !!(ph.m1 && ph.m2 && ph.m3);
     $('result-final').textContent = String(s.total);
     if (semua) {
-      $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap praktik routing.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+      $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     } else {
       $('hasil-judul').textContent = 'Simulasi belum selesai';

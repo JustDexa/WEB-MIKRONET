@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas ---------- */
@@ -208,11 +208,11 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'PC2 mendapat IP <span class="mono">169.254.37.112</span>. Artinya…', opsi: ['PC2 gagal menghubungi DHCP server (APIPA); cek kabel, VLAN, trunk, dan subinterface', 'DHCP berhasil', 'PC2 mendapat IP publik', 'DNS server salah'], benar: 0,
         jelas: '169.254.x.x adalah APIPA: alamat cadangan yang dibuat PC sendiri saat tidak ada jawaban dari DHCP server.' },
       { q: 'Subinterface Gi0/0.20 melayani VLAN 20. Perintah encapsulation yang benar adalah…', opsi: ['encapsulation dot1Q 1', 'encapsulation dot1Q 192.168.20.1', 'encapsulation vlan', 'encapsulation dot1Q 20'], benar: 3,
-        jelas: 'Angka pada encapsulation dot1Q harus sama dengan VLAN ID di switch. Kalau beda, frame bertag 20 tidak punya “pintu” di router.' },
+        jelas: 'Angka pada encapsulation dot1Q harus sama dengan VLAN ID di switch. Jika beda, frame bertag 20 tidak punya “pintu” di router.' },
       { q: 'PC1 (VLAN 10) memakai default gateway <span class="mono">192.168.10.1</span>. Alamat itu harus menjadi IP dari…', opsi: ['PC2', 'subinterface Gi0/0.10 di R1', 'port Fa0/1 di SW1', 'DNS server'], benar: 1,
         jelas: 'IP subinterface adalah gateway untuk VLAN-nya. Gi0/0.10 = 192.168.10.1 menjadi pintu keluar PC di VLAN 10.' },
       { q: 'Semua subinterface R1 sudah benar, tetapi statusnya <b>down</b> dan ping gagal. Penyebab paling mungkin…', opsi: ['Lupa <span class="mono">no shutdown</span> di interface fisik g0/0', 'VLAN ID terlalu besar', 'DNS salah', 'PC belum di-restart'], benar: 0,
-        jelas: 'Interface router mati secara bawaan. Kalau g0/0 (fisik) masih shutdown, semua subinterface di atasnya ikut mati.' },
+        jelas: 'Interface router mati secara bawaan. Jika g0/0 (fisik) masih shutdown, semua subinterface di atasnya ikut mati.' },
       { q: 'Perangkat mana yang sebaiknya memakai <b>IP statis</b> (manual)?', opsi: ['Laptop tamu', 'HP siswa', 'Semua PC siswa', 'Router, server, dan printer'], benar: 3,
         jelas: 'Perangkat yang alamatnya harus tetap (router, server, printer) memakai IP statis. PC siswa, laptop, dan HP cocok memakai DHCP.' },
       { q: 'Perintah di router untuk melihat IP yang sudah dipinjamkan DHCP beserta MAC-nya adalah…', opsi: ['show vlan brief', 'show ip dhcp binding', 'show ip route', 'ip dhcp pool'], benar: 1,
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -301,7 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -338,11 +338,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
     // Progres lama: misi yang dulu sudah selesai tetap boleh dilanjutkan walau ada tugas baru yang belum dikerjakan.
     if (tombol) tombol.disabled = !ok && !p[m];
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : (p[m] ? 'Misi ini sudah pernah selesai. Tugas yang belum dikerjakan: ' : 'Untuk menyelesaikan misi ini: ') + kurang.join(', ') + '.';
+    if (syarat) syarat.textContent = ok ? 'Misi selesai. Gunakan tombol di atas untuk melanjutkan.' : (p[m] ? 'Misi ini sudah selesai. Tugas yang belum dikerjakan: ' : 'Untuk menyelesaikan misi ini: ') + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
-  // Misi bisa dibuka langsung (tanpa lewat beranda). Kalau misi sebelumnya belum selesai, cukup beri pengingat.
+  // Misi bisa dibuka langsung (tanpa lewat beranda). Jika misi sebelumnya belum selesai, cukup beri pengingat.
   function bannerUrut(prasyarat, nama, href) {
     var b = $('banner-urut');
     if (!b || prog()[prasyarat]) return;
@@ -618,7 +618,7 @@ document.addEventListener('DOMContentLoaded', function () {
       segarkanSelesai('m1');
     }
     $('btn-periksa-m1').addEventListener('click', periksaM1);
-    duaKlik($('btn-reset-sw1'), 'Yakin? Klik lagi untuk mengembalikan', function () {
+    duaKlik($('btn-reset-sw1'), 'Klik kembali untuk memulihkan', function () {
       sw = {}; taruh('sw1', sw); dipilih = null; renderSemua();
       isiCek($('cek-m1'), [['info', 'Semua port kembali ke VLAN 1 (bawaan).']]);
       $('hasil-broadcast').textContent = '';
@@ -775,8 +775,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var DORA = [
       { nama: 'Discover', teks: 'PC2 broadcast: “Ada DHCP server? Saya butuh IP.”' },
       { nama: 'Offer', teks: 'R1 menawarkan: “Pakai 192.168.20.6.”' },
-      { nama: 'Request', teks: 'PC2: “Saya mau IP yang kamu tawarkan.”' },
-      { nama: 'Acknowledge', teks: 'R1: “Oke, IP itu resmi milikmu.”' }
+      { nama: 'Request', teks: 'PC2: “Saya meminta alamat IP yang ditawarkan.”' },
+      { nama: 'Acknowledge', teks: 'R1: “Alamat IP tersebut telah dialokasikan untuk PC2.”' }
     ];
     var dora = ambil('dora');
     if (!dora || !dora.acak) {
@@ -877,7 +877,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('btn-cek-pool').addEventListener('click', function () {
       var r = periksaPool(), h = $('hasil-pool');
       h.className = 'hasil-uji ' + (r.benar ? 'berhasil' : 'gagal');
-      h.innerHTML = r.benar ? '✔ Pool sesuai lembar praktikum. Sekarang tekan <b>PC2 minta IP (DHCP)</b>.' : (r.format ? 'Ada isian yang belum tepat (lihat catatan merah). Kamu tetap bisa mencoba “PC2 minta IP” untuk melihat akibatnya.' : 'Ada isian yang formatnya belum valid. Perbaiki dulu yang merah.');
+      h.innerHTML = r.benar ? '✔ Pool sesuai lembar praktikum. Sekarang tekan <b>PC2 minta IP (DHCP)</b>.' : (r.format ? 'Ada isian yang belum tepat (lihat catatan merah). Anda tetap dapat mencoba “PC2 minta IP” untuk melihat akibatnya.' : 'Ada isian yang formatnya belum valid. Perbaiki dulu yang merah.');
     });
 
     function simulasiDhcp() {
@@ -912,7 +912,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<dt>IPv4 Address</dt><dd class="mono">' + esc(r.ip) + '</dd><dt>Subnet Mask</dt><dd class="mono">' + esc(r.mask) + '</dd>' +
         '<dt>Default Gateway</dt><dd class="mono">' + esc(r.gw) + '</dd><dt>DNS Server</dt><dd class="mono">' + esc(r.dns) + '</dd></dl></div>';
       var cek = [];
-      if (r.ok) cek.push(['ok', '<b>Berhasil!</b> PC2 mendapat 192.168.20.6 dengan gateway 192.168.20.1 dan DNS 8.8.8.8.']);
+      if (r.ok) cek.push(['ok', '<b>Berhasil.</b> PC2 mendapat 192.168.20.6 dengan gateway 192.168.20.1 dan DNS 8.8.8.8.']);
       if (r.apipa) cek.push(['err', '<b>169.254.x.x = APIPA.</b> PC2 tidak mendapat jawaban dari DHCP server. ' + r.masalah[0]]);
       else r.masalah.forEach(function (m) { cek.push(['err', m]); });
       r.catatan.forEach(function (c) { cek.push(['info', c]); });
@@ -1022,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('btn-cek-vlsm1').addEventListener('click', function () {
       var ok = periksaV1(false), h = $('hasil-vlsm1');
       h.className = 'hasil-uji ' + (ok ? 'berhasil' : 'gagal');
-      h.innerHTML = ok ? '✔ <b>Tepat!</b> Link R1–R2 = 192.168.100.0/30: R1 memakai .1, R2 memakai .2, broadcast .3. Tidak ada alamat terbuang.' : 'Masih ada isian yang belum tepat. Baca petunjuk di bawah kotak merah.';
+      h.innerHTML = ok ? '✔ <b>Tepat.</b> Link R1–R2 = 192.168.100.0/30: R1 memakai .1, R2 memakai .2, broadcast .3. Tidak ada alamat terbuang.' : 'Masih ada isian yang belum tepat. Baca petunjuk di bawah kotak merah.';
       if (ok && !prog().m3_vlsm1) setProg({ m3_vlsm1: true });
       segarkanSelesai('m3');
     });
@@ -1079,7 +1079,7 @@ document.addEventListener('DOMContentLoaded', function () {
       box.innerHTML = '<div class="vlsm-pita" aria-hidden="true">' + pita + '</div><div class="pita-skala mono"><span>.0</span><span>.128</span><span>.255</span></div>' +
         '<ul class="vlsm-hasil-list">' + baris.join('') + '</ul>' +
         (muat && awal < 256 ? '<p class="section-note">Sisa .' + awal + ' – .255 masih kosong untuk pengembangan.</p>' : '') +
-        '<p class="hasil-uji ' + (semua ? 'berhasil' : 'gagal') + '">' + (semua ? '✔ <b>Alokasi VLSM tepat!</b> Semua segmen muat dalam satu /24 tanpa tumpang tindih.' : 'Perbaiki prefix yang bertanda ✘ atau ⚠, lalu hitung lagi.') + '</p>';
+        '<p class="hasil-uji ' + (semua ? 'berhasil' : 'gagal') + '">' + (semua ? '✔ <b>Alokasi VLSM tepat.</b> Semua segmen muat dalam satu /24 tanpa tumpang tindih.' : 'Perbaiki prefix yang bertanda ✘ atau ⚠, lalu hitung lagi.') + '</p>';
       return semua;
     }
     $('btn-cek-vlsm2').addEventListener('click', function () {
@@ -1141,7 +1141,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var milik = RTR[r].conn.filter(function (c) { return c.ip === nh; })[0];
         if (milik) { err.innerHTML = nh + ' adalah IP ' + r + ' sendiri (' + milik.intf + '). Next-hop = IP router tetangga: <b>' + RTR[r].tetangga + '</b> (' + lain + ').'; return; }
         if (!RTR[r].conn.some(function (c) { return dalamJaringan(nh, c.net, c.p); })) { err.innerHTML = 'Next-hop ' + nh + ' tidak terhubung langsung dengan ' + r + ' (ada di balik ' + lain + '). Next-hop harus di jaringan yang menempel ke ' + r + ', yaitu link 192.168.100.0/30.'; return; }
-        if (rute[r].some(function (x) { return x.net === net && x.mask === mask; })) { err.textContent = 'Rute ke ' + net + ' sudah ada. Hapus dulu kalau mau menggantinya.'; return; }
+        if (rute[r].some(function (x) { return x.net === net && x.mask === mask; })) { err.textContent = 'Rute ke ' + net + ' sudah ada. Hapus dulu jika mau menggantinya.'; return; }
         rute[r].push({ net: net, mask: mask, nh: nh }); taruh('rute', rute);
         pingOk = {}; taruh('pingOk', pingOk); // rute berubah: hasil ping lama tidak berlaku lagi
         $(r + '-net').value = ''; $(r + '-mask').value = ''; $(r + '-nh').value = '';
@@ -1252,7 +1252,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }).then(function () {
           for (var i = 0; i < 4; i++) log.push('Reply from ' + src.gw + ': Destination host unreachable.');
           log.push('', 'Ping statistics for ' + dst.ip + ':', '    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),', '',
-            '✘ Kenapa gagal? ' + j.router + ' tidak punya rute ke ' + dst.ip.replace(/\.\d+$/, '.0') + '. Paket dibuang di ' + j.router + ', lalu ' + j.router + ' membalas “Destination host unreachable”.',
+            '✘ Penyebab kegagalan: ' + j.router + ' tidak memiliki rute ke ' + dst.ip.replace(/\.\d+$/, '.0') + '. Paket dibuang di ' + j.router + ', lalu ' + j.router + ' membalas “Destination host unreachable”.',
             '  Tambahkan static route di ' + j.router + ' menuju jaringan itu.');
         });
       } else if (j.gagal === 'balik') {
@@ -1263,8 +1263,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }).then(function () {
           for (var i = 0; i < 4; i++) log.push('Request timed out.');
           log.push('', 'Ping statistics for ' + dst.ip + ':', '    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),', '',
-            '✘ Kenapa gagal? Permintaan SAMPAI di ' + ke + ', tetapi balasannya dibuang di ' + j.router + ':',
-            '  ' + j.router + ' tidak punya rute kembali ke ' + src.ip.replace(/\.\d+$/, '.0') + '.',
+            '✘ Penyebab kegagalan: Permintaan sampai di ' + ke + ', tetapi balasannya dibuang di ' + j.router + ':',
+            '  ' + j.router + ' tidak memiliki rute kembali ke ' + src.ip.replace(/\.\d+$/, '.0') + '.',
             '  Rute harus ada di KEDUA arah. Tambahkan rute di ' + j.router + (j.router === 'R2' ? ' (misalnya default route ke 192.168.100.1).' : '.'));
         });
       } else if (j.gagal === 'loop') {
@@ -1279,7 +1279,7 @@ document.addEventListener('DOMContentLoaded', function () {
           pgRute.node(dari).classList.add('sampai');
           for (var i = 0; i < 4; i++) log.push('Reply from ' + dst.ip + ': bytes=32 time<1ms TTL=' + ttl);
           log.push('', 'Ping statistics for ' + dst.ip + ':', '    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),', '',
-            '✔ Berhasil! Pergi: ' + j.maju.join(' → ') + '. Pulang: ' + j.balik.join(' → ') + '.');
+            '✔ Berhasil. Pergi: ' + j.maju.join(' → ') + '. Pulang: ' + j.balik.join(' → ') + '.');
           pingOk[dari + '>' + ke] = true; taruh('pingOk', pingOk);
         });
       }
@@ -1309,7 +1309,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ph = prog(), s = skor(ph), semua = !!(ph.m1 && ph.m2 && ph.m3);
     $('result-final').textContent = String(s.total);
     if (semua) {
-      $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap praktik.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+      $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     } else {
       $('hasil-judul').textContent = 'Simulasi belum selesai';

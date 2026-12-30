@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas ---------- */
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Kelebihan pita 5 GHz adalah…', opsi: ['Kecepatan lebih tinggi dan lebih banyak channel yang tidak tumpang tindih', 'Jangkauan paling jauh', 'Didukung semua adapter murah', 'Tembus tembok tebal'], benar: 0,
         jelas: '5 GHz lebih cepat dan lebih lega, tetapi jangkauannya lebih pendek dan tidak semua perangkat mendukung.' },
       { q: 'Aplikasi WiFi analyzer dipakai untuk…', opsi: ['Membobol password WiFi', 'Membuat hotspot', 'Menambah kecepatan internet', 'Melihat jaringan sekitar beserta channel dan kekuatan sinyalnya'], benar: 3,
-        jelas: 'WiFi analyzer menampilkan SSID tetangga, channel, dan sinyalnya, sehingga kita dapat memilih channel yang paling sepi.' },
+        jelas: 'WiFi analyzer menampilkan SSID tetangga, channel, dan sinyalnya, sehingga Anda dapat memilih channel yang paling sepi.' },
       { q: 'Sinyal WiFi kuat (−50 dBm) tetapi koneksi lambat dan sering putus. Penyebab yang paling mungkin adalah…', opsi: ['Jarak terlalu jauh', 'Interferensi dari banyak jaringan di channel yang sama', 'Password terlalu panjang', 'SSID terlalu pendek'], benar: 1,
         jelas: 'Sinyal kuat berarti jarak bukan masalahnya. Channel yang padat membuat perangkat sering menunggu dan mengirim ulang data.' },
       { q: 'Selain jaringan WiFi lain, perangkat yang dapat mengganggu pita 2,4 GHz adalah…', opsi: ['Lampu LED', 'Kabel UTP', 'Microwave dan perangkat Bluetooth', 'Monitor'], benar: 2,
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -334,12 +334,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ok && !p[m]) { var patch = {}; patch[m] = true; setProg(patch); }
     var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
     if (tombol) tombol.disabled = !ok && !p[m];
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' :
+    if (syarat) syarat.textContent = ok ? 'Misi selesai. Gunakan tombol di atas untuk melanjutkan.' :
       (p[m] ? 'Misi ini sudah tercatat selesai. Masih ada yang bisa menambah skor: ' : 'Untuk menyelesaikan misi ini: ') + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
-  // Misi bisa dibuka langsung (tanpa lewat beranda). Kalau misi sebelumnya belum selesai, cukup beri pengingat.
+  // Misi bisa dibuka langsung (tanpa lewat beranda). Jika misi sebelumnya belum selesai, cukup beri pengingat.
   function bannerUrut(prasyarat, nama, href) {
     var b = $('banner-urut');
     if (!b || prog()[prasyarat]) return;
@@ -616,7 +616,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function cekArah(diam) {
       var h = $('hasil-arah'), m = [];
       if (!polaLihat.wajan) m.push('Lihat dulu pola pancaran antena terarah.');
-      if ($('sel-arah').value !== 'b') m.push($('sel-arah').value ? 'Belum tepat. Untuk jarak jauh ke satu tujuan, sinyal perlu dipusatkan ke arah tujuan.' : 'Pilih jawabanmu.');
+      if ($('sel-arah').value !== 'b') m.push($('sel-arah').value ? 'Belum tepat. Untuk jarak jauh ke satu tujuan, sinyal perlu dipusatkan ke arah tujuan.' : 'Pilih jawaban yang sesuai.');
       if (!m.length) { h.className = 'hasil-uji berhasil'; h.innerHTML = '✔ Benar. Inilah <b>link Point-to-Point</b>: dua antena terarah yang saling berhadapan.'; if (!prog().m1_arah) setProg({ m1_arah: true }); }
       else if (!diam) { h.className = 'hasil-uji gagal'; h.innerHTML = m.join(' '); }
       segarkanSelesai('m1');
@@ -689,7 +689,7 @@ document.addEventListener('DOMContentLoaded', function () {
       else if (hs.share === 'wifi') salah('Wi-Fi 2 (USB adapter) dipakai untuk memancarkan hotspot, jadi tidak bisa sekaligus menjadi sumber internet. Bagikan internet dari <b>Ethernet</b>.');
       else c.push(['ok', 'Internet dari Ethernet akan dibagikan ke perangkat yang tersambung.']);
       if (!s) salah('SSID masih kosong.');
-      else if (s === SSID_AWAL) salah('SSID masih nama bawaan Windows. Ganti dengan nama yang jelas, misalnya nama kelompokmu (contoh: <b>KEL1-TKJ</b>), supaya penerima mudah menemukannya.');
+      else if (s === SSID_AWAL) salah('SSID masih nama bawaan Windows. Ganti dengan nama yang jelas, misalnya nama kelompok Anda (contoh: <b>KEL1-TKJ</b>), supaya penerima mudah menemukannya.');
       else if (s.length > 32) salah('SSID paling panjang 32 karakter.');
       else if (TETANGGA.some(function (t) { return t.ssid.toLowerCase() === s.toLowerCase(); })) salah('Nama <b>' + esc(s) + '</b> sudah dipakai jaringan lain di sekitar. Pakai nama yang unik.');
       else c.push(['ok', 'SSID <b>' + esc(s) + '</b> jelas dan unik.']);
@@ -714,7 +714,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function renderWifi() {
       var w = $('wifi-list'), h = '';
-      if (!hs.aktif) h += '<p class="wifi-catatan">SSID kelompokmu belum muncul karena hotspot belum aktif (Bagian A).</p>';
+      if (!hs.aktif) h += '<p class="wifi-catatan">SSID kelompok Anda belum muncul karena hotspot belum aktif (Bagian A).</p>';
       daftarWifi().forEach(function (n, i) {
         var tersambung = n.milik && rx.konek;
         h += '<div class="wifi-item' + (buka === n.ssid ? ' buka' : '') + (tersambung ? ' tersambung' : '') + '" role="listitem">' +
@@ -722,7 +722,7 @@ document.addEventListener('DOMContentLoaded', function () {
           (tersambung ? 'Connected, secured' : (n.aman ? 'Secured' : 'Open')) + '</small></span></button>';
         if (buka === n.ssid && !tersambung) {
           if (n.milik) h += '<div class="wifi-form"><label class="field-label" for="rx-pass">Enter the network security key</label><input class="win-input" id="rx-pass" autocomplete="off" spellcheck="false"><button type="button" class="btn btn-primary btn-kecil" id="btn-rx">Connect</button></div>';
-          else h += '<div class="wifi-form"><p class="wifi-catatan">Ini jaringan milik orang lain. Cari SSID hotspot kelompokmu.</p></div>';
+          else h += '<div class="wifi-form"><p class="wifi-catatan">Ini jaringan milik orang lain. Cari SSID hotspot kelompok Anda.</p></div>';
         }
         h += '</div>';
       });
@@ -1004,7 +1004,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ph = prog(), s = skor(ph), semua = !!(ph.m1 && ph.m2 && ph.m3);
     $('result-final').textContent = String(s.total);
     if (semua) {
-      $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap praktik.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+      $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     } else {
       $('hasil-judul').textContent = 'Simulasi belum selesai';

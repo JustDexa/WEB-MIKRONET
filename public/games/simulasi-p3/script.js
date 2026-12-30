@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas ---------- */
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Menu Winbox untuk memberi IP pada port router adalah…', opsi: ['Interfaces', 'System → Identity', 'IP → Addresses', 'Bridge'], benar: 2,
         jelas: '<b>IP → Addresses</b> berisi daftar IP pada setiap interface router.' },
       { q: 'Menu Winbox untuk menjalankan perintah seperti <span class="mono">ping</span> langsung di router adalah…', opsi: ['New Terminal', 'Files', 'Log', 'Quick Set'], benar: 0,
-        jelas: '<b>New Terminal</b> membuka jendela perintah RouterOS. Di sana kamu bisa mengetik ping, misalnya ping 8.8.8.8.' },
+        jelas: '<b>New Terminal</b> membuka jendela perintah RouterOS. Masukkan perintah ping, misalnya ping 8.8.8.8.' },
       { q: 'Pada praktik hari ini, port <b>ether1</b> dipakai sebagai…', opsi: ['Port untuk PC1', 'Port WAN yang tersambung ke internet', 'Port untuk PC2', 'Port cadangan yang tidak dipakai'], benar: 1,
         jelas: 'ether1 = WAN (ke internet). ether2 ke PC1 dan ether3 ke PC2 adalah LAN.' }
     ],
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Pesan <span class="mono">Reply from 192.168.11.2: Destination host unreachable</span> saat PC1 ping PC2 biasanya berarti…', opsi: ['PC2 mati', 'PC1 tidak menemukan gatewaynya, misalnya gateway salah tulis', 'Ping berhasil', 'DNS salah'], benar: 1,
         jelas: 'Pesan itu datang dari PC1 sendiri: ia tidak bisa mengirim paket karena gateway tidak ditemukan di jaringannya.' },
       { q: 'Urutan uji ping yang baik saat mencari masalah adalah…', opsi: ['Langsung ke google.com', 'PC tujuan dulu, lalu gateway', 'Gateway sendiri → gateway jaringan lain → PC lain', 'Acak saja'], benar: 2,
-        jelas: 'Uji dari yang terdekat. Kalau gateway sendiri saja gagal, masalahnya ada di PC atau kabel, belum perlu memeriksa yang jauh.' },
+        jelas: 'Uji dari yang terdekat. Jika gateway sendiri saja gagal, masalahnya ada di PC atau kabel, belum perlu memeriksa yang jauh.' },
       { q: 'Alamat <span class="mono">192.168.11.0</span> tidak boleh dipakai sebagai IP PC karena…', opsi: ['Itu alamat network (alamat jaringannya sendiri)', 'Itu alamat broadcast', 'Itu milik router', 'Angkanya terlalu kecil'], benar: 0,
         jelas: 'Alamat pertama di jaringan /24 adalah network address. Host memakai .1 sampai .254.' }
     ],
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -335,11 +335,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // Progres lama: misi yang dulu sudah selesai tetap selesai walau ada tugas baru yang belum dikerjakan.
     var dulu = !ok && !!p[m];
     if (tombol) tombol.disabled = !ok && !dulu;
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : dulu ? 'Misi ini sudah tercatat selesai. Ada tugas baru yang bisa menambah skormu: ' + kurang.join(', ') + '.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
+    if (syarat) syarat.textContent = ok ? 'Misi selesai. Gunakan tombol di atas untuk melanjutkan.' : dulu ? 'Misi ini sudah tercatat selesai. Tugas tambahan untuk meningkatkan skor: ' + kurang.join(', ') + '.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
-  // Misi bisa dibuka langsung (tanpa lewat beranda). Kalau misi sebelumnya belum selesai, cukup beri pengingat.
+  // Misi bisa dibuka langsung (tanpa lewat beranda). Jika misi sebelumnya belum selesai, cukup beri pengingat.
   function bannerUrut(prasyarat, nama, href) {
     var b = $('banner-urut');
     if (!b || prog()[prasyarat]) return;
@@ -636,7 +636,7 @@ document.addEventListener('DOMContentLoaded', function () {
     'Bridge': 'Bridge menggabungkan beberapa port menjadi satu jaringan.',
     'Wireless': 'Wireless mengatur WiFi pada router yang punya antena.',
     'IP>ARP': 'ARP berisi pasangan IP dan MAC perangkat yang dikenal router.',
-    'IP>DHCP Server': 'DHCP Server membagikan IP ke perangkat lain. Router kita justru perlu meminta IP.',
+    'IP>DHCP Server': 'DHCP Server membagikan IP ke perangkat lain. Router ini perlu meminta alamat IP.',
     'IP>DNS': 'DNS mengatur penerjemah nama domain.',
     'IP>Routes': 'Routes berisi tabel routing router.',
     'IP>Pool': 'Pool berisi rentang IP untuk DHCP Server.',
@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', function () {
       else if (user.toLowerCase() !== 'admin') cek.push(['err', 'User <span class="mono">' + esc(user) + '</span> tidak ada. User bawaan MikroTik adalah <span class="mono">admin</span>.']);
       if (pass !== '') cek.push(['err', 'Password salah. Router yang baru di-reset <b>belum punya password</b>: kosongkan kolom Password.']);
       if (!cek.length) {
-        cek.push(['ok', 'Connected to F4:1E:57:95:7E:5B. Kamu berhasil masuk ke router lewat MAC Address.']);
+        cek.push(['ok', 'Connected to F4:1E:57:95:7E:5B. Koneksi ke router melalui alamat MAC berhasil.']);
         cek.push(['info', 'Di lab, router yang sudah diberi password oleh guru tetap memakai password itu.']);
         $('lg-status').textContent = 'Connected.';
         if (!prog().m1_login) setProg({ m1_login: true });
@@ -871,7 +871,7 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (!dalamJaringan(d.ip, x[1] + '.0', 24)) m.push('IP ' + esc(d.ip) + ' bukan bagian jaringan ' + x[1] + '.0/24 milik ' + x[2] + '.');
         else { var h = +d.ip.split('.')[3]; if (h === 0) m.push(esc(d.ip) + ' adalah alamat network.'); else if (h === 255) m.push(esc(d.ip) + ' adalah alamat broadcast.'); else if (h === 1) m.push(esc(d.ip) + ' sudah dipakai router (gateway). Pakai alamat lain, misalnya ' + x[1] + '.2.'); }
         if (String(d.mask || '').trim() !== '255.255.255.0') m.push('Subnet mask harus <span class="mono">255.255.255.0</span> (sama dengan /24).');
-        if (!samaIP(d.gw, gw)) m.push('Default gateway ' + nm + ' harus <span class="mono">' + gw + '</span>, yaitu IP ' + x[2] + ' yang tersambung ke ' + nm + '.' + (samaIP(d.gw, k === 'pc1' ? '192.168.22.1' : '192.168.11.1') ? ' Alamat yang kamu tulis adalah gateway PC lain.' : ''));
+        if (!samaIP(d.gw, gw)) m.push('Default gateway ' + nm + ' harus <span class="mono">' + gw + '</span>, yaitu IP ' + x[2] + ' yang tersambung ke ' + nm + '.' + (samaIP(d.gw, k === 'pc1' ? '192.168.22.1' : '192.168.11.1') ? ' Alamat yang dimasukkan adalah gateway PC lain.' : ''));
         if (!samaIP(d.dns, '8.8.8.8') && !samaIP(d.dns, gw)) m.push('Isi Preferred DNS server dengan <span class="mono">8.8.8.8</span> (dipakai di Misi 3).');
         if (m.length) { ok = false; m.forEach(function (t) { cek.push(['err', '<b>' + nm + ':</b> ' + t]); }); }
         else cek.push(['ok', '<b>' + nm + '</b>: ' + esc(d.ip) + '/24, gateway ' + gw + '.']);
@@ -1152,7 +1152,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
     var BIN_ATUR = { dhcp: 'IP → DHCP Client', dns: 'IP → DNS', nat: 'IP → Firewall → NAT', fl: 'IP → Firewall → Filter Rules' };
     sortir({ kunci: 'srtMenu', wadah: 'srt-menu', tombol: 'btn-cek-sortir', cekEl: 'cek-sortir', tugas: 'm3_sortir', misi: 'm3',
-      petunjuk: 'Ingat jendela tempat kamu mengisinya di Bagian A sampai E.', item: ATUR,
+      petunjuk: 'Ingat jendela yang sesuai di Bagian A sampai E.', item: ATUR,
       bin: [{ id: 'dhcp', t: BIN_ATUR.dhcp }, { id: 'dns', t: BIN_ATUR.dns }, { id: 'nat', t: BIN_ATUR.nat }, { id: 'fl', t: BIN_ATUR.fl }],
       benar: function (it) { return it.b; }, jelas: function (it) { return BIN_ATUR[it.b] + ': ' + it.j; } });
 
@@ -1169,7 +1169,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ph = prog(), s = skor(ph), semua = !!(ph.m1 && ph.m2 && ph.m3);
     $('result-final').textContent = String(s.total);
     if (semua) {
-      $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap praktik.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+      $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     } else {
       $('hasil-judul').textContent = 'Simulasi belum selesai';

@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas IP ---------- */
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var s = String(str || '').trim();
     if (s === '') return 'IP masih kosong.';
     var bagian = s.split('.');
-    if (bagian.length !== 4) return 'IP harus terdiri dari 4 angka yang dipisah titik. Yang kamu tulis punya ' + bagian.length + ' bagian.';
+    if (bagian.length !== 4) return 'IP harus terdiri dari 4 angka yang dipisah titik. Alamat yang dimasukkan memiliki ' + bagian.length + ' bagian.';
     for (var i = 0; i < 4; i++) {
       if (!/^\d{1,3}$/.test(bagian[i].trim())) return 'Bagian ke-' + (i + 1) + ' ("' + bagian[i] + '") bukan angka 0–255.';
       if (parseInt(bagian[i], 10) > 255) return 'Bagian ke-' + (i + 1) + ' bernilai ' + parseInt(bagian[i], 10) + ', padahal maksimal 255 (8 bit = 11111111 = 255).';
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { q: 'Untuk membuat <b>4 subnet</b> dari /24, prefix yang dipakai…', opsi: ['/25', '/26', '/27', '/28'], benar: 1, jelas: '/24 → /25 (2 subnet) → /26 (4 subnet). Ukuran bloknya 256 ÷ 4 = 64.' },
       { q: 'Sebuah lab butuh <b>25 komputer</b>. Prefix terkecil yang cukup…', opsi: ['/26', '/27', '/28', '/29'], benar: 1, jelas: 'Lihat kolom host per subnet: /28 cuma 14 (kurang), /27 = 30 (cukup dan paling hemat).' },
       { q: 'Jumlah host yang bisa dipakai pada <span class="mono">/30</span>…', opsi: ['4', '2', '0', '6'], benar: 1, jelas: 'Ukuran blok /30 = 4 alamat. Dikurangi network dan broadcast, sisa 2 PC.' },
-      { q: 'IP <span class="mono">192.168.10.70/26</span> berada di subnet dengan network address…', opsi: ['192.168.10.0', '192.168.10.64', '192.168.10.70', '192.168.10.128'], benar: 1, jelas: 'Lompat 64: subnet mulai di .0, .64, .128, .192. Angka 70 ada di subnet .64 – .127, jadi network address-nya .64. Coba lihat batang di atas!' }
+      { q: 'IP <span class="mono">192.168.10.70/26</span> berada di subnet dengan network address…', opsi: ['192.168.10.0', '192.168.10.64', '192.168.10.70', '192.168.10.128'], benar: 1, jelas: 'Lompat 64: subnet mulai di .0, .64, .128, .192. Angka 70 ada di subnet .64 – .127, jadi network address-nya .64. Perhatikan diagram di atas.' }
     ];
     var tombol2 = $('btn-m2-selesai');
     function mulai2() {
@@ -772,7 +772,7 @@ document.addEventListener('DOMContentLoaded', function () {
       pesan(esc(n.name) + ' dihapus.', 'ok'); berubah();
     });
 
-    duaKlik($('btn-kosongkan'), 'Yakin? Klik lagi untuk menghapus semua', function () {
+    duaKlik($('btn-kosongkan'), 'Klik kembali untuk menghapus semua', function () {
       kosongkan(); berubah(); pesan('Kanvas sudah dikosongkan.', 'ok');
     });
     function kosongkan() { tutupForm(); conns.forEach(function (c) { c.line.remove(); }); nodes.forEach(function (n) { n.el.remove(); }); conns = []; nodes = []; nextId = 1; }
@@ -868,7 +868,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (h.t1 && !p.t1) patch.t1 = true;
       if (h.t2ok && !p.t2) patch.t2 = true;
       if (Object.keys(patch).length) setProg(patch);
-      if (h.t1) pesan(h.t2ok ? '🎉 Topologi standar lengkap dengan router! Coba kirim ping.' : '✅ Tantangan 1 selesai! Sekarang uji dengan <b>ping</b> di bawah kanvas.', 'ok');
+      if (h.t1) pesan(h.t2ok ? 'Topologi sudah mencakup router. Uji koneksi dengan ping.' : '✅ Tantangan 1 selesai. Uji koneksi dengan <b>ping</b> di bawah kanvas.', 'ok');
       else pesan('Masih ada ' + h.umum.length + ' hal yang perlu diperbaiki. Lihat daftar Pemeriksa.', 'err');
       segarkanTantangan();
       return h;
@@ -931,8 +931,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (dari === ke) { tulis(['Pilih PC tujuan yang berbeda.']); return; }
       var oA = parseIP(dari.ip), oB = parseIP(ke.ip);
       var kepala = ['C:\\> ping ' + (ke.ip || '(IP belum diatur)'), ''];
-      if (!oA) { tulis(kepala.concat(['IP ' + dari.name + ' belum diatur atau tidak valid.', '', 'Kenapa gagal? Pengirim belum punya alamat, jadi tidak bisa mengirim paket.'])); return; }
-      if (!oB) { tulis(kepala.concat(['Ping request could not find host.', '', 'Kenapa gagal? ' + ke.name + ' belum punya IP yang valid.'])); return; }
+      if (!oA) { tulis(kepala.concat(['IP ' + dari.name + ' belum diatur atau tidak valid.', '', 'Penyebab kegagalan: Pengirim belum memiliki alamat IP sehingga tidak dapat mengirim paket.'])); return; }
+      if (!oB) { tulis(kepala.concat(['Ping request could not find host.', '', 'Penyebab kegagalan: ' + ke.name + ' belum memiliki alamat IP yang valid.'])); return; }
       var rute = jalur(dari, ke), alasan = '';
       var konflik = nodes.filter(function (n) { return n !== ke && n.ip === ke.ip; }).length > 0 || dari.ip === ke.ip;
       if (!rute) alasan = conns.length ? 'Tidak ada jalur kabel lewat switch dari ' + dari.name + ' ke ' + ke.name + '. Ingat: PC tidak meneruskan data; sambungkan semua PC ke switch.' : 'Belum ada kabel sama sekali.';
@@ -947,7 +947,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var sampai = rute ? titik.slice(0, Math.max(1, titik.length - 1)) : titik;
         gerak(sampai.length > 1 ? sampai : [titik[0], { x: titik[0].x + 30, y: titik[0].y }], 'gagal').then(function () {
           for (var i = 0; i < 4; i++) log.push('Request timed out.');
-          log.push('', 'Ping statistics for ' + ke.ip + ':', '    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),', '', '✘ Kenapa gagal? ' + alasan);
+          log.push('', 'Ping statistics for ' + ke.ip + ':', '    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),', '', '✘ Penyebab kegagalan: ' + alasan);
           tulis(log); paket.hidden = true; sibuk = false; $('btn-ping').disabled = false;
         });
         return;
@@ -958,12 +958,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (arp) log.push('Request timed out.');
         for (var i = 0; i < diterima; i++) log.push('Reply from ' + ke.ip + ': bytes=32 time<1ms TTL=' + (ke.type === 'router' ? 255 : 128));
         log.push('', 'Ping statistics for ' + ke.ip + ':', '    Packets: Sent = 4, Received = ' + diterima + ', Lost = ' + (4 - diterima) + ' (' + (arp ? 25 : 0) + '% loss),', '');
-        log.push('✔ Berhasil! Paket lewat ' + titik.length + ' perangkat: ' + rute.map(function (n) { return n.name; }).join(' → ') + ' lalu balasan kembali.');
+        log.push('✔ Berhasil. Paket lewat ' + titik.length + ' perangkat: ' + rute.map(function (n) { return n.name; }).join(' → ') + ' lalu balasan kembali.');
         if (arp) log.push('  Paket pertama "timed out" karena perangkat masih saling kenalan (ARP). Ini normal; kirim lagi, hasilnya 4 Reply.');
         tulis(log); paket.hidden = true; sibuk = false; $('btn-ping').disabled = false;
         var h = cekTopologi();
-        if (h.t1 && !prog().ping) { setProg({ ping: true, t1: true }); pesan('✅ Ping berhasil! Tantangan uji ping selesai.', 'ok'); }
-        else if (!h.t1) pesan('Ping berhasil, tetapi topologimu belum lolos pemeriksa. Tekan <b>Periksa topologi</b> dan perbaiki dulu.', 'warn');
+        if (h.t1 && !prog().ping) { setProg({ ping: true, t1: true }); pesan('✅ Ping berhasil. Tantangan uji ping selesai.', 'ok'); }
+        else if (!h.t1) pesan('Ping berhasil, tetapi topologi Anda belum lolos pemeriksa. Tekan <b>Periksa topologi</b> dan perbaiki dulu.', 'warn');
         segarkanTantangan();
       });
     });
@@ -993,7 +993,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!ph.m3) { window.location.replace('index.html'); return; }
     var s = skor(ph);
     $('result-final').textContent = String(s.total);
-    $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap praktik.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+    $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     var baris = [
       ['Misi 1 · Kuis IP address (' + (ph.m1 ? ph.m1.benar : 0) + '/5 benar)', s.m1 + ' / ' + 5 * POIN_SOAL.m1],

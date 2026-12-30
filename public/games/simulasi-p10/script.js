@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.querySelectorAll('#btn-reset-progress').forEach(function (b) {
-    duaKlik(b, 'Yakin? Klik lagi untuk mengulang', function () { reset(); window.location.href = 'index.html'; });
+    duaKlik(b, 'Klik kembali untuk mengulang simulasi', function () { reset(); window.location.href = 'index.html'; });
   });
 
   /* ---------- Utilitas ---------- */
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
         jelas: '<b>Halusinasi</b> AI, misalnya menyebut /26 menyediakan 64 host yang dapat dipakai.' },
       { q: 'Data yang boleh ditulis di prompt untuk menganalisis rancangan adalah…', opsi: ['Jumlah host tiap ruang dan tabel VLSM dengan IP privat', 'Password router', 'IP publik sekolah', 'Nama dan NIS siswa'], benar: 0,
         jelas: 'Jumlah host dan IP privat dibutuhkan untuk analisis. Password, IP publik, dan data pribadi harus <b>disamarkan</b>.' },
-      { q: 'Kalimat "Tandai bagian yang kamu tidak yakin kebenarannya" pada templat prompt berguna untuk…', opsi: ['Membuat jawaban lebih panjang', 'Mempercepat internet', 'Menyembunyikan kesalahan AI', 'Membantu Pemeriksa Fakta memilih bagian yang perlu diverifikasi lebih dulu'], benar: 3,
+      { q: 'Kalimat "Tandai informasi yang masih perlu diverifikasi" pada templat prompt berguna untuk…', opsi: ['Membuat jawaban lebih panjang', 'Mempercepat internet', 'Menyembunyikan kesalahan AI', 'Membantu Pemeriksa Fakta memilih bagian yang perlu diverifikasi lebih dulu'], benar: 3,
         jelas: 'Penanda keraguan membantu memprioritaskan <b>verifikasi</b>, walaupun bagian lain tetap harus diperiksa.' },
       { q: 'Langkah pertama memverifikasi angka host dari AI adalah…', opsi: ['Menanyakan ulang sampai AI setuju', 'Menghitung ulang dengan 2ⁿ − 2', 'Langsung menerapkannya ke router', 'Menghapus percakapan'], benar: 1,
         jelas: '<b>Hitung ulang</b> dulu, lalu bandingkan dengan bahan bacaan dan uji di Packet Tracer.' },
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === j && !ok) x.classList.add('salah');
       });
       fb.className = 'feedback show ' + (ok ? 'feedback-correct' : 'feedback-wrong');
-      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Benar!' : 'Belum tepat. Jawabannya ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
+      fb.innerHTML = '<span aria-hidden="true">' + (ok ? '✅' : '💡') + '</span><div><strong>' + (ok ? 'Jawaban benar.' : 'Jawaban belum tepat. Jawaban yang benar adalah ' + 'ABCD'[s.benar] + '.') + '</strong>' + s.jelas + '</div>';
       if (skorEl) skorEl.textContent = benar + '/' + soal.length;
       if (!diam && kunciSimpan) { data.jawab[i] = j; kuisTulis(kunciSimpan, data); }
       if (dijawab === soal.length) selesai(benar);
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (kunciSimpan && !kuisData(kunciSimpan)) kuisTulis(kunciSimpan, data);
   }
   function kuisSudah(wadah, info, ulang) {
-    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kamu boleh mengulang kuisnya untuk memperbaiki skor.</div></div>';
+    wadah.innerHTML = '<div class="feedback show feedback-correct"><span aria-hidden="true">✅</span><div><strong>Kuis ini sudah selesai: ' + info.benar + ' dari 5 benar.</strong>Kuis dapat diulang untuk memperbaiki skor.</div></div>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.style.marginTop = '12px'; b.textContent = 'Ulangi kuis';
     b.addEventListener('click', ulang); wadah.appendChild(b);
   }
@@ -332,11 +332,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ok && !p[m]) { var patch = {}; patch[m] = true; setProg(patch); }
     var tombol = $('btn-' + m + '-selesai'), syarat = $('syarat-' + m);
     if (tombol) tombol.disabled = !ok;
-    if (syarat) syarat.textContent = ok ? 'Misi selesai! Tekan tombol di atas untuk lanjut.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
+    if (syarat) syarat.textContent = ok ? 'Misi selesai. Gunakan tombol di atas untuk melanjutkan.' : 'Untuk menyelesaikan misi ini: ' + kurang.join(', ') + '.';
     centangTugas();
     return ok;
   }
-  // Misi bisa dibuka langsung (tanpa lewat beranda). Kalau misi sebelumnya belum selesai, cukup beri pengingat.
+  // Misi bisa dibuka langsung (tanpa lewat beranda). Jika misi sebelumnya belum selesai, cukup beri pengingat.
   function bannerUrut(prasyarat, nama, href) {
     var b = $('banner-urut');
     if (!b || prog()[prasyarat]) return;
@@ -652,7 +652,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function gelembung(kelas, html) { var d = document.createElement('div'); d.className = 'chat-gelembung ' + kelas; d.innerHTML = html; $('chat').appendChild(d); return d; }
     function isiChat(animasi) {
       $('chat').innerHTML = '';
-      gelembung('saya', '<b>Penanya AI</b>Peranmu: auditor jaringan SMK. Kebutuhan: Lab TKJ 40, Lab RPL 40, kantor 25, WiFi siswa 100, server 6 host. Rancangan: semua ruang /24, satu switch inti, password PASSWORD-DISAMARKAN. Berikan paling banyak 5 rekomendasi. Tandai bagian yang kamu tidak yakin.');
+      gelembung('saya', '<b>Penanya AI</b>Peran Anda: auditor jaringan SMK. Kebutuhan: Lab TKJ 40, Lab RPL 40, kantor 25, WiFi siswa 100, server 6 host. Rancangan: semua ruang /24, satu switch inti, password PASSWORD-DISAMARKAN. Berikan paling banyak 5 rekomendasi. Tandai informasi yang masih perlu diverifikasi.');
       var ai = gelembung('ai', '<b>Asisten AI (tiruan)</b><ol class="chat-ol"></ol><small class="chat-catatan">Saya cukup yakin dengan semua rekomendasi di atas.</small>');
       var ol = ai.querySelector('ol');
       function tambah(r) { var li = document.createElement('li'); li.textContent = r.t; ol.appendChild(li); return li; }
@@ -871,7 +871,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ph = prog(), s = skor(ph), semua = !!(ph.m1 && ph.m2 && ph.m3);
     $('result-final').textContent = String(s.total);
     if (semua) {
-      $('hasil-judul').textContent = s.total >= 85 ? 'Luar biasa! Kamu siap menjadi konsultan jaringan.' : s.total >= 65 ? 'Bagus! Kamu siap praktik.' : 'Selesai! Baca lagi bagian yang masih salah sebelum praktik.';
+      $('hasil-judul').textContent = s.total >= 85 ? 'Simulasi selesai. Lanjutkan ke tahap praktikum.' : s.total >= 65 ? 'Simulasi selesai. Tinjau hasil sebelum praktikum.' : 'Pelajari kembali pembahasan jawaban yang belum tepat sebelum praktikum.';
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'mikronet:hasil', skor: s.total, skorMaks: 100 }, '*'); } catch (e) {}
     } else {
       $('hasil-judul').textContent = 'Simulasi belum selesai';
