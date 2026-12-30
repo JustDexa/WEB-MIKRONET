@@ -99,12 +99,14 @@ $r = $post($dasar);
 cek('daftar berhasil -> alih ke /siswa', str_ends_with($r['lokasi'], '/siswa'), $r['lokasi']);
 $r = $s1->get('/siswa');
 cek('beranda siswa tampil untuk akun baru', $r['kode'] === 200 && str_contains($r['isi'], 'Halo, Budi'));
+cek('beranda tanpa topik mengajak siswa bertanya', str_contains($r['isi'], 'Diskusi terbaru') && str_contains($r['isi'], 'Belum ada diskusi') && str_contains($r['isi'], '/diskusi?tulis=1#tulis'));
+cek('tautan bertanya membuka formulir diskusi', str_contains($s1->get('/diskusi?tulis=1')['isi'], 'id="tulis" open'));
 cek('daftar lagi saat sudah login -> dialihkan', $s1->get('/daftar')['kode'] === 302);
 
 echo "== Login, throttling, keluar ==\n";
 $x = new Klien($base);
 $r = $x->masuk('siswa1@mikronet.test', 'salah'); cek('login salah kembali ke /masuk', str_ends_with($r['lokasi'], '/masuk'));
-$r = $x->get('/masuk', ['ikuti' => false]); cek('login form 200', $r['kode'] === 200 && str_contains($r['isi'], 'Email atau password salah'));
+$r = $x->get('/masuk', ['ikuti' => false]); cek('login form 200', $r['kode'] === 200 && str_contains($r['isi'], 'Email atau kata sandi salah'));
 $x2 = new Klien($base);
 for ($i = 0; $i < 6; $i++) { $x2->masuk('korban@contoh.id', 'salah' . $i); }
 $r = $x2->get('/masuk'); 
@@ -189,6 +191,10 @@ $r = $a->get('/modul/1'); cek('3 langkah selesai, pengumpulan berikutnya, LKPD d
 $r = $a->get('/modul/1/lembar'); cek('LKPD terkunci sebelum pengumpulan', $r['kode'] === 302 && str_ends_with($r['lokasi'], '/modul/1'));
 $r = $a->get('/modul/1/refleksi'); cek('refleksi terkunci sebelum pengumpulan', $r['kode'] === 302 && str_ends_with($r['lokasi'], '/modul/1'));
 $r = $a->get('/alat/subnet'); cek('alat bantu menampilkan kalkulator IP', $r['kode'] === 200 && str_contains($r['isi'], 'id="sn-ip"') && str_contains($r['isi'], 'id="sn-cidr"') && str_contains($r['isi'], 'js/subnet.js'));
+foreach (['ip', 'vlsm', 'basis', 'band', 'radio', 'cli', 'kata', 'cek'] as $alat) {
+    $r = $a->get('/alat/subnet?alat=' . $alat);
+    cek("alat bantu $alat tampil dan terpilih", $r['kode'] === 200 && str_contains($r['isi'], '/alat/subnet?alat=' . $alat . '" aria-current="page"'));
+}
 $r = $a->get('/nilai'); cek('halaman nilai 200', $r['kode'] === 200);
 
 echo "== Pengumpulan (siswa1) ==\n";
@@ -319,9 +325,9 @@ $r = $ad->get('/admin/pengguna'); cek('daftar pengguna tampil semua peran', str_
 cek('guru dengan 2 kelas tampil sekali (tidak dobel)', substr_count($r['isi'], '<b>Guru Pengajar 1</b>') === 1 && str_contains($r['isi'], 'XI TKJ 1, XI TKJ 2'));
 $ad->segarkan('/admin/pengguna');
 $r = $ad->req('POST', '/admin/guru', ['post' => http_build_query(['_csrf' => $ad->tokenTerakhir, 'nama' => 'Guru Baru', 'email' => 'guru.baru@contoh.id'])]);
-$r = $ad->get('/admin/pengguna'); preg_match('/Password sementara: ([^\s<]+)/', $r['isi'], $mp); $sementara = $mp[1] ?? '';
+$r = $ad->get('/admin/pengguna'); preg_match('/Kata sandi sementara: ([^\s<]+)/', $r['isi'], $mp); $sementara = $mp[1] ?? '';
 cek('akun guru dibuat + password sementara ditampilkan sekali', $sementara !== '', substr($r['isi'], 0, 0));
-$r = $ad->get('/admin/pengguna'); cek('password sementara tidak tampil lagi setelah reload', !str_contains($r['isi'], 'Password sementara: '));
+$r = $ad->get('/admin/pengguna'); cek('password sementara tidak tampil lagi setelah reload', !str_contains($r['isi'], 'Kata sandi sementara: '));
 $gb = new Klien($base); $r = $gb->masuk('guru.baru@contoh.id', $sementara);
 $r = $gb->get('/guru/kelas'); cek('guru dengan sandi sementara dipaksa ganti password', str_ends_with($r['lokasi'], '/akun/password'), $r['lokasi']);
 $gb->segarkan('/akun/password');
@@ -337,7 +343,7 @@ $bb = new Klien($base); $r = $bb->masuk('budi@contoh.id', 'rahasia123'); $r2 = $
 cek('akun nonaktif tidak bisa masuk', str_ends_with($r['lokasi'], '/masuk') && $r2['kode'] === 302);
 $r = $asing->get('/siswa'); cek('sesi yang sedang berjalan ikut tertolak saat dinonaktifkan', $r['kode'] === 302);
 $ad->req('POST', "/admin/pengguna/$idBudi/reset", ['post' => http_build_query(['_csrf' => $ad->tokenTerakhir])]);
-cek('reset password menampilkan sandi sementara', (bool) preg_match('/Password sementara: ([^\s<]+)/', $ad->get('/admin/pengguna/' . $idBudi)['isi']));
+cek('reset password menampilkan sandi sementara', (bool) preg_match('/Kata sandi sementara: ([^\s<]+)/', $ad->get('/admin/pengguna/' . $idBudi)['isi']));
 $r = $g->get('/kelola/modul'); cek('guru bisa membuka kelola modul', $r['kode'] === 200);
 $r = $a->get('/kelola/modul'); cek('siswa tidak bisa kelola modul (403)', $r['kode'] === 403);
 $g->segarkan('/kelola/modul');
@@ -398,9 +404,9 @@ $lb1 = json_decode(file_get_contents(__DIR__ . '/../database/content/lembar-p1.j
 $g->segarkan('/kelola/modul/1/isi/lembar');
 $ubah = $lb1; $ubah['pg'][0]['kunci'] = ($ubah['pg'][0]['kunci'] + 1) % count($ubah['pg'][0]['opsi']);
 $r = $g->postJson('/kelola/modul/1/isi/lembar', ['isi' => $ubah]);
-cek('kunci jawaban soal yang sudah dijawab tidak bisa diubah (422)', $r['kode'] === 422 && str_contains($r['isi'], 'tidak bisa diubah'), $r['isi']);
+cek('kunci jawaban soal yang sudah dijawab tidak bisa diubah (422)', $r['kode'] === 422 && str_contains($r['isi'], 'tidak dapat diubah'), $r['isi']);
 $ubah = $lb1; array_shift($ubah['pg']);
-$r = $g->postJson('/kelola/modul/1/isi/lembar', ['isi' => $ubah]); cek('soal yang sudah dijawab tidak bisa dihapus (422)', $r['kode'] === 422 && str_contains($r['isi'], 'tidak bisa dihapus'));
+$r = $g->postJson('/kelola/modul/1/isi/lembar', ['isi' => $ubah]); cek('soal yang sudah dijawab tidak bisa dihapus (422)', $r['kode'] === 422 && str_contains($r['isi'], 'tidak dapat dihapus'));
 $ubah = $lb1; $ubah['pg'][0]['soal'] .= ' (dirapikan)'; $ubah['pg'][] = ['id' => 'pg99', 'soal' => 'Soal tambahan: 255.255.255.0 sama dengan prefix …', 'opsi' => ['/8', '/16', '/24', '/32'], 'kunci' => 2, 'bahas' => '24 bit bernilai 1.', 'topik' => 'Subnet mask'];
 $r = $g->postJson('/kelola/modul/1/isi/lembar', ['isi' => $ubah]); $j = json_decode($r['isi'], true);
 cek('teks soal lama boleh dirapikan dan soal baru boleh ditambah', $r['kode'] === 200 && count($j['isi']['pg'] ?? []) === count($lb1['pg']) + 1, $r['isi']);
@@ -410,7 +416,7 @@ cek('soal PG tanpa kunci ditolak dengan pesan jelas', $r['kode'] === 422 && str_
 // Pengumpulan (lkpd) modul 1 sudah dikumpulkan dan dinilai
 $lk1 = json_decode(file_get_contents(__DIR__ . '/../database/content/lkpd-p1.json'), true);
 $ubah = $lk1; array_shift($ubah['bagian'][0]['butir']);
-$r = $g->postJson('/kelola/modul/1/isi/lkpd', ['isi' => $ubah]); cek('butir pengumpulan yang sudah diisi tidak bisa dihapus', $r['kode'] === 422 && str_contains($r['isi'], 'tidak bisa dihapus'));
+$r = $g->postJson('/kelola/modul/1/isi/lkpd', ['isi' => $ubah]); cek('butir pengumpulan yang sudah diisi tidak bisa dihapus', $r['kode'] === 422 && str_contains($r['isi'], 'tidak dapat dihapus'));
 $pdoU = new PDO('sqlite:' . __DIR__ . '/../storage/test.sqlite');
 $pdoU->exec("UPDATE lkpd_pengumpulan SET rubrik_skor = '[1]' WHERE modul_id = 1 AND rubrik_skor IS NULL AND id = (SELECT MIN(id) FROM lkpd_pengumpulan WHERE modul_id = 1)");
 $ubah = $lk1; $ubah['rubrik'][0]['maks'] += 5;
@@ -463,7 +469,7 @@ $g->req('POST', "/kelola/modul/$idHapus/hapus", ['post' => http_build_query(['_c
 cek('modul tanpa data siswa terhapus', !str_contains($g->get('/kelola/modul')['isi'], '<b>Modul uji hapus</b>') && $g->get('/kelola/modul/' . $idHapus)['kode'] === 404);
 $g->segarkan('/kelola/modul/1');
 $g->req('POST', '/kelola/modul/1/hapus', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir, 'konfirmasi' => '1'])]);
-cek('modul yang punya data siswa tidak bisa dihapus', $g->get('/kelola/modul/1')['kode'] === 200 && str_contains($g->get('/kelola/modul/1')['isi'], 'Tidak bisa dihapus, sudah ada data siswa'));
+cek('modul yang punya data siswa tidak bisa dihapus', $g->get('/kelola/modul/1')['kode'] === 200 && str_contains($g->get('/kelola/modul/1')['isi'], 'Modul tidak dapat dihapus karena sudah berisi data siswa'));
 $r = $g->get('/kelola/simulasi'); cek('guru melihat daftar simulasi', $r['kode'] === 200 && str_contains($r['isi'], 'simulasi-p1') && !str_contains($r['isi'], 'name="zip"') && !str_contains($r['isi'], '/hapus"') && str_contains($ad->get('/kelola/simulasi')['isi'], 'name="zip"'));
 $buatZip = function (array $isi) { $f = tempnam(sys_get_temp_dir(), 'zip') . '.zip'; $z = new ZipArchive(); $z->open($f, ZipArchive::CREATE); foreach ($isi as $n => $t) { $z->addFromString($n, $t); } $z->close(); return $f; };
 $kirimZip = function (Klien $k, string $folder, string $zip, bool $timpa = false) use ($base) {
@@ -681,7 +687,7 @@ $atur($idPre, ['status' => 'sembarang', 'durasi' => 30]);
 cek('status tidak dikenal ditolak', str_contains($a->get('/kuis/pretest')['isi'], 'Belum dibuka'));
 $atur($idPre, ['status' => 'dibuka', 'durasi' => 30, 'acak' => 1]);
 $r = $a->get('/kuis/pretest'); cek('pretest dibuka -> tombol Mulai muncul', str_contains($r['isi'], 'Mulai kuis') && str_contains($r['isi'], '<dt>Soal</dt><dd>30</dd>'));
-$r = $a->get('/siswa'); cek('beranda menampilkan pretest sebagai tugas', str_contains($r['isi'], 'Pretest MIKRO-NET') && str_contains($r['isi'], 'Sudah dibuka gurumu'));
+$r = $a->get('/siswa'); cek('beranda menampilkan pretest sebagai tugas', str_contains($r['isi'], 'Pretest MIKRO-NET') && str_contains($r['isi'], 'Sudah dibuka oleh guru'));
 cek('beranda menampilkan tugas pretest dengan tautan', (bool) preg_match('#<a href="/kuis/pretest">.*?<b>Pretest MIKRO-NET</b>#s', $r['isi']));
 
 // Peta kunci jawaban dibaca dari formulir guru (halaman siswa tidak pernah memuat kunci).
@@ -734,7 +740,7 @@ $idKunci = $idMulai[0];
 $g->segarkan('/kelola/kuis/soal/' . $idKunci);
 $ubah = fn(int $id, array $d) => $g->req('POST', '/kelola/kuis/soal/' . $id, ['post' => http_build_query($d + ['_csrf' => $g->tokenTerakhir])]);
 $ubah($idKunci, ['modul_nomor' => 1, 'teks' => 'Teks yang seharusnya ditolak', 'opsi' => ['satu', 'dua'], 'kunci' => 'A', 'untuk' => 'semua']);
-$r = $g->get('/kelola/kuis/soal/' . $idKunci); cek('mengubah soal yang sudah dikerjakan ditolak (dikunci)', !str_contains($r['isi'], 'seharusnya ditolak') && str_contains($r['isi'], 'hanya bisa dibaca'));
+$r = $g->get('/kelola/kuis/soal/' . $idKunci); cek('mengubah soal yang sudah dikerjakan ditolak (dikunci)', !str_contains($r['isi'], 'seharusnya ditolak') && str_contains($r['isi'], 'hanya dapat dibaca'));
 $g->req('POST', '/kelola/kuis/soal/' . $idKunci . '/hapus', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]);
 cek('menghapus soal yang sudah dikerjakan ditolak', $g->get('/kelola/kuis/soal/' . $idKunci)['kode'] === 200);
 $tambah = fn(array $d) => $g->req('POST', '/kelola/kuis/soal', ['post' => http_build_query($d + ['_csrf' => $g->tokenTerakhir])]);
@@ -906,7 +912,7 @@ $rp = $kx->get('/modul/5/praktikum');
 cek('Modul 5: praktikum 20 langkah (bridge VLAN, inter-VLAN, trunk, export)', $rp['kode'] === 200 && langkahPraktikum($rp['isi']) === 20 && str_contains($rp['isi'], 'vlan-filtering=yes') && str_contains($rp['isi'], 'vlan20-siswa') && str_contains($rp['isi'], '/export file=kelompokX'), (string) langkahPraktikum($rp['isi']));
 preg_match_all('#/assets/praktikum/p5/(p5-\d+\.png)#', $rp['isi'], $mg5);
 cek('Modul 5: gambar topologi praktikum ada', count($mg5[1]) >= 1 && !array_filter(array_unique($mg5[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p5/' . $f)));
-$r = $kx->get('/modul/5/lkpd'); cek('Modul 5: pengumpulan memuat rancangan VLAN dan berkas .rsc', $r['kode'] === 200 && str_contains($r['isi'], 'Tabel rancangan VLAN kelompokmu') && str_contains($r['isi'], 'Berkas .rsc hasil /export konfigurasi router') && str_contains($r['isi'], '.rsc"'));
+$r = $kx->get('/modul/5/lkpd'); cek('Modul 5: pengumpulan memuat rancangan VLAN dan berkas .rsc', $r['kode'] === 200 && str_contains($r['isi'], 'Tabel rancangan VLAN kelompok Anda') && str_contains($r['isi'], 'Berkas .rsc hasil /export konfigurasi router') && str_contains($r['isi'], '.rsc"'));
 $u = unggah($kx, 'f_export', 'kelompok1.rsc', "# dec/08/2026 by RouterOS 7.16\n/interface bridge\nadd name=bridge1 vlan-filtering=yes\n", 'text/plain', 5);
 cek('Modul 5: unggah .rsc teks diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
 $u = unggah($kx, 'f_export', 'palsu.rsc', $png, 'text/plain', 5);
@@ -957,7 +963,7 @@ $r = $kx->get('/modul/7/lkpd'); cek('Modul 7: pengumpulan memuat data failover, 
 $u = unggah($kx, 'f_export', 'kelompok7.rsc', "# dec/08/2026 by RouterOS 7.16\n/routing ospf instance\nadd name=default-v2 router-id=1.1.1.1\n", 'text/plain', 7);
 cek('Modul 7: unggah .rsc teks diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
 cek('Modul 7: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/7/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
-cek('Modul 7: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/7/refleksi')['isi'], 'kamu memilih routing statis atau dinamis'));
+cek('Modul 7: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/7/refleksi')['isi'], 'Anda memilih routing statis atau dinamis'));
 $r = $g->get('/kelola/modul/7'); cek('guru: kelola Modul 7 menampilkan tombol Lihat slide dan Unduh PPT', $r['kode'] === 200 && str_contains($r['isi'], '/kelola/modul/7/slide/pdf') && str_contains($r['isi'], '/kelola/modul/7/slide/pptx'));
 $r = $g->get('/kelola/modul/7/slide/pptx'); cek('guru: PPT Modul 7 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
 $r = $g->get('/kelola/modul/7/slide/pdf'); cek('guru: slide PDF Modul 7 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
@@ -978,7 +984,7 @@ $r = $kx->get('/modul/8/lkpd'); cek('Modul 8: pengumpulan memuat data uji NAT, t
 $u = unggah($kx, 'f_export', 'kelompok1.rsc', "# dec/08/2026 by RouterOS 7.16\n/ip firewall nat\nadd action=masquerade chain=srcnat out-interface=ether1\n", 'text/plain', 8);
 cek('Modul 8: unggah .rsc teks diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
 cek('Modul 8: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/8/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
-cek('Modul 8: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/8/refleksi')['isi'], 'Layanan apa di sekolah atau rumahmu yang layak dibuka ke internet'));
+cek('Modul 8: refleksi memuat pertanyaan khusus', str_contains($kx->get('/modul/8/refleksi')['isi'], 'Layanan apa di sekolah atau rumah Anda yang layak dibuka ke internet'));
 $r = $g->get('/kelola/modul/8'); cek('guru: kelola Modul 8 menampilkan tombol Lihat slide dan Unduh PPT', $r['kode'] === 200 && str_contains($r['isi'], '/kelola/modul/8/slide/pdf') && str_contains($r['isi'], '/kelola/modul/8/slide/pptx'));
 $r = $g->get('/kelola/modul/8/slide/pptx'); cek('guru: PPT Modul 8 terunduh (pptx, attachment)', $r['kode'] === 200 && str_contains($r['tipe'], 'presentationml') && str_starts_with($r['isi'], 'PK'), $r['tipe']);
 $r = $g->get('/kelola/modul/8/slide/pdf'); cek('guru: slide PDF Modul 8 bisa dilihat', $r['kode'] === 200 && $r['tipe'] === 'application/pdf');
@@ -995,7 +1001,7 @@ $rp = $kx->get('/modul/9/praktikum');
 cek('Modul 9: praktikum 19 langkah (kebutuhan, RAB, VLSM, Packet Tracer)', $rp['kode'] === 200 && langkahPraktikum($rp['isi']) === 19 && str_contains($rp['isi'], 'ip dhcp pool LAB') && str_contains($rp['isi'], 'ip route 172.16.0.0 255.255.252.0 172.16.3.42') && str_contains($rp['isi'], 'Kelompok_X_Pertemuan9.pkt'), (string) langkahPraktikum($rp['isi']));
 preg_match_all('#/assets/praktikum/p9/(p9-\d+\.png)#', $rp['isi'], $mg9);
 cek('Modul 9: gambar topologi praktikum ada', count($mg9[1]) >= 1 && !array_filter(array_unique($mg9[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p9/' . $f)));
-$r = $kx->get('/modul/9/lkpd'); cek('Modul 9: pengumpulan memuat tabel VLSM, dokumen rancangan, dan berkas .pkt', $r['kode'] === 200 && str_contains($r['isi'], 'Tabel VLAN dan VLSM kelompokmu') && str_contains($r['isi'], 'Dokumen rancangan jaringan Gedung C (PDF)') && str_contains($r['isi'], 'File .pkt hasil validasi rancangan'));
+$r = $kx->get('/modul/9/lkpd'); cek('Modul 9: pengumpulan memuat tabel VLSM, dokumen rancangan, dan berkas .pkt', $r['kode'] === 200 && str_contains($r['isi'], 'Tabel VLAN dan VLSM kelompok Anda') && str_contains($r['isi'], 'Dokumen rancangan jaringan Gedung C (PDF)') && str_contains($r['isi'], 'File .pkt hasil validasi rancangan'));
 $u = unggah($kx, 'f_pkt', 'Kelompok_1_Pertemuan9.pkt', "PKT\x00\x01binary-contoh", 'application/octet-stream', 9);
 cek('Modul 9: unggah file .pkt diterima', $u['j']['ok'] ?? false, (string) $u['mentah']);
 cek('Modul 9: LKPD 10 PG (5 opsi) dan 3 uraian', ($rl = $kx->get('/modul/9/lembar'))['kode'] === 200 && substr_count($rl['isi'], 'type="radio"') === 50 && substr_count($rl['isi'], '<textarea') === 3, (string) substr_count($rl['isi'], 'type="radio"'));
@@ -1012,7 +1018,7 @@ cek('Modul 10: game memakai kunci simpan sendiri dan melapor skor', str_contains
 cek('Modul 10: materi slide P10 dilayani', ($rm = $kx->get('/modul/10/materi/pdf'))['tipe'] === 'application/pdf' && strlen($rm['isi']) > 100000 && md5($rm['isi']) === md5_file(__DIR__ . '/../database/content/materi-p10.pdf'));
 cek('Modul 10: bahan bacaan P10 dilayani', ($rb = $kx->get('/modul/10/bacaan'))['tipe'] === 'application/pdf' && md5($rb['isi']) === md5_file(__DIR__ . '/../database/content/bacaan-p10.pdf'));
 $rp = $kx->get('/modul/10/praktikum');
-cek('Modul 10: praktikum 21 langkah (audit, prompt, verifikasi, Drive, presentasi)', $rp['kode'] === 200 && langkahPraktikum($rp['isi']) === 21 && str_contains($rp['isi'], 'PASSWORD-DISAMARKAN') && str_contains($rp['isi'], 'Tandai bagian yang kamu tidak yakin kebenarannya') && str_contains($rp['isi'], 'MikroNet_XI-TKJT_Kelompok-X/'), (string) langkahPraktikum($rp['isi']));
+cek('Modul 10: praktikum 21 langkah (audit, prompt, verifikasi, Drive, presentasi)', $rp['kode'] === 200 && langkahPraktikum($rp['isi']) === 21 && str_contains($rp['isi'], 'PASSWORD-DISAMARKAN') && str_contains($rp['isi'], 'Tandai informasi yang masih perlu diverifikasi') && str_contains($rp['isi'], 'MikroNet_XI-TKJT_Kelompok-X/'), (string) langkahPraktikum($rp['isi']));
 preg_match_all('#/assets/praktikum/p10/(p10-\d+\.png)#', $rp['isi'], $mg10);
 cek('Modul 10: gambar rancangan contoh praktikum ada', count($mg10[1]) >= 1 && !array_filter(array_unique($mg10[1]), fn($f) => !is_file(dirname(__DIR__) . '/public/assets/praktikum/p10/' . $f)));
 $r = $kx->get('/modul/10/lkpd'); cek('Modul 10: pengumpulan memuat log AI, berkas .pkt, dan tautan Drive', $r['kode'] === 200 && str_contains($r['isi'], 'Bukti log prompt dan jawaban AI') && str_contains($r['isi'], 'Tautan folder Google Drive kelompok') && str_contains($r['isi'], 'Berkas .pkt rancangan perbaikan'));
@@ -1028,9 +1034,9 @@ $r = $g->get('/kelola/modul/10/dokumen/ajar'); cek('guru: modul ajar P10 bawaan 
 $gb->segarkan('/guru/penilaian?k=1&m=2'); $gb->req('POST', '/guru/lkpd-akses', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'kelas_id' => 1, 'modul_id' => 2, 'buka' => '0', 'kembali' => '/guru/penilaian?k=1&m=2'])]);
 $sakelarLkpd = fn(): string => preg_match('#aria-checked="(\w+)" aria-label="LKPD Modul 2 #', $gb->get('/guru/kelas/1?m=2')['isi'], $x) ? $x[1] : '';
 cek('guru menutup LKPD: sakelar di halaman kelas mati', $sakelarLkpd() === 'false', $sakelarLkpd());
-$r = $kx->get('/modul/2/lembar'); cek('LKPD ditutup: siswa melihat pemberitahuan, tanpa soal', str_contains($r['isi'], 'LKPD sedang ditutup gurumu') && !str_contains($r['isi'], 'type="radio"'));
+$r = $kx->get('/modul/2/lembar'); cek('LKPD ditutup: siswa melihat pemberitahuan, tanpa soal', str_contains($r['isi'], 'LKPD sedang ditutup oleh guru') && !str_contains($r['isi'], 'type="radio"'));
 $kx->segarkan('/modul/2'); $r = $kx->postJson('/modul/2/lembar/simpan', ['jawaban' => ['pg1' => '1']]); cek('LKPD ditutup: simpan ditolak (423)', $r['kode'] === 423);
-cek('LKPD ditutup: keterangan langkah di halaman modul', str_contains($kx->get('/modul/2')['isi'], 'Ditutup guru') && str_contains($ketModul(2), 'Sedang ditutup gurumu'));
+cek('LKPD ditutup: keterangan langkah di halaman modul', str_contains($kx->get('/modul/2')['isi'], 'Ditutup guru') && str_contains($ketModul(2), 'Akses ditutup sementara oleh guru'));
 cek('LKPD ditutup hanya untuk kelas itu (modul lain tetap terbuka)', !str_contains($kx->get('/modul/1/lembar')['isi'], 'LKPD sedang ditutup'));
 $gb->segarkan('/guru/penilaian?k=1&m=2'); $gb->req('POST', '/guru/lkpd-akses', ['post' => http_build_query(['_csrf' => $gb->tokenTerakhir, 'kelas_id' => 1, 'modul_id' => 2, 'buka' => '1', 'kembali' => '/guru'])]);
 $r = $kx->postJson('/modul/2/lembar/simpan', ['jawaban' => ['pg1' => '1']]); cek('LKPD dibuka lagi: simpan diterima', $r['kode'] === 200 && $sakelarLkpd() === 'true');
@@ -1073,7 +1079,7 @@ $pdoN->prepare("INSERT INTO lembar_kerja (modul_id, siswa_id, jawaban, status, s
 $pdoN->prepare("INSERT INTO lkpd_pengumpulan (modul_id, siswa_id, jawaban, status, dikumpulkan_pada, rubrik_skor, skor, skor_maks, nilai, dibuat_pada, diperbarui_pada) VALUES (1, ?, '{}', 'dikumpulkan', ?, '[16,12,5,15,12]', 60, 100, 60, ?, ?)")->execute([$idF, $kini, $kini, $kini]);
 $pdoN->prepare("INSERT INTO modul_siswa (modul_id, siswa_id, halaman_terakhir, total_halaman, game_skor, game_skor_maks, diperbarui_pada) VALUES (1, ?, 20, 20, 80, 100, ?)")->execute([$idF, $kini]);
 $r = $fj->get('/modul/1');
-cek('nilai modul = 40% praktik + 40% LKPD + 20% simulasi = 60, belum tuntas', str_contains($r['isi'], 'Nilaimu 60, KKM 75. Kamu perlu remidi.') && str_contains($r['isi'], 'Kerjakan remidi'));
+cek('nilai modul = 40% praktik + 40% LKPD + 20% simulasi = 60, belum tuntas', str_contains($r['isi'], 'Nilai Anda 60, KKM 75. Remidi diperlukan.') && str_contains($r['isi'], 'Kerjakan remidi'));
 cek('beranda siswa menampilkan tugas remidi', str_contains($fj->get('/siswa')['isi'], 'Remidi Modul 1'));
 $r = $fj->get('/modul/1/pengayaan'); cek('pengayaan tertutup untuk siswa yang belum tuntas', $r['kode'] === 302);
 $r = $fj->get('/modul/1/remidi'); cek('halaman remidi tampil dengan info KKM', $r['kode'] === 200 && str_contains($r['isi'], 'Remidi Pertemuan 1') && str_contains($r['isi'], 'paling tinggi 75'));
@@ -1086,7 +1092,7 @@ $r = $fj->postJson('/modul/1/remidi/simpan', ['jawaban' => $jr]); cek('jawaban r
 $fj->segarkan('/modul/1/remidi');
 $fj->req('POST', '/modul/1/remidi/kumpul', ['post' => http_build_query(['_csrf' => $fj->tokenTerakhir])]);
 $r = $fj->get('/modul/1/remidi'); cek('remidi terkumpul: PG 7 dari 7 benar, uraian menunggu', str_contains($r['isi'], '7 dari 7 benar') && str_contains($r['isi'], 'Menunggu'));
-cek('status modul: remidi menunggu dinilai', str_contains($fj->get('/modul/1')['isi'], 'Remidimu menunggu dinilai guru.'));
+cek('status modul: remidi menunggu dinilai', str_contains($fj->get('/modul/1')['isi'], 'Jawaban remidi menunggu penilaian guru.'));
 $r = $fj->postJson('/modul/1/remidi/simpan', ['jawaban' => ['pg1' => '0']]); cek('remidi yang sudah dikumpulkan terkunci (409)', $r['kode'] === 409);
 $r = $g->get('/guru/analisis?k=1&m=1');
 cek('analisis guru: Gilang perlu remidi dan menunggu dinilai', $r['kode'] === 200 && str_contains($r['isi'], 'Gilang Ramadhan') && preg_match('#<b>Gilang Ramadhan</b>.*?</tr>#s', $r['isi'], $mGl) === 1 && str_contains($mGl[0], 'Remidi menunggu') && str_contains($mGl[0], '<strong class="kurang">60</strong>') && (bool) preg_match('#<a [^>]*href="/guru/tindak/\d+"#', $mGl[0]));
@@ -1116,7 +1122,7 @@ $fj->segarkan('/siswa'); $r = $fj->req('POST', '/guru/kelas/1/nilai', ['post' =>
 cek('siswa tidak bisa mengubah KKM (403)', $r['kode'] === 403);
 $g->req('POST', '/guru/kelas/1/nilai', ['post' => http_build_query(['_csrf' => $g->tokenTerakhir, 'kkm' => '75', 'bobot_praktik' => '40', 'bobot_lkpd' => '40', 'bobot_simulasi' => '20'])]);
 $g->segarkan('/guru/tindak/' . $idT); $g->req('POST', "/guru/tindak/$idT/kembalikan", ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]);
-cek('guru mengembalikan remidi: siswa bisa mengerjakan lagi', str_contains($fj->get('/modul/1/remidi')['isi'], 'id="status-simpan"') && str_contains($fj->get('/modul/1')['isi'], 'Kamu perlu remidi.'));
+cek('guru mengembalikan remidi: siswa bisa mengerjakan lagi', str_contains($fj->get('/modul/1/remidi')['isi'], 'id="status-simpan"') && str_contains($fj->get('/modul/1')['isi'], 'Remidi diperlukan.'));
 cek('beranda guru menampilkan tombol Analisis', str_contains($g->get('/guru')['isi'], '/guru/analisis?k='));
 // Soal baru yang ditambah setelah siswa mengumpulkan tidak mengurangi nilai
 $lbBaru = $lb1; $lbBaru['uraian'][] = ['id' => 'u9', 'soal' => 'Soal uraian tambahan guru', 'kunci' => 'x', 'maks' => 10];
@@ -1139,6 +1145,8 @@ $a->segarkan('/diskusi');
 $r = $a->req('POST', '/diskusi', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir, 'judul' => 'Kenapa ping ke PC2 Request timed out? <script>x</script>', 'isi' => "IP PC1 192.168.1.1/24\nIP PC2 192.168.1.2/24", 'ruang' => 'umum', 'modul' => '1'])]);
 preg_match('#/diskusi/(\d+)$#', $r['lokasi'], $md); $idU = (int) ($md[1] ?? 0);
 cek('siswa membuat pertanyaan untuk semua kelas tentang Modul 1', $idU > 0, $r['lokasi']);
+$beranda = $a->get('/siswa')['isi'];
+cek('topik baru menggantikan ajakan diskusi di beranda', str_contains($beranda, '/diskusi/' . $idU . '"') && !str_contains($beranda, 'Belum ada diskusi'));
 $r = $a->get('/diskusi/' . $idU); cek('isi pertanyaan tampil aman (HTML di-escape, baris baru dipertahankan)', str_contains($r['isi'], '&lt;script&gt;x&lt;/script&gt;') && str_contains($r['isi'], '192.168.1.1/24<br'));
 $a->segarkan('/diskusi');
 $r = $a->req('POST', '/diskusi', ['post' => http_build_query(['_csrf' => $a->tokenTerakhir, 'judul' => 'Rahasia kelas satu', 'isi' => 'Hanya untuk XI TKJ 1', 'ruang' => '1', 'modul' => ''])]);
@@ -1168,7 +1176,7 @@ cek('guru membalas', $idBal > 0);
 cek('setelah dibalas guru: lencana "Dijawab guru" dan hilang dari "belum dijawab"', str_contains($a->get('/diskusi')['isi'], 'Dijawab guru') && !str_contains($g->get('/diskusi?status=belum')['isi'], 'Kenapa ping ke PC2'));
 $a->segarkan('/diskusi/' . $idU);
 $a->req('POST', "/diskusi/balasan/$idBal/pilih", ['post' => http_build_query(['_csrf' => $a->tokenTerakhir])]);
-$r = $a->get('/diskusi/' . $idU); cek('penanya menandai jawaban guru: topik selesai', str_contains($r['isi'], 'chip--hijau">Selesai') && str_contains($r['isi'], 'jwb--pilih') && str_contains($r['isi'], 'Buka lagi'));
+$r = $a->get('/diskusi/' . $idU); cek('penanya menandai jawaban guru: topik selesai', str_contains($r['isi'], 'chip--hijau">Selesai') && str_contains($r['isi'], 'jwb--pilih') && str_contains($r['isi'], 'Buka kembali'));
 $hn->segarkan('/diskusi/' . $idU);
 cek('siswa lain tidak bisa menghapus pertanyaan orang lain (403)', $hn->req('POST', "/diskusi/$idU/hapus", ['post' => http_build_query(['_csrf' => $hn->tokenTerakhir])])['kode'] === 403);
 cek('siswa lain tidak bisa menandai jawaban (403)', $hn->req('POST', "/diskusi/balasan/$idBal/pilih", ['post' => http_build_query(['_csrf' => $hn->tokenTerakhir])])['kode'] === 403);
@@ -1180,7 +1188,7 @@ cek('admin bisa membuka pertanyaan khusus kelas', $ad->get('/diskusi/' . $idK)['
 $g->segarkan('/diskusi/' . $idK); $g->req('POST', "/diskusi/$idK/hapus", ['post' => http_build_query(['_csrf' => $g->tokenTerakhir])]);
 cek('guru pengajar menghapus pertanyaan (moderasi)', $a->get('/diskusi/' . $idK)['kode'] === 404);
 for ($i = 0; $i < 12; $i++) { $hn->segarkan('/diskusi/' . $idU); $r = $hn->req('POST', "/diskusi/$idU/balas", ['post' => http_build_query(['_csrf' => $hn->tokenTerakhir, 'isi' => 'spam ' . $i])]); }
-cek('batas kirim mencegah spam', str_contains($hn->get('/diskusi/' . $idU)['isi'], 'terlalu banyak pesan') && !str_contains($hn->get('/diskusi/' . $idU)['isi'], 'spam 11'));
+cek('batas kirim mencegah spam', str_contains($hn->get('/diskusi/' . $idU)['isi'], 'Batas pengiriman pesan tercapai') && !str_contains($hn->get('/diskusi/' . $idU)['isi'], 'spam 11'));
 cek('tamu tidak bisa membuka diskusi', $tamu->get('/diskusi')['kode'] === 302);
 
 echo "== Modul ajar dan bahan bacaan ==\n";
