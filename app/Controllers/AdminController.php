@@ -50,7 +50,7 @@ final class AdminController extends Kontroler
         }
         $sandi = sandi_acak(10);
         $id = Pengguna::buatGuru($nama, $email, $sandi);
-        flash('sukses', "Akun guru dibuat.\nEmail: $email\nPassword sementara: $sandi\nCatat sekarang, password ini hanya tampil sekali.");
+        flash('sukses', "Akun guru dibuat.\nEmail: $email\nKata sandi sementara: $sandi\nSimpan kata sandi ini karena hanya ditampilkan sekali.");
         Respon::alihkan('/admin/pengguna/' . $id);
     }
 
@@ -63,7 +63,7 @@ final class AdminController extends Kontroler
         $sandi = sandi_acak(10);
         Pengguna::setSandi((int) $u['id'], $sandi, true);
         Token::hapusMilik((int) $u['id']);
-        flash('sukses', "Password {$u['nama']} direset.\nPassword sementara: $sandi\nCatat sekarang, password ini hanya tampil sekali.");
+        flash('sukses', "Kata sandi untuk {$u['nama']} telah diatur ulang.\nKata sandi sementara: $sandi\nSimpan kata sandi ini karena hanya ditampilkan sekali.");
         Respon::alihkan('/admin/pengguna/' . $u['id']);
     }
 
@@ -97,7 +97,7 @@ final class AdminController extends Kontroler
             Respon::galat(404);
         }
         if ((int) $u['id'] === Auth::id()) {
-            flash('galat', 'Kamu tidak bisa menonaktifkan akunmu sendiri.');
+            flash('galat', 'Anda tidak dapat menonaktifkan akun sendiri.');
             Respon::alihkan('/admin/pengguna/' . $u['id']);
         }
         $aktif = (int) $u['aktif'] !== 1;

@@ -9,5 +9,5 @@ $diri = (int) $u['id'] === (int) $pengguna['id']; ?>
   <section class="kartu"><ul class="daftar">
     <?= baris('users', 'Peran', '', e(ucfirst($u['peran']))) ?><?= $u['peran'] !== 'admin' ? baris('grid', 'Kelas', '', e($kelas ? implode(', ', $kelas) : 'Belum ada')) : '' ?><?= baris('chat', 'Email', '', '<span class="surel">' . e($u['email']) . '</span>') ?>
     <?php if (!$diri): ?><li><div><?= petak_ikon('check') ?><span><b>Akun</b></span><em><?= saklar_form($ke . '/aktif', [], 'Akun aktif', (bool) (int) $u['aktif'], ['Aktif', 'Nonaktif']) ?></em></div></li><?php endif; ?></ul>
-    <form method="post" action="<?= e(url($ke . '/reset')) ?>" data-konfirmasi="Reset password <?= e($u['nama']) ?>? Password lama langsung tidak berlaku." data-ya="Reset"><?= csrf_field() ?><button class="tb tb--garis">Reset password</button></form></section>
+    <form method="post" action="<?= e(url($ke . '/reset')) ?>" data-konfirmasi="Atur ulang kata sandi <?= e($u['nama']) ?>? Kata sandi lama akan langsung dinonaktifkan." data-ya="Reset"><?= csrf_field() ?><button class="tb tb--garis">Atur ulang kata sandi</button></form></section>
 </div>
