@@ -1,6 +1,6 @@
 {
  "judul": "LKPD Pertemuan 8 · NAT dan Internet Gateway",
- "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "petunjuk": "Kerjakan sendiri. Jawaban Anda tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai guru.",
  "tujuan": [
   "Menjelaskan IP privat dan publik, fungsi NAT, dan connection tracking.",
   "Menganalisis konfigurasi internet gateway, srcnat, dan dstnat pada MikroTik.",

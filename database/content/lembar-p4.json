@@ -1,6 +1,6 @@
 {
  "judul": "LKPD Pertemuan 4 · Wajanbolic dan Link Point-to-Point",
- "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+ "petunjuk": "Kerjakan sendiri. Jawaban Anda tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai guru.",
  "tujuan": [
   "Menjelaskan konsep komunikasi wireless Point-to-Point dan perbedaannya dengan access point biasa.",
   "Menjelaskan prinsip kerja antena wajanbolic.",
@@ -117,14 +117,14 @@
  "uraian": [
   {
    "id": "u1",
-   "soal": "Jelaskan perbedaan access point biasa dengan link Point-to-Point menggunakan wajanbolic (minimal 3 perbedaan)!",
+   "soal": "Jelaskan perbedaan access point biasa dengan link Point-to-Point menggunakan wajanbolic (minimal 3 perbedaan).",
    "maks": 15,
    "kunci": "(a) AP memancar ke segala arah, P2P terfokus ke satu arah; (b) AP melayani banyak perangkat, P2P menghubungkan dua titik; (c) AP berjangkauan pendek, P2P dapat lebih jauh pada satu arah; (d) AP bebas arah, P2P harus saling berhadapan dan diarahkan.",
    "topik": "Konsep Point-to-Point"
   },
   {
    "id": "u2",
-   "soal": "Hitung panjang feeder wajan dengan D = 45 cm dan d = 14 cm, tuliskan langkahnya, dan jelaskan mengapa adapter harus berada di titik fokus!",
+   "soal": "Hitung panjang feeder wajan dengan D = 45 cm dan d = 14 cm, tuliskan langkahnya, dan jelaskan mengapa adapter harus berada di titik fokus.",
    "maks": 15,
    "kunci": "F = 45² / (16 × 14) = 2025 / 224 ≈ 9,04 cm. Adapter harus di titik fokus karena pantulan dari seluruh permukaan wajan bertemu di sana; bila bergeser, hanya sebagian pantulan yang diterima sehingga penguatan berkurang.",
    "topik": "Perhitungan feeder"
@@ -138,7 +138,7 @@
   },
   {
    "id": "u4",
-   "soal": "Link sudah tersambung tetapi sinyal naik-turun. Sebutkan 3 kemungkinan penyebab beserta cara memeriksanya!",
+   "soal": "Link sudah tersambung tetapi sinyal naik-turun. Sebutkan 3 kemungkinan penyebab beserta cara memeriksanya.",
    "maks": 15,
    "kunci": "(a) Arah wajan bergeser: periksa dan setel arah; (b) kabel USB longgar atau terlalu panjang: periksa konektor dan panjang kabel; (c) interferensi atau halangan bergerak: ukur bergantian, jaga jalur kosong; (d) adapter tidak tepat di titik fokus: geser ±1–2 cm.",
    "topik": "Troubleshooting link"

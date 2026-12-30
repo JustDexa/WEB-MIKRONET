@@ -1,6 +1,6 @@
 {
  "judul": "Pengumpulan Praktikum Pertemuan 5",
- "petunjuk": "Isi rancangan VLAN dan unggah bukti praktik kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "petunjuk": "Isi rancangan VLAN dan unggah bukti praktik kelompok Anda. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
  "bagian": [
   {
    "judul": "A. Identitas kelompok",
@@ -25,7 +25,7 @@
     {
      "id": "rancangan",
      "jenis": "paragraf",
-     "label": "Tabel rancangan VLAN kelompokmu",
+     "label": "Tabel rancangan VLAN kelompok Anda",
      "petunjuk": "Tulis per baris: VLAN ID, nama, port, jenis port, network, gateway, rentang DHCP. Contoh: 10 · GURU · ether2 · access · 192.168.10.0/24 · 192.168.10.1 · .11–.100"
     }
    ]

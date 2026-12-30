@@ -1,6 +1,6 @@
 {
  "judul": "Pengumpulan Praktikum Pertemuan 2",
- "petunjuk": "Isi hasil praktikum VLAN, router-on-a-stick, DHCP, VLSM, dan static route kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah saat semua sudah lengkap.",
+ "petunjuk": "Isi hasil praktikum VLAN, router-on-a-stick, DHCP, VLSM, dan static route kelompok Anda. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah saat semua sudah lengkap.",
  "bagian": [
   {
    "judul": "A. Identitas kelompok",
@@ -20,12 +20,12 @@
   },
   {
    "judul": "B. Prediksi dan hasil uji",
-   "petunjuk": "Tulis prediksimu sebelum menguji, lalu catat hasil sebenarnya.",
+   "petunjuk": "Tulis prediksi Anda sebelum menguji, lalu catat hasil sebenarnya.",
    "butir": [
     {
      "id": "prediksi_b",
      "jenis": "paragraf",
-     "label": "Tahap B: apakah PC1 sudah bisa ping PC2 setelah VLAN dibuat? Kenapa?"
+     "label": "Tahap B: apakah PC1 sudah bisa ping PC2 setelah VLAN dibuat? Jelaskan alasannya."
     },
     {
      "id": "ping_c_12",

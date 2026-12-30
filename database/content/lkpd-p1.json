@@ -1,6 +1,6 @@
 {
  "judul": "Pengumpulan Praktikum Pertemuan 1",
- "petunjuk": "Isi hasil praktikum LAN sederhana kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah saat semua sudah lengkap.",
+ "petunjuk": "Isi hasil praktikum LAN sederhana kelompok Anda. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah saat semua sudah lengkap.",
  "bagian": [
   {
    "judul": "A. Identitas",
@@ -82,7 +82,7 @@
     {
      "id": "r4",
      "jenis": "paragraf",
-     "label": "Jika kamu mengerjakan tantangan opsional, jelaskan mengapa ping gagal saat PC2 berada pada network 192.168.2.0/24.",
+     "label": "Jika Anda mengerjakan tantangan opsional, jelaskan mengapa ping gagal saat PC2 berada pada network 192.168.2.0/24.",
      "wajib": false
     }
    ]

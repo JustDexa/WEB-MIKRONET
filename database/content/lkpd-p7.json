@@ -1,6 +1,6 @@
 {
  "judul": "Pengumpulan Praktikum Pertemuan 7",
- "petunjuk": "Isi data zona dan unggah bukti praktik kelompokmu. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "petunjuk": "Isi data zona dan unggah bukti praktik kelompok Anda. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
  "bagian": [
   {
    "judul": "A. Identitas kelompok",
@@ -14,7 +14,7 @@
     {
      "id": "router",
      "jenis": "pilihan",
-     "label": "Router yang dikonfigurasi kelompokmu",
+     "label": "Router yang dikonfigurasi kelompok Anda",
      "opsi": [
       "R1",
       "R2",
@@ -35,7 +35,7 @@
     {
      "id": "peta",
      "jenis": "paragraf",
-     "label": "Alamat ether1, ether2, ether3, dan router-id ketiga router di zonamu",
+     "label": "Alamat ether1, ether2, ether3, dan router-id ketiga router di zona Anda",
      "petunjuk": "Tulis per baris. Contoh Zona 1: R1 · 10.1.12.1/30 · 10.1.13.1/30 · 192.168.11.1/24 · 1.1.1.1"
     }
    ]

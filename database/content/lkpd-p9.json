@@ -1,6 +1,6 @@
 {
  "judul": "Pengumpulan Praktikum Pertemuan 9",
- "petunjuk": "Isi hasil perencanaan jaringan Gedung C kelompokmu dan unggah dokumen rancangan serta file Packet Tracer. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
+ "petunjuk": "Isi hasil perencanaan jaringan Gedung C kelompok Anda dan unggah dokumen rancangan serta file Packet Tracer. Jawaban tersimpan otomatis. Tekan Kumpulkan di bagian bawah setelah semua lengkap.",
  "bagian": [
   {
    "judul": "A. Identitas kelompok",
@@ -72,13 +72,13 @@
     {
      "id": "vlsm",
      "jenis": "paragraf",
-     "label": "Tabel VLAN dan VLSM kelompokmu",
+     "label": "Tabel VLAN dan VLSM kelompok Anda",
      "petunjuk": "Per baris: VLAN · segmen · host · prefix · network · rentang host · broadcast · gateway. Urutkan dari kebutuhan terbesar."
     },
     {
      "id": "sisa",
      "jenis": "teks",
-     "label": "Sisa alamat dari blok /22 kelompokmu",
+     "label": "Sisa alamat dari blok /22 kelompok Anda",
      "petunjuk": "Contoh: 172.16.3.44 – 172.16.3.255 (212 alamat)"
     }
    ]
@@ -125,12 +125,12 @@
     {
      "id": "perlindungan",
      "jenis": "paragraf",
-     "label": "Segmen yang paling perlu dilindungi dan cara rancangan kalian melindunginya"
+     "label": "Segmen yang paling perlu dilindungi dan cara rancangan Anda melindunginya"
     },
     {
      "id": "silang",
      "jenis": "paragraf",
-     "label": "Temuan pemeriksaan silang dari kelompok lain dan perbaikan yang kalian lakukan",
+     "label": "Temuan pemeriksaan silang dari kelompok lain dan perbaikan yang Anda lakukan",
      "wajib": false
     }
    ]
