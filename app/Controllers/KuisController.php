@@ -43,7 +43,7 @@ final class KuisController extends Kontroler
         $ada = $this->percobaanSaya($k);
         if (!$ada) {
             if ($k['status'] !== 'dibuka') {
-                flash('info', $k['status'] === 'ditutup' ? 'Kuis ini sudah ditutup gurumu.' : 'Kuis ini belum dibuka gurumu.');
+                flash('info', $k['status'] === 'ditutup' ? 'Guru telah menutup kuis ini.' : 'Guru belum membuka kuis ini.');
                 Respon::alihkan('/kuis/' . $k['jenis']);
             }
             if (Kuis::jumlahSoal($k['jenis']) < 1) {
@@ -146,7 +146,7 @@ final class KuisController extends Kontroler
             $terlambat = Kuis::sisaDetik($percobaan) === 0;
             Kuis::selesaikan($percobaan);
             if ($terlambat) {
-                flash('info', 'Waktu habis. Jawabanmu yang sudah tersimpan langsung dinilai.');
+                flash('info', 'Waktu habis. Jawaban yang tersimpan dinilai secara otomatis.');
             }
         }
         $tujuan = '/kuis/' . $k['jenis'] . '/hasil';

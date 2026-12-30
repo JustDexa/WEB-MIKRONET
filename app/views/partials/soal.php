@@ -6,6 +6,6 @@ $pg = !empty($s['opsi']); ?>
   <?php if ($pg): foreach ($s['opsi'] as $j => $o): ?>
     <label class="opsi"><input type="radio" name="<?= e($nama) ?>" value="<?= (int) $j ?>"<?= (string) $isi !== '' && (string) $isi === (string) $j ? ' checked' : '' ?>><i><?= chr(65 + $j) ?></i><span><?= e($o) ?></span></label>
   <?php endforeach; else: ?>
-    <textarea rows="7" name="<?= e($nama) ?>" maxlength="5000" aria-label="Jawaban" placeholder="Tulis jawabanmu"><?= e($isi) ?></textarea>
+    <textarea rows="7" name="<?= e($nama) ?>" maxlength="5000" aria-label="Jawaban" placeholder="Tulis jawaban Anda"><?= e($isi) ?></textarea>
   <?php endif; ?>
 </fieldset>

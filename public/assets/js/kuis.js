@@ -24,7 +24,7 @@
       if (kotor) simpan();
     }).catch(() => {
       menyimpan = false; kotor = true;
-      status('Belum tersimpan, mencoba lagi', true);
+      status('Belum tersimpan. Sistem sedang mencoba kembali.', true);
       clearTimeout(tundaUlang); tundaUlang = setTimeout(simpan, 4000);
     });
   };
@@ -49,7 +49,7 @@
     ev.preventDefault();
     if (selesai) return;
     const sisa = total - Object.keys(jawaban).length;
-    window.MIKRO.konfirmasi(sisa > 0 ? `Masih ada ${sisa} soal yang belum dijawab. Tetap kumpulkan? Jawaban tidak bisa diubah lagi.` : 'Kumpulkan sekarang? Jawaban tidak bisa diubah lagi.', 'Kumpulkan').then((ya) => {
+    window.MIKRO.konfirmasi(sisa > 0 ? `Masih ada ${sisa} soal yang belum dijawab. Tetap kumpulkan? Jawaban tidak dapat diubah setelah dikumpulkan.` : 'Kumpulkan sekarang? Jawaban tidak dapat diubah setelah dikumpulkan.', 'Kumpulkan').then((ya) => {
       if (ya) kumpulkan(); else if (sisa > 0) window.RUANG?.ke(window.RUANG.belum()[0]);
     });
   });
@@ -63,7 +63,7 @@
     if (sisa <= 60) { elWaktu.parentElement.classList.remove('chip--kuning'); elWaktu.parentElement.classList.add('chip--merah'); }
     if (sisa <= 300 && sisa > 60) umum('lima', 'Sisa waktu lima menit.');
     if (sisa <= 60 && sisa > 0) umum('satu', 'Sisa waktu satu menit.');
-    if (sisa <= 0) { umum('habis', 'Waktu habis. Jawabanmu dikumpulkan.'); clearInterval(pengulang); kumpulkan(); }
+    if (sisa <= 0) { umum('habis', 'Waktu habis. Jawaban telah dikumpulkan.'); clearInterval(pengulang); kumpulkan(); }
   };
   const pengulang = setInterval(detik, 500);
   detik();

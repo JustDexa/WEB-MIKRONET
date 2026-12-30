@@ -2,7 +2,7 @@
 // Kelola pretest dan post-test (guru dan admin): pengaturan, bank soal, impor massal, dan hasil kelas.
 final class KelolaKuisController extends Kontroler
 {
-    private const PESAN_KUNCI = 'Soal ini dipakai kuis yang sudah dikerjakan siswa, jadi dikunci supaya nilai tetap adil.';
+    private const PESAN_KUNCI = 'Soal dikunci karena kuis sudah dikerjakan oleh siswa.';
 
     /** Isian formulir yang gagal disimpan tadi (sekali pakai), lalu dibersihkan agar tidak muncul di formulir lain. */
     private function isianLama(): array
@@ -62,7 +62,7 @@ final class KelolaKuisController extends Kontroler
             Respon::alihkan('/kelola/kuis');
         }
         if ($status === 'dibuka' && Kuis::jumlahSoal($k['jenis']) < 1) {
-            flash('galat', 'Belum ada soal. Tambah soal dulu sebelum dibuka.');
+            flash('galat', 'Tambahkan soal sebelum membuka kuis.');
             Respon::alihkan('/kelola/kuis');
         }
         Kuis::atur((int) $k['id'], $status, $durasi, $acak);
@@ -94,7 +94,7 @@ final class KelolaKuisController extends Kontroler
     {
         [$d, $galat] = $this->bacaForm();
         if (!$galat && Kuis::untukTerkunci($d['untuk'])) {
-            $galat[] = 'Kuis yang dituju sudah dikerjakan siswa, jadi soal baru tidak bisa ditambahkan. Pilih "hanya post-test" bila pretest sudah berjalan.';
+            $galat[] = 'Kuis sudah dikerjakan oleh siswa sehingga soal baru tidak dapat ditambahkan. Pilih "hanya post-test" bila pretest sudah berjalan.';
         }
         if ($galat) {
             flash('galat', implode(' ', $galat));
@@ -122,7 +122,7 @@ final class KelolaKuisController extends Kontroler
         }
         [$d, $galat] = $this->bacaForm();
         if (!$galat && Kuis::untukTerkunci($d['untuk'])) {
-            $galat[] = 'Kuis yang dituju sudah dikerjakan siswa, jadi soal ini tidak bisa dipindahkan ke sana.';
+            $galat[] = 'Kuis sudah dikerjakan oleh siswa sehingga soal ini tidak dapat dipindahkan ke kuis tersebut.';
         }
         if ($galat) {
             flash('galat', implode(' ', $galat));
@@ -236,7 +236,7 @@ final class KelolaKuisController extends Kontroler
             Respon::galat(404, 'Percobaan tidak ditemukan.');
         }
         Kuis::hapusPercobaan((int) $per['id']);
-        flash('sukses', 'Siswa bisa mengerjakan dari awal');
+        flash('sukses', 'Siswa dapat mengerjakan ulang');
         Respon::alihkan('/kelola/kuis/hasil?k=' . (int) ($_POST['k'] ?? 0));
     }
 }
