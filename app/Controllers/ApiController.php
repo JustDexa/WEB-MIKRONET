@@ -32,7 +32,7 @@ final class ApiController extends ApiKontroler
         $email = mb_substr(trim((string) ($in['email'] ?? '')), 0, 190);
         $sandi = (string) ($in['password'] ?? '');
         if ($email === '' || $sandi === '') {
-            $this->galat(422, 'Email dan password wajib diisi.', array_filter(['email' => $email === '' ? 'wajib' : null, 'password' => $sandi === '' ? 'wajib' : null]));
+            $this->galat(422, 'Email dan kata sandi wajib diisi.', array_filter(['email' => $email === '' ? 'wajib' : null, 'password' => $sandi === '' ? 'wajib' : null]));
         }
         $terbatas = false;
         [$u, $pesan] = AuthController::periksaMasuk($email, $sandi, $_SERVER['REMOTE_ADDR'] ?? '0', $terbatas);
@@ -44,7 +44,7 @@ final class ApiController extends ApiKontroler
             $this->galat(401, $pesan);
         }
         if ((int) $u['harus_ganti_password'] === 1) {
-            $this->galat(403, 'Akun ini masih memakai sandi sementara. Ganti sandi dulu lewat situs MIKRO-NET, lalu masuk lagi di aplikasi.');
+            $this->galat(403, 'Akun ini masih menggunakan kata sandi sementara. Ubah kata sandi melalui situs MIKRO-NET, lalu masuk kembali ke aplikasi.');
         }
         [$token, $habis] = Token::buat((int) $u['id'], (string) ($in['perangkat'] ?? 'Aplikasi'));
         $this->kirim(['token' => $token, 'jenis' => 'Bearer', 'kedaluwarsa_pada' => $habis, 'pengguna' => $this->profil($u)], 201);
@@ -182,7 +182,7 @@ final class ApiController extends ApiKontroler
         $kolom = ['praktikum_langkah' => $maju];
         if (!empty($in['selesai'])) {
             if ($maju < $total) {
-                $this->galat(422, 'Baca dulu sampai langkah terakhir (' . $total . ').', ['selesai' => 'belum sampai langkah terakhir']);
+                $this->galat(422, 'Baca hingga langkah terakhir (' . $total . ').', ['selesai' => 'belum sampai langkah terakhir']);
             }
             $kolom['praktikum_selesai'] = 1;
         }

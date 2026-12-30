@@ -96,11 +96,11 @@ final class ApiDiskusiController extends ApiKontroler
             }
         }
         if ($galat) {
-            $this->galat(422, 'Periksa lagi isian diskusi.', $galat);
+            $this->galat(422, 'Periksa kembali isian diskusi.', $galat);
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
             header('Retry-After: 600');
-            $this->galat(429, 'Kamu mengirim terlalu banyak pesan. Tunggu beberapa menit lalu coba lagi.');
+            $this->galat(429, 'Batas pengiriman pesan tercapai. Coba lagi dalam beberapa menit.');
         }
         $id = Diskusi::buat($ruang === 'umum' ? null : (int) $ruang, $m ? (int) $m['id'] : null, (int) $u['id'], $judul, $isi);
         $this->dibuat($this->topikJson(Diskusi::topik($id, (int) $u['id']), (int) $u['id']), '/api/v1/diskusi/' . $id);
@@ -128,11 +128,11 @@ final class ApiDiskusiController extends ApiKontroler
         [$t, $u] = $this->topikBoleh($p);
         $isi = mb_substr(trim((string) ($this->masukan()['isi'] ?? '')), 0, 3000);
         if (mb_strlen($isi) < 2) {
-            $this->galat(422, 'Tulis balasanmu dulu.', ['isi' => 'minimal 2 huruf']);
+            $this->galat(422, 'Tuliskan balasan sebelum mengirim.', ['isi' => 'minimal 2 huruf']);
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
             header('Retry-After: 600');
-            $this->galat(429, 'Kamu mengirim terlalu banyak pesan. Tunggu beberapa menit lalu coba lagi.');
+            $this->galat(429, 'Batas pengiriman pesan tercapai. Coba lagi dalam beberapa menit.');
         }
         $bid = Diskusi::balas((int) $t['id'], (int) $u['id'], $isi);
         $this->dibuat(['id' => $bid, 'topik_id' => (int) $t['id'], 'isi' => $isi, 'dibuat_pada' => sekarang()], '/api/v1/diskusi/' . $t['id']);
@@ -143,7 +143,7 @@ final class ApiDiskusiController extends ApiKontroler
     {
         [$t, $u] = $this->topikBoleh($p);
         if ((int) $t['penulis_id'] === (int) $u['id']) {
-            $this->galat(409, 'Kamu penulis topik ini, jadi otomatis mendapat notifikasi balasan.');
+            $this->galat(409, 'Sebagai penulis topik, Anda otomatis menerima notifikasi balasan.');
         }
         $this->kirim(['ikut' => Diskusi::ikut((int) $t['id'], (int) $u['id'])]);
     }

@@ -34,9 +34,9 @@ final class ApiTautanController extends ApiKontroler
              WHERE t.token_hash = ? AND t.perangkat = ? AND t.kedaluwarsa_pada > ? AND u.aktif = 1',
             [hash('sha256', $kode), self::PENANDA, sekarang()]
         ) : null;
-        // Sekali pakai: hapus dulu, baru masuk. Kalau dua permintaan datang bersamaan, hanya satu yang berhasil menghapus.
+        // Sekali pakai: hapus dulu, baru masuk. Jika dua permintaan datang bersamaan, hanya satu yang berhasil menghapus.
         if (!$baris || DB::jalankan('DELETE FROM api_token WHERE id = ?', [$baris['id']]) < 1) {
-            flash('galat', 'Tautan dari aplikasi sudah kedaluwarsa atau sudah dipakai. Buka lagi dari aplikasi, atau masuk biasa.');
+            flash('galat', 'Tautan dari aplikasi sudah kedaluwarsa atau sudah dipakai. Buka kembali tautan dari aplikasi atau masuk dengan email dan kata sandi.');
             Respon::alihkan('/masuk');
         }
         Auth::masuk((int) $baris['user_id']);

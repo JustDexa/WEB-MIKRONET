@@ -57,7 +57,7 @@ abstract class ApiKontroler
     protected function langkahBoleh(array $m, string $kunci): void
     {
         if (!Modul::langkahTerbuka($m, Auth::id(), $kunci)) {
-            $this->galat(403, 'Selesaikan langkah sebelumnya dulu.');
+            $this->galat(403, 'Selesaikan langkah sebelumnya terlebih dahulu.');
         }
     }
 

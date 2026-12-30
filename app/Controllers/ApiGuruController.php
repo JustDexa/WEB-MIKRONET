@@ -2,7 +2,7 @@
 // REST API v1 untuk guru dan admin: kelas, rekap pengumpulan (foto praktikum), dan CRUD bank soal pretest/post-test.
 final class ApiGuruController extends ApiKontroler
 {
-    private const PESAN_KUNCI = 'Soal ini dipakai kuis yang sudah dikerjakan siswa, jadi dikunci supaya nilai tetap adil.';
+    private const PESAN_KUNCI = 'Soal dikunci karena kuis sudah dikerjakan oleh siswa.';
 
     // ---------- Kelas ----------
 
@@ -106,7 +106,7 @@ final class ApiGuruController extends ApiKontroler
     {
         $d = $this->bacaSoal();
         if (Kuis::untukTerkunci($d['untuk'])) {
-            $this->galat(409, 'Kuis yang dituju sudah dikerjakan siswa, jadi soal baru tidak bisa ditambahkan ke sana.');
+            $this->galat(409, 'Kuis sudah dikerjakan oleh siswa sehingga soal baru tidak dapat ditambahkan ke kuis tersebut.');
         }
         $id = Kuis::tambahSoal($d);
         $this->dibuat($this->soalJson(Kuis::soalById($id)), 'api/v1/soal/' . $id);
@@ -121,7 +121,7 @@ final class ApiGuruController extends ApiKontroler
         }
         $d = $this->bacaSoal();
         if (Kuis::untukTerkunci($d['untuk'])) {
-            $this->galat(409, 'Kuis yang dituju sudah dikerjakan siswa, jadi soal ini tidak bisa dipindahkan ke sana.');
+            $this->galat(409, 'Kuis sudah dikerjakan oleh siswa sehingga soal ini tidak dapat dipindahkan ke kuis tersebut.');
         }
         Kuis::ubahSoal((int) $s['id'], $d);
         $this->kirim($this->soalJson(Kuis::soalById((int) $s['id'])));
