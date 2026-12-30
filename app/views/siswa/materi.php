@@ -1,5 +1,5 @@
 <?php meta('judul', 'Materi');
-// PDF.js: pakai salinan lokal bila ada (public/assets/vendor), kalau tidak ambil dari CDN cdnjs.
+// PDF.js: pakai salinan lokal bila ada (public/assets/vendor), jika tidak ambil dari CDN cdnjs.
 $lokal = is_file(ROOT . '/public/assets/vendor/pdf.min.js') && is_file(ROOT . '/public/assets/vendor/pdf.worker.min.js');
 $cdn = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 $worker = $lokal ? asset('vendor/pdf.worker.min.js') : $cdn . 'pdf.worker.min.js';
@@ -11,6 +11,7 @@ ob_start(); ?>
 <?php if ($adaVideo): ?><button type="button" class="tb tb--garis" data-laci="video"><?= icon('play', 17) ?><span>Video</span></button><?php endif; ?>
 <?php if (!empty($bacaan['jalan'])): ?><a class="tb tb--garis" href="<?= e(url($dasar . '/bacaan')) ?>" target="_blank" rel="noopener"><?= icon('book', 17) ?><span>Bahan bacaan</span></a><?php endif; ?>
 <?php if ($ada): ?><button type="button" class="tb tb--garis" data-penuh><?= icon('maximize', 17) ?><span>Layar penuh</span></button><?php endif; ?>
+<button type="button" class="tb tb--garis" data-laci="alat-belajar"><?= icon('wrench',17) ?><span>Alat bantu</span></button>
 <?php $alat = ob_get_clean(); ob_start(); ?>
 <?php if (!$ada): ?><section class="layar"><?= sepi('book', 'Materi belum diunggah', 'sepi--besar') ?></section>
 <?php else: ?>
@@ -26,11 +27,12 @@ ob_start(); ?>
 <?php $bawah = ob_get_clean(); ob_start(); ?>
 <?php if ($adaVideo): ?>
 <dialog class="laci laci--video" id="video" aria-labelledby="judul-video"><header><h2 id="judul-video">Video penjelasan</h2><button type="button" data-tutup aria-label="Tutup"><?= icon('x', 20) ?></button></header>
-  <?php if (!empty($v['berkas'])): ?><video controls preload="none" playsinline<?= !empty($v['poster']) ? ' poster="' . e(asset($v['poster'])) . '"' : '' ?>><source src="<?= e(asset($v['berkas'])) ?>" type="video/mp4">Browser ini tidak dapat memutar video.</video><?php endif; ?>
+  <?php if (!empty($v['berkas'])): ?><video controls preload="none" playsinline<?= !empty($v['poster']) ? ' poster="' . e(asset($v['poster'])) . '"' : '' ?>><source src="<?= e(asset($v['berkas'])) ?>" type="video/mp4">Peramban ini tidak dapat memutar video.</video><?php endif; ?>
   <?php if (!empty($v['youtube'])): ?><iframe src="https://www.youtube-nocookie.com/embed/<?= e($v['youtube']) ?>" title="Video penjelasan" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><?php endif; ?>
-  <?php if (!empty($v['tautan'])): ?><a class="tb tb--garis" href="<?= e($v['tautan']) ?>" target="_blank" rel="noopener noreferrer">Buka video dari gurumu</a><?php endif; ?>
+  <?php if (!empty($v['tautan'])): ?><a class="tb tb--garis" href="<?= e($v['tautan']) ?>" target="_blank" rel="noopener noreferrer">Buka video dari guru</a><?php endif; ?>
 </dialog>
 <?php endif; ?>
+<dialog class="laci" id="alat-belajar" aria-label="Alat bantu"><header><h2>Alat bantu</h2><button type="button" data-tutup aria-label="Tutup"><?= icon('x',20) ?></button></header><?php require __DIR__.'/alat-tautan.php'; ?></dialog>
 <?php $laci = ob_get_clean(); ?>
 <?= View::bagian('partials/ruang', ['kls' => 'ruang--slide', 'balik' => [$dasar, 'Modul ' . $m['nomor']], 'nama' => $m['judul'], 'langkah' => $langkah, 'aktif' => 'materi', 'judul' => 'Materi',
     'alat' => $alat, 'isi' => $isi, 'navigasi' => false, 'bawah' => $bawah, 'laci' => $laci]) ?>
