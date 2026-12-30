@@ -7,5 +7,5 @@
   <section class="kartu"><header><h2>Pasang simulasi<?= info('pasang-simulasi') ?></h2></header><form method="post" action="<?= e(url('/kelola/simulasi')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
     <div class="isian"><label for="folder">Nama folder</label><input class="mono" id="folder" name="folder" required maxlength="40" pattern="[a-z0-9][a-z0-9\-]{1,40}" title="Huruf kecil, angka, dan tanda minus" placeholder="simulasi-p11" autocomplete="off"></div>
     <label class="jatuh"><input type="file" name="zip" accept=".zip,application/zip" required data-nama-berkas><?= icon('upload', 26) ?><b>Pilih berkas ZIP</b></label>
-    <label class="cek"><input type="checkbox" name="timpa" value="1"><span>Ganti bila foldernya sudah ada</span></label>
+    <label class="cek"><input type="checkbox" name="timpa" value="1"><span>Timpa folder jika sudah ada</span></label>
     <button class="tb">Pasang</button></form></section></div><?php endif; ?>

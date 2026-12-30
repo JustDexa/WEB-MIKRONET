@@ -5,7 +5,7 @@ $terkunci = !empty($kunci['terkumpul']);
 $awal = $jenis !== 'refleksi';
 $kapan = fn(?string $t): string => e(tgl_pendek((string) $t) . ', ' . str_replace(':', '.', substr((string) $t, 11, 5))); ?>
 <div class="pesan pesan--galat" id="editor-galat" role="alert" hidden></div>
-<?php if ($terkunci): ?><p class="pesan pesan--info">Sudah dikerjakan siswa, jadi kunci jawaban dan skor yang lama tidak bisa diubah.</p><?php endif; ?>
+<?php if ($terkunci): ?><p class="pesan pesan--info">Kunci jawaban dan skor tidak dapat diubah setelah siswa mengerjakan soal.</p><?php endif; ?>
 <?= bilah_tab('i', [['Isi', 'daftar'], ...($awal ? [['Pengantar', 'book']] : []), ['Riwayat', 'clock']], 0, $nama) ?>
 <?= buka_panel('i', 0) ?><div id="editor" class="tumpuk" data-jenis="<?= e($jenis) ?>" data-simpan="<?= e(url($ke)) ?>" data-unggah="<?= e(url('/kelola/modul/' . $m['id'] . '/gambar')) ?>" data-folder="<?= e(url('/assets/praktikum/p' . (int) $m['nomor'])) ?>" data-csrf="<?= e(Csrf::token()) ?>"></div></section>
 <?php if ($awal): ?><?= buka_panel('i', 1) ?><div id="pengantar" class="tumpuk"></div></section><?php endif; ?>

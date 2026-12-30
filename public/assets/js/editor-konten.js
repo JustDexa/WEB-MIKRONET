@@ -76,13 +76,13 @@
   const gambar = (label, isi, maks) => {
     const daftar = [...(isi || [])], deret = buat('div', { class: 'deret-gambar' });
     const unggah = buat('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', 'aria-label': `Unggah ${label.toLowerCase()}` }), teksUnggah = buat('span', {}, 'Tambah gambar');
-    const galeri = buat('select', { class: 'pilih', 'aria-label': 'Pakai gambar yang sudah ada' });
+    const galeri = buat('select', { class: 'pilih', 'aria-label': 'Gunakan gambar yang tersedia' });
     const aksi = buat('div', { class: 'aksi-gambar' }, buat('label', { class: 'tb tb--garis tb--kecil unggah-kecil' }, ikon('camera'), teksUnggah, unggah), galeri);
     const susun = () => {
       deret.replaceChildren(...daftar.map((g, i) => buat('figure', {}, buat('img', { src: `${akar.dataset.folder}/${encodeURIComponent(g)}`, alt: g, loading: 'lazy' }),
         buat('button', { type: 'button', class: 'ikon-tb', 'aria-label': `Lepas ${g}`, title: 'Lepas', onclick: () => { daftar.splice(i, 1); susun(); berubah(); } }, ikon('x')))));
       deret.hidden = !daftar.length; aksi.hidden = daftar.length >= maks;
-      galeri.replaceChildren(buat('option', { value: '' }, 'Pakai yang sudah ada'), ...GALERI.filter((g) => !daftar.includes(g)).map((g) => buat('option', { value: g }, g)));
+      galeri.replaceChildren(buat('option', { value: '' }, 'Gunakan yang tersedia'), ...GALERI.filter((g) => !daftar.includes(g)).map((g) => buat('option', { value: g }, g)));
       galeri.hidden = galeri.length < 2;
     };
     const pakai = (g) => { if (g && daftar.length < maks) { daftar.push(g); berubah(); } susun(); };
@@ -95,7 +95,7 @@
         const j = await (await fetch(akar.dataset.unggah, { method: 'POST', body: f, headers: KEPALA })).json();
         if (!j.ok) throw new Error(j.pesan);
         GALERI.push(j.nama); pakai(j.nama);
-      } catch (e) { roti(e.message || 'Gambar belum terunggah, coba lagi'); }
+      } catch (e) { roti(e.message || 'Gambar belum diunggah. Coba lagi.'); }
       teksUnggah.textContent = 'Tambah gambar'; unggah.value = '';
     });
     susun();
@@ -182,7 +182,7 @@
     awal.replaceChildren(lipatan([
       ['file', 'Judul', judul.ambil, judul, sub, kosong], ['clock', 'Durasi', durasi.ambil, durasi], ['target', 'Tujuan', banyak(tujuan), tujuan], ['wrench', 'Alat', banyak(alat), alat], ['book', 'Istilah', banyak(teori), teori],
       ['network', 'Topologi dan alamat IP', () => { const t = tabelIp.ambil(); return [t && `${t.baris.length} baris`, gambarTp.ambil().length && '1 gambar'].filter(Boolean).join(', '); }, gambarTp, altTp, tabelIp, catatanTp],
-      ['balas', 'Kalau macet', banyak(masalah), masalah], ['star', 'Tantangan', banyak(tantangan), tantangan],
+      ['balas', 'Jika macet', banyak(masalah), masalah], ['star', 'Tantangan', banyak(tantangan), tantangan],
     ]));
     const langkah = (l) => {
       const w = { judul: teks('Judul langkah', l.judul, { maks: 150 }), isi: teks('Instruksi', l.isi, { baris: 4, maks: 2500 }), kode_label: teks('Nama kotak perintah', l.kode_label, { maks: 80, contoh: 'Command Prompt' }), kode: teks('Perintah', l.kode, { baris: 3, maks: 6000, mono: true }),
@@ -303,7 +303,7 @@
         ambil = PENYUNTING[JENIS](j.isi); scrollTo(0, y);
         kotor = false; keadaan.textContent = `Tersimpan ${j.waktu.replace(':', '.')}`; roti(j.pesan);
       }
-    } catch { galat(['Koneksi terputus. Coba simpan lagi.']); keadaan.textContent = 'Belum disimpan'; }
+    } catch { galat(['Koneksi terputus. Simpan kembali setelah terhubung.']); keadaan.textContent = 'Belum disimpan'; }
     tombol.disabled = false;
   });
 })();

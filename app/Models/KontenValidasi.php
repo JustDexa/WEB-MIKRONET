@@ -236,9 +236,9 @@ final class KontenValidasi
             foreach ($this->lama['bagian'] ?? [] as $b) {
                 foreach ($b['butir'] ?? [] as $x) {
                     if (!isset($baru[$x['id']])) {
-                        $this->galat[] = 'Butir "' . ($x['label'] ?? $x['id']) . '" sudah diisi siswa, jadi tidak bisa dihapus.';
+                        $this->galat[] = 'Butir "' . ($x['label'] ?? $x['id']) . '" sudah diisi siswa, jadi tidak dapat dihapus.';
                     } elseif ($baru[$x['id']] !== $x['jenis']) {
-                        $this->galat[] = 'Jenis isian "' . ($x['label'] ?? $x['id']) . '" tidak bisa diubah karena sudah diisi siswa.';
+                        $this->galat[] = 'Jenis isian "' . ($x['label'] ?? $x['id']) . '" tidak dapat diubah karena sudah diisi siswa.';
                     }
                 }
             }
@@ -246,7 +246,7 @@ final class KontenValidasi
         if ($this->kunci['dinilai'] ?? false) {
             $lamaR = array_column($this->lama['rubrik'] ?? [], 'maks');
             if (array_map('intval', $lamaR) !== array_column($isi['rubrik'], 'maks')) {
-                $this->galat[] = 'Sudah ada pengumpulan yang dinilai, jadi jumlah kriteria dan skor maksimal rubrik tidak bisa diubah (teks kriteria boleh dirapikan).';
+                $this->galat[] = 'Sudah ada pengumpulan yang dinilai, jadi jumlah kriteria dan skor maksimal rubrik tidak dapat diubah (teks kriteria boleh dirapikan).';
             }
         }
         return $isi;
@@ -305,24 +305,24 @@ final class KontenValidasi
         }
         if ($this->kunci['terkumpul'] ?? false) {
             if ((int) ($this->lama['poin_pg'] ?? 5) !== $isi['poin_pg']) {
-                $this->galat[] = 'Poin per soal pilihan ganda tidak bisa diubah karena sudah ada siswa yang mengumpulkan.';
+                $this->galat[] = 'Poin per soal pilihan ganda tidak dapat diubah karena sudah ada siswa yang mengumpulkan.';
             }
             $baruPg = array_column($isi['pg'], null, 'id');
             foreach ($this->lama['pg'] ?? [] as $i => $s) {
                 $b = $baruPg[$s['id']] ?? null;
                 if (!$b) {
-                    $this->galat[] = 'Pilihan ganda "' . mb_strimwidth((string) $s['soal'], 0, 60, '…') . '" sudah dijawab siswa, jadi tidak bisa dihapus.';
+                    $this->galat[] = 'Pilihan ganda "' . mb_strimwidth((string) $s['soal'], 0, 60, '…') . '" sudah dijawab siswa, jadi tidak dapat dihapus.';
                 } elseif ((int) $b['kunci'] !== (int) $s['kunci'] || count($b['opsi']) !== count($s['opsi'] ?? [])) {
-                    $this->galat[] = 'Kunci jawaban dan jumlah pilihan soal "' . mb_strimwidth((string) $s['soal'], 0, 60, '…') . '" tidak bisa diubah karena sudah dijawab siswa.';
+                    $this->galat[] = 'Kunci jawaban dan jumlah pilihan soal "' . mb_strimwidth((string) $s['soal'], 0, 60, '…') . '" tidak dapat diubah karena sudah dijawab siswa.';
                 }
             }
             $baruU = array_column($isi['uraian'], null, 'id');
             foreach ($this->lama['uraian'] ?? [] as $u) {
                 $b = $baruU[$u['id']] ?? null;
                 if (!$b) {
-                    $this->galat[] = 'Soal uraian "' . mb_strimwidth((string) $u['soal'], 0, 60, '…') . '" sudah dijawab siswa, jadi tidak bisa dihapus.';
+                    $this->galat[] = 'Soal uraian "' . mb_strimwidth((string) $u['soal'], 0, 60, '…') . '" sudah dijawab siswa, jadi tidak dapat dihapus.';
                 } elseif ((int) $b['maks'] !== (int) ($u['maks'] ?? 10)) {
-                    $this->galat[] = 'Skor maksimal soal uraian "' . mb_strimwidth((string) $u['soal'], 0, 60, '…') . '" tidak bisa diubah karena sudah dijawab siswa.';
+                    $this->galat[] = 'Skor maksimal soal uraian "' . mb_strimwidth((string) $u['soal'], 0, 60, '…') . '" tidak dapat diubah karena sudah dijawab siswa.';
                 }
             }
         }

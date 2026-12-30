@@ -71,7 +71,7 @@ final class KontenController extends Kontroler
         $jenis = $this->jenis($p);
         $k = self::kunci($m, $jenis);
         if (!empty($k['terkumpul'])) {
-            flash('galat', 'Isi ini sudah dipakai siswa, jadi tidak bisa dikosongkan.');
+            flash('galat', 'Konten sudah digunakan oleh siswa sehingga tidak dapat dikosongkan.');
         } else {
             Konten::simpan((int) $m['id'], $jenis, null, Auth::id());
             flash('sukses', Konten::JENIS[$jenis]['nama'] . ' Modul ' . $m['nomor'] . ' dikosongkan');
@@ -98,7 +98,7 @@ final class KontenController extends Kontroler
         } else {
             [$isi, $galat] = KontenValidasi::periksa($jenis, $v['isi'], (int) $m['nomor'], Konten::ambil((int) $m['nomor'], $jenis), self::kunci($m, $jenis));
             if ($galat) {
-                flash('galat', "Versi itu tidak bisa dipulihkan:\n• " . implode("\n• ", array_slice($galat, 0, 5)));
+                flash('galat', "Versi itu tidak dapat dipulihkan:\n• " . implode("\n• ", array_slice($galat, 0, 5)));
                 Respon::alihkan($balik);
             }
             Konten::simpan((int) $m['id'], $jenis, $isi, Auth::id());
@@ -130,11 +130,11 @@ final class KontenController extends Kontroler
         }
         $dir = ROOT . '/public/assets/praktikum/p' . (int) $m['nomor'];
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-            Respon::json(['ok' => false, 'pesan' => 'Folder gambar tidak bisa dibuat di server.'], 500);
+            Respon::json(['ok' => false, 'pesan' => 'Folder gambar tidak dapat dibuat di server.'], 500);
         }
         $nama = 'u-' . date('ymd') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
         if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $nama)) {
-            Respon::json(['ok' => false, 'pesan' => 'Gambar tidak bisa disimpan di server.'], 500);
+            Respon::json(['ok' => false, 'pesan' => 'Gambar tidak dapat disimpan di server.'], 500);
         }
         @chmod($dir . '/' . $nama, 0644);
         Respon::json(['ok' => true, 'nama' => $nama, 'url' => asset('praktikum/p' . (int) $m['nomor'] . '/' . $nama)]);
@@ -155,7 +155,7 @@ final class KontenController extends Kontroler
     {
         $m = $this->modul($p);
         if (self::adaDataSiswa((int) $m['id'])) {
-            flash('galat', 'Modul ' . $m['nomor'] . ' sudah punya data siswa, jadi tidak bisa dihapus. Tutup saja modulnya.');
+            flash('galat', 'Modul ' . $m['nomor'] . ' tidak dapat dihapus karena sudah berisi data siswa. Tutup akses modul jika diperlukan.');
             Respon::alihkan('/kelola/modul/' . $m['id'] . '#m2');
         }
         if ((string) ($_POST['konfirmasi'] ?? '') !== (string) $m['nomor']) {
@@ -210,7 +210,7 @@ final class KontenController extends Kontroler
         }
         if ($f['size'] > 25 * 1024 * 1024 || strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'pdf'
             || (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) !== 'application/pdf') {
-            flash('galat', 'Berkas harus PDF dan maksimal 25 MB. Dokumen Word disimpan sebagai PDF dulu.');
+            flash('galat', 'Unggah berkas PDF berukuran maksimal 25 MB. Simpan dokumen Word sebagai PDF terlebih dahulu.');
             Respon::alihkan($balik);
         }
         $dir = ROOT . '/storage/uploads/dokumen';
@@ -353,7 +353,7 @@ final class KontenController extends Kontroler
         }
         if (!@rename($sementara, $tujuan)) {
             self::hapusFolder($sementara);
-            flash('galat', 'Folder simulasi tidak bisa dipasang di server (izin tulis public/games).');
+            flash('galat', 'Folder simulasi tidak dapat dipasang di server (izin tulis public/games).');
             Respon::alihkan($balik);
         }
         flash('sukses', 'Simulasi ' . $folder . ' terpasang');
@@ -367,7 +367,7 @@ final class KontenController extends Kontroler
             Respon::galat(404);
         }
         if (DB::nilai('SELECT COUNT(*) FROM modul WHERE game_folder = ?', [$folder])) {
-            flash('galat', 'Simulasi ' . $folder . ' masih dipakai modul. Lepaskan dulu dari modulnya.');
+            flash('galat', 'Simulasi ' . $folder . ' masih dipakai modul. Hapus kaitan dengan modul terlebih dahulu.');
         } else {
             self::hapusFolder(ROOT . '/public/games/' . $folder);
             flash('sukses', 'Simulasi ' . $folder . ' dihapus');
