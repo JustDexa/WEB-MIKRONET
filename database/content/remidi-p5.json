@@ -1,6 +1,6 @@
 {
  "judul": "Remidi Pertemuan 5 · VLAN pada MikroTik",
- "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "petunjuk": "Kerjakan secara mandiri. Jawaban Anda tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai guru. Nilai remidi maksimal sama dengan KKM.",
  "poin_pg": 10,
  "pg": [
   {
@@ -105,7 +105,7 @@
   },
   {
    "id": "u2",
-   "soal": "Ping PC1 (VLAN 10) ke PC2 (VLAN 20) gagal, padahal keduanya sudah mendapat IP yang benar. Sebutkan dua hal yang kamu periksa dan alasannya.",
+   "soal": "Ping PC1 (VLAN 10) ke PC2 (VLAN 20) gagal, padahal keduanya sudah mendapat IP yang benar. Sebutkan dua hal yang Anda periksa dan alasannya.",
    "kunci": "Gateway di ipconfig kedua PC (harus .1 VLAN masing-masing) dan IP di interface vlan10-guru/vlan20-siswa; juga firewall chain forward yang mungkin memblokir.",
    "maks": 15,
    "topik": "Inter-VLAN routing"

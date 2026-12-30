@@ -1,6 +1,6 @@
 {
  "judul": "Remidi Pertemuan 6 · Proxy, Bandwidth, dan Load Balancing",
- "petunjuk": "Kerjakan sendiri dengan teliti. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "petunjuk": "Kerjakan secara mandiri. Jawaban Anda tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai guru. Nilai remidi maksimal sama dengan KKM.",
  "tujuan": [],
  "poin_pg": 10,
  "pg": [
@@ -106,7 +106,7 @@
   },
   {
    "id": "u2",
-   "soal": "Queue untuk PC1 sudah dibuat dengan max-limit=1M/2M, tetapi PC1 masih bisa mengunduh 10 Mbps. Sebutkan dua hal yang kamu periksa dan alasannya.",
+   "soal": "Queue untuk PC1 sudah dibuat dengan max-limit=1M/2M, tetapi PC1 masih bisa mengunduh 10 Mbps. Sebutkan dua hal yang Anda periksa dan alasannya.",
    "kunci": "FastTrack (melewatkan proses queue, harus dinonaktifkan); target queue (harus IP PC1 yang benar); urutan queue (queue lain di atas yang cocok lebih dulu).",
    "maks": 15,
    "topik": "Simple queue"

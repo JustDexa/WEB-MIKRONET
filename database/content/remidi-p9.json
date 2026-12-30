@@ -1,6 +1,6 @@
 {
  "judul": "Remidi Pertemuan 9 · Perencanaan Jaringan dan Topologi",
- "petunjuk": "Kerjakan sendiri dengan teliti. Boleh memakai Tabel CIDR. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai gurumu. Nilai remidi paling tinggi sama dengan KKM.",
+ "petunjuk": "Kerjakan secara mandiri. Boleh memakai Tabel CIDR. Jawaban Anda tersimpan otomatis. Pilihan ganda dinilai otomatis; uraian dinilai guru. Nilai remidi maksimal sama dengan KKM.",
  "poin_pg": 10,
  "pg": [
   {
@@ -105,7 +105,7 @@
   },
   {
    "id": "u2",
-   "soal": "Kamu diminta merancang jaringan kantor desa dengan tiga ruang. Tuliskan tiga pertanyaan wawancara yang akan kamu ajukan kepada kepala desa dan jelaskan kegunaan setiap pertanyaan bagi rancangan.",
+   "soal": "Anda diminta merancang jaringan kantor desa dengan tiga ruang. Tuliskan tiga pertanyaan wawancara yang akan Anda ajukan kepada kepala desa dan jelaskan kegunaan setiap pertanyaan bagi rancangan.",
    "kunci": "Contoh: (1) berapa pengguna dan perangkat di setiap ruang → menentukan jumlah host dan port; (2) layanan apa yang dipakai (internet, aplikasi kependudukan, printer, WiFi warga) → menentukan bandwidth dan segmen; (3) data apa yang sensitif dan berapa anggarannya → menentukan pemisahan VLAN dan pilihan perangkat. Skor: tiga pertanyaan relevan 9, kegunaan 6.",
    "maks": 15,
    "topik": "Analisis kebutuhan"
