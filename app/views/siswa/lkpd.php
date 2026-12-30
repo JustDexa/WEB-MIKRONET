@@ -15,7 +15,7 @@ $gambarPertama = function (array $daftar): string {
 if ($terkunci):
     // Sudah dikumpulkan: satu halaman ringkas berisi nilai dan semua jawaban.
     ob_start(); ?>
-    <section class="layar kirim"><div class="dua dua--rata"><div><span class="centang"><?= icon('check', 24) ?></span><h2>Praktikmu sudah dikumpulkan</h2><p><?= $pg['dikumpulkan_pada'] ? e(hari_id($pg['dikumpulkan_pada'], true)) . ', ' . date('H.i', strtotime($pg['dikumpulkan_pada'])) : '' ?></p></div>
+    <section class="layar kirim"><div class="dua dua--rata"><div><span class="centang"><?= icon('check', 24) ?></span><h2>Hasil praktikum sudah dikumpulkan</h2><p><?= $pg['dikumpulkan_pada'] ? e(hari_id($pg['dikumpulkan_pada'], true)) . ', ' . date('H.i', strtotime($pg['dikumpulkan_pada'])) : '' ?></p></div>
       <div class="akhir"><?php if ($pg['nilai'] !== null): ?><p>Nilai</p><b><?= (int) $pg['nilai'] ?></b><?= chip(kategori_nilai((int) $pg['nilai']), 'hijau') ?><?php else: ?><p>Nilai</p><b>–</b><?= chip('Menunggu dinilai guru', 'kuning') ?><?php endif; ?></div></div>
       <?php if ($catatan !== ''): ?><div class="catatan"><?= muka($guru ?: 'Guru') ?><p><b><?= e($guru ?: 'Guru') ?></b><?= nl2br(e($catatan)) ?></p></div><?php endif; ?></section>
     <?php foreach ($bagian as $b): ?><section class="layar"><h2><?= e($bersih($b['judul'] ?? '')) ?></h2><dl class="jawab-refleksi">
@@ -50,4 +50,4 @@ $sub = '<ul class="sub">' . implode('', array_map(fn($b, $i) => '<li><button typ
 $form = 'method="post" action="' . e(url($dasar . '/lkpd/kumpul')) . '" id="form-lkpd" data-simpan="' . e(url($dasar . '/lkpd/simpan')) . '" data-unggah="' . e(url($dasar . '/lkpd/berkas')) . '" data-hapus="' . e(url('/lkpd/berkas/')) . '" data-lengkap="bagian belum lengkap"'; ?>
 <?= View::bagian('partials/ruang', ['balik' => [$dasar, 'Modul ' . $m['nomor']], 'nama' => $m['judul'], 'langkah' => $langkah, 'aktif' => 'lkpd', 'sub' => $sub, 'judul' => 'Pengumpulan', 'form' => $form,
     'alat' => $nBukti ? '<span class="chip" data-bukti><b>' . $adaBukti . '</b>&nbsp;dari ' . $nBukti . ' bukti</span>' : '', 'isi' => $isi, 'tengah' => '<span class="status-simpan" id="status-simpan" aria-live="polite"></span>',
-    'akhir' => '<button type="submit" class="tb tb--kuning" data-konfirmasi="Kumpulkan sekarang? Setelah dikumpulkan, jawaban dan berkas tidak bisa diubah." data-ya="Kumpulkan">Kumpulkan</button>']) ?>
+    'akhir' => '<button type="submit" class="tb tb--kuning" data-konfirmasi="Kumpulkan sekarang? Setelah dikumpulkan, jawaban dan berkas tidak dapat diubah." data-ya="Kumpulkan">Kumpulkan</button>']) ?>

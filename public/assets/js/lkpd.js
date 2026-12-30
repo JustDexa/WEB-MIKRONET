@@ -23,7 +23,7 @@
       if (Object.keys(kotor).length) jadwal();
     }).catch(() => {
       menyimpan = false; kembalikan(paket);
-      tampil('Belum tersimpan, akan dicoba lagi', true);
+      tampil('Belum tersimpan. Sistem akan mencoba kembali.', true);
       setTimeout(simpan, 4000);
     });
   }

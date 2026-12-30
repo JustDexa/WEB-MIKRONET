@@ -20,7 +20,7 @@ if ($terkunci):
       <?php if ($catatan !== ''): ?><div class="catatan"><?= muka($guru ?: 'Guru') ?><p><b><?= e($guru ?: 'Guru') ?></b><?= nl2br(e($catatan)) ?></p></div><?php endif; ?></section>
     <?php if ($jPg): ?><section class="layar"><h2>Pembahasan</h2><?= View::bagian('partials/pembahasan', ['pg' => $pg, 'jaw' => $jaw]) ?></section><?php endif; ?>
     <?php foreach ($uraian as $i => $s): ?><section class="layar uraian"><h2><?= nl2br(e($s['soal'])) ?></h2>
-      <blockquote><?= array_key_exists($s['id'], $jaw) ? nl2br(e($jaw[$s['id']])) : 'Soal ini ditambahkan setelah kamu mengumpulkan, jadi tidak dinilai.' ?></blockquote>
+      <blockquote><?= array_key_exists($s['id'], $jaw) ? nl2br(e($jaw[$s['id']])) : 'Soal ini tidak dinilai karena ditambahkan setelah jawaban dikumpulkan.' ?></blockquote>
       <?php if ($lb['nilai'] !== null): ?><p>Skor <b><?= (int) ($lb['skor_uraian_arr'][$i] ?? 0) ?></b> dari <?= (int) ($s['maks'] ?? 10) ?></p><?php endif; ?>
       <details><summary>Lihat contoh jawaban<?= icon('arrow', 17) ?></summary><p><?= nl2br(e($s['kunci'] ?? '')) ?></p></details></section><?php endforeach; ?>
     <?php echo View::bagian('partials/ruang', $dasarRuang + ['kls' => 'ruang--baca', 'isi' => ob_get_clean(), 'navigasi' => false,
@@ -29,7 +29,7 @@ if ($terkunci):
 endif;
 
 if (!empty($ditutup)):
-    echo View::bagian('partials/ruang', $dasarRuang + ['isi' => '<section class="layar">' . sepi('lock', 'LKPD sedang ditutup gurumu', 'sepi--besar') . '</section>', 'navigasi' => false, 'bawah' => '<a class="tb tb--garis" href="' . e(url($modulHref)) . '">Kembali ke modul</a>']);
+    echo View::bagian('partials/ruang', $dasarRuang + ['isi' => '<section class="layar">' . sepi('lock', 'LKPD sedang ditutup oleh guru', 'sepi--besar') . '</section>', 'navigasi' => false, 'bawah' => '<a class="tb tb--garis" href="' . e(url($modulHref)) . '">Kembali ke modul</a>']);
     return;
 endif;
 
@@ -46,4 +46,4 @@ ob_start(); ?>
 $nomor = '<ul class="nomor">' . implode('', array_map(fn($i) => '<li><button type="button" data-layar="' . $i . '" aria-label="Soal ' . ($i + 1) . '">' . ($i + 1) . '</button></li>', array_keys($soal))) . '</ul>';
 $form = 'method="post" action="' . e(url($dasar . '/kumpul')) . '" id="form-lkpd" data-simpan="' . e(url($dasar . '/simpan')) . '" data-lengkap="soal belum dijawab"'; ?>
 <?= View::bagian('partials/ruang', $dasarRuang + [$langkahan ? 'sub' : 'nomor' => $nomor, 'form' => $form, 'isi' => $isi, 'tengah' => '<span class="status-simpan" id="status-simpan" aria-live="polite"></span>',
-    'akhir' => '<button type="submit" class="tb tb--kuning" data-konfirmasi="Kumpulkan ' . e($label) . ' sekarang? Setelah dikumpulkan, jawaban tidak bisa diubah." data-ya="Kumpulkan">Kumpulkan</button>']) ?>
+    'akhir' => '<button type="submit" class="tb tb--kuning" data-konfirmasi="Kumpulkan ' . e($label) . ' sekarang? Setelah dikumpulkan, jawaban tidak dapat diubah." data-ya="Kumpulkan">Kumpulkan</button>']) ?>

@@ -181,7 +181,7 @@ final class Lembar
         return $nilai;
     }
 
-    /** Buka lagi agar siswa bisa memperbaiki (nilai dihapus). */
+    /** Buka kembali agar siswa bisa memperbaiki (nilai dihapus). */
     public static function kembalikan(int $id): void
     {
         DB::jalankan("UPDATE lembar_kerja SET status = 'draf', skor_pg = NULL, skor_uraian = NULL, nilai = NULL, dikumpulkan_pada = NULL, dinilai_pada = NULL, diperbarui_pada = ? WHERE id = ?", [sekarang(), $id]);

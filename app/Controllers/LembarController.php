@@ -31,7 +31,7 @@ final class LembarController extends Kontroler
             Respon::json(['ok' => false, 'pesan' => 'LKPD sudah dikumpulkan dan dikunci.'], 409);
         }
         if (!Lembar::terbukaUntuk((int) $m['id'], Auth::id())) {
-            Respon::json(['ok' => false, 'pesan' => 'LKPD sedang ditutup gurumu. Jawaban belum bisa disimpan.'], 423);
+            Respon::json(['ok' => false, 'pesan' => 'LKPD sedang ditutup oleh guru. Jawaban belum bisa disimpan.'], 423);
         }
         $j = input_json();
         Lembar::simpanJawaban((int) $lb['id'], $def, is_array($j['jawaban'] ?? null) ? $j['jawaban'] : []);
@@ -45,7 +45,7 @@ final class LembarController extends Kontroler
             Respon::alihkan('/modul/' . $m['id'] . '/lembar');
         }
         if (!Lembar::terbukaUntuk((int) $m['id'], Auth::id())) {
-            flash('galat', 'LKPD sedang ditutup gurumu, jadi belum bisa dikumpulkan.');
+            flash('galat', 'LKPD sedang ditutup oleh guru. Pengumpulan belum tersedia.');
             Respon::alihkan('/modul/' . $m['id'] . '/lembar');
         }
         if (isset($_POST['j']) && is_array($_POST['j'])) {

@@ -171,7 +171,7 @@ final class Lkpd
         $maksFile = (int) ($butir['maks_berkas'] ?? 3);
         $sudah = array_filter(self::berkas((int) $pg['id']), fn($b) => $b['butir_id'] === $butirId);
         if (count($sudah) >= $maksFile) {
-            return [422, 'Maksimal ' . $maksFile . ' berkas untuk butir ini. Hapus dulu yang lama.', null];
+            return [422, 'Maksimal ' . $maksFile . ' berkas untuk butir ini. Hapus berkas lama terlebih dahulu.', null];
         }
         $dir = ROOT . '/storage/uploads/lkpd';
         if (!is_dir($dir)) {
@@ -179,7 +179,7 @@ final class Lkpd
         }
         $nama = bin2hex(random_bytes(16)) . '.' . $ext;
         if (!move_uploaded_file($f['tmp_name'], $dir . '/' . $nama)) {
-            return [500, 'Berkas tidak bisa disimpan di server.', null];
+            return [500, 'Berkas tidak dapat disimpan di server.', null];
         }
         $asliNama = mb_substr(preg_replace('/[^\p{L}\p{N}._\- ()]/u', '_', basename($f['name'])), 0, 200);
         $id = DB::sisip(
