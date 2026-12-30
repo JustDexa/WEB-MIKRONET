@@ -67,7 +67,7 @@ final class DiskusiController extends Kontroler
             Respon::alihkan($kembali);
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
-            flash('galat', 'Kamu mengirim terlalu banyak pesan. Tunggu beberapa menit lalu coba lagi.');
+            flash('galat', 'Batas pengiriman pesan tercapai. Coba lagi dalam beberapa menit.');
             Respon::alihkan($kembali);
         }
         $id = Diskusi::buat($ruang === 'umum' ? null : (int) $ruang, $m ? (int) $m['id'] : null, (int) $u['id'], $judul, $isi);
@@ -102,12 +102,12 @@ final class DiskusiController extends Kontroler
         $isi = $this->teks('isi', 3000);
         $ke = '/diskusi/' . $t['id'];
         if (mb_strlen($isi) < 2) {
-            flash('galat', 'Tulis balasanmu dulu.');
+            flash('galat', 'Tuliskan balasan sebelum mengirim.');
             Respon::alihkan($ke . '#balas');
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
             $_SESSION['diskusi_balas'] = $isi;
-            flash('galat', 'Kamu mengirim terlalu banyak pesan. Tunggu beberapa menit lalu coba lagi.');
+            flash('galat', 'Batas pengiriman pesan tercapai. Coba lagi dalam beberapa menit.');
             Respon::alihkan($ke . '#balas');
         }
         $bid = Diskusi::balas((int) $t['id'], (int) $u['id'], $isi);
@@ -121,7 +121,7 @@ final class DiskusiController extends Kontroler
             Respon::alihkan('/diskusi/' . $t['id']);
         }
         $ikut = Diskusi::ikut((int) $t['id'], (int) $u['id']);
-        flash('sukses', $ikut ? 'Ikut bertanya. Topik ini ada di Pertanyaanku.' : 'Tidak lagi ikut bertanya.');
+        flash('sukses', $ikut ? 'Ikut bertanya. Topik ini ada di Pertanyaanku.' : 'Anda berhenti mengikuti pertanyaan ini.');
         Respon::alihkan($this->kembali('/diskusi/' . $t['id']));
     }
 
@@ -132,7 +132,7 @@ final class DiskusiController extends Kontroler
             Respon::galat(403, 'Hanya penanya atau guru yang bisa menandai selesai.');
         }
         Diskusi::atur((int) $t['id'], 'selesai', !(int) $t['selesai']);
-        flash('sukses', (int) $t['selesai'] ? 'Pertanyaan dibuka lagi.' : 'Pertanyaan ditandai selesai.');
+        flash('sukses', (int) $t['selesai'] ? 'Pertanyaan dibuka kembali.' : 'Pertanyaan ditandai selesai.');
         Respon::alihkan('/diskusi/' . $t['id']);
     }
 
@@ -151,7 +151,7 @@ final class DiskusiController extends Kontroler
     {
         [$t, $u] = $this->topikBoleh($this->id($p));
         if ((int) $t['penulis_id'] !== (int) $u['id'] && !Diskusi::bolehModerasi($t, $u)) {
-            Respon::galat(403, 'Kamu tidak bisa menghapus pertanyaan ini.');
+            Respon::galat(403, 'Anda tidak dapat menghapus pertanyaan ini.');
         }
         Diskusi::hapusTopik((int) $t['id']);
         flash('sukses', 'Diskusi dihapus.');
@@ -172,7 +172,7 @@ final class DiskusiController extends Kontroler
     {
         [$b, $t, $u] = $this->balasanBoleh($p);
         if ((int) $b['penulis_id'] !== (int) $u['id'] && !Diskusi::bolehModerasi($t, $u)) {
-            Respon::galat(403, 'Kamu tidak bisa menghapus balasan ini.');
+            Respon::galat(403, 'Anda tidak dapat menghapus balasan ini.');
         }
         Diskusi::hapusBalasan((int) $b['id']);
         flash('sukses', 'Balasan dihapus.');

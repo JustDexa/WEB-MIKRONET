@@ -114,11 +114,11 @@ final class Notifikasi
 
     public static function tugasDibuka(array $m, array $kelas): void
     {
-        self::kirim(self::siswaKelas((int) $kelas['id']), 'tugas', 'LKPD Modul ' . $m['nomor'] . ' dibuka', 'Gurumu membuka LKPD "' . $m['judul'] . '" untuk ' . $kelas['nama'] . '. Kerjakan sekarang.', 'modul', (int) $m['id']);
+        self::kirim(self::siswaKelas((int) $kelas['id']), 'tugas', 'LKPD Modul ' . $m['nomor'] . ' dibuka', 'Guru membuka LKPD "' . $m['judul'] . '" untuk ' . $kelas['nama'] . '. LKPD dapat dikerjakan.', 'modul', (int) $m['id']);
     }
 
     public static function nilaiKeluar(int $siswaId, array $m, string $apa, int $nilai): void
     {
-        self::kirim([$siswaId], 'nilai', $apa . ' Modul ' . $m['nomor'] . ' sudah dinilai', 'Nilaimu: ' . $nilai . '. Buka aplikasi untuk melihat catatan guru.', 'modul', (int) $m['id']);
+        self::kirim([$siswaId], 'nilai', $apa . ' Modul ' . $m['nomor'] . ' sudah dinilai', 'Nilai Anda: ' . $nilai . '. Buka aplikasi untuk melihat catatan guru.', 'modul', (int) $m['id']);
     }
 }

@@ -13,7 +13,7 @@ $pilihStatus = ['' => ['Semua', 'chat'], 'belum' => ['Belum dijawab', 'clock'], 
 <details class="kartu tulis" id="tulis"<?= $tulis || $lama ? ' open' : '' ?>>
   <summary><i class="petak-ikon petak-ikon--emas"><?= icon('chat', 21) ?></i><b><?= $guru ? 'Tulis pengumuman' : 'Tulis pertanyaan' ?></b><span class="tb tb--kuning">Tulis</span></summary>
   <form method="post" action="<?= e(url('/diskusi')) ?>"><?= csrf_field() ?>
-    <div class="isian"><label for="judul">Judul</label><input id="judul" name="judul" minlength="5" maxlength="160" required autocomplete="off" value="<?= e($lama['judul'] ?? '') ?>" placeholder="<?= $guru ? 'Foto bukti harus terbaca' : 'Kenapa PC tidak dapat IP dari DHCP?' ?>"></div>
+    <div class="isian"><label for="judul">Judul</label><input id="judul" name="judul" minlength="5" maxlength="160" required autocomplete="off" value="<?= e($lama['judul'] ?? '') ?>" placeholder="<?= $guru ? 'Foto bukti harus terbaca' : 'Mengapa PC tidak memperoleh alamat IP dari DHCP?' ?>"></div>
     <div class="isian"><label for="isi-d"><?= $guru ? 'Isi' : 'Penjelasan' ?></label><textarea id="isi-d" name="isi" rows="4" minlength="5" maxlength="3000" required><?= e($lama['isi'] ?? '') ?></textarea></div>
     <div class="dua-isian">
       <div class="isian"><label for="modul-d">Tentang</label><select class="pilih" id="modul-d" name="modul"><option value="">Umum</option><?php foreach ($modul as $x): ?><option value="<?= (int) $x['id'] ?>"<?= (string) $modulPilih === (string) $x['id'] ? ' selected' : '' ?>>Modul <?= (int) $x['nomor'] ?> · <?= e($x['judul']) ?></option><?php endforeach; ?></select></div>

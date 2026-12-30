@@ -20,10 +20,10 @@ $aksi = fn(string $ke, string $isi, string $atribut = '', string $formulir = '')
     </div></header>
     <div class="topik-isi">
       <p class="baca"><?= nl2br(e($t['isi'])) ?></p>
-      <?php if (!$umum && $pemilik && (int) $t['jumlah_ikut']): ?><p class="ikut"><?= icon('users', 16) ?><?= (int) $t['jumlah_ikut'] ?> teman juga ingin tahu</p>
+      <?php if (!$umum && $pemilik && (int) $t['jumlah_ikut']): ?><p class="ikut"><?= icon('users', 16) ?><?= (int) $t['jumlah_ikut'] ?> orang mengikuti pertanyaan ini</p>
       <?php elseif (!$umum && !$pemilik): ?><?= $aksi($t['id'] . '/ikut', icon('users', 17) . '<span>Saya juga ingin tahu' . ((int) $t['jumlah_ikut'] ? ' · ' . (int) $t['jumlah_ikut'] : '') . '</span>', 'class="tb tb--garis" aria-pressed="' . ((int) $t['saya_ikut'] ? 'true' : 'false') . '"', ' class="ikut-tahu"') ?><?php endif; ?>
       <?php if ($pemilik || $moderator): ?><div class="atur-topik">
-        <?= $bolehTandai ? $aksi($t['id'] . '/selesai', icon('check', 16) . '<span>' . ($selesai ? 'Buka lagi' : 'Tandai selesai') . '</span>', 'class="tb tb--garis tb--kecil" aria-pressed="' . ($selesai ? 'true' : 'false') . '"') : '' ?>
+        <?= $bolehTandai ? $aksi($t['id'] . '/selesai', icon('check', 16) . '<span>' . ($selesai ? 'Buka kembali' : 'Tandai selesai') . '</span>', 'class="tb tb--garis tb--kecil" aria-pressed="' . ($selesai ? 'true' : 'false') . '"') : '' ?>
         <?= $moderator ? $aksi($t['id'] . '/sematkan', icon('star', 16) . '<span>' . ((int) $t['disematkan'] ? 'Lepas sematan' : 'Sematkan') . '</span>', 'class="tb tb--garis tb--kecil" aria-pressed="' . ((int) $t['disematkan'] ? 'true' : 'false') . '"') : '' ?>
         <?= $aksi($t['id'] . '/hapus', 'Hapus', 'class="tb tb--garis tb--kecil"', ' data-konfirmasi="Hapus diskusi ini beserta semua balasannya?" data-ya="Hapus"') ?>
       </div><?php endif; ?>

@@ -199,7 +199,7 @@ final class Diskusi
         DB::jalankan('DELETE FROM diskusi_balasan WHERE id = ?', [$id]);
     }
 
-    /** Satu balasan per topik untuk ditampilkan di kartu: balasan guru bila ada, kalau tidak balasan terbaru. Hasil: [idTopik => [nama, peran, isi]]. */
+    /** Satu balasan per topik untuk ditampilkan di kartu: balasan guru bila ada, jika tidak balasan terbaru. Hasil: [idTopik => [nama, peran, isi]]. */
     public static function cuplikan(array $topikIds): array
     {
         $ids = array_values(array_filter(array_map('intval', $topikIds)));
