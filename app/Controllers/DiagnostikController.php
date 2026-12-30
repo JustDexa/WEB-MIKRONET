@@ -36,13 +36,13 @@ final class DiagnostikController extends Kontroler
         [$m, $def] = $this->konteks($p);
         $jaw = Diagnostik::saring($def, (array) ($_POST['jawab'] ?? []));
         if (count($jaw) < count($def['pg'])) {
-            flash('galat', 'Jawab semua ' . count($def['pg']) . ' soal dulu. Kalau ragu, pilih yang paling mendekati.');
+            flash('galat', 'Jawab semua ' . count($def['pg']) . ' soal sebelum mengirim jawaban. Jika ragu, pilih jawaban yang paling sesuai.');
             $_SESSION['lama'] = $jaw;
             Respon::alihkan('/modul/' . $m['id'] . '/diagnostik');
         }
         hapus_lama();
         if (!Diagnostik::kumpulkan((int) $m['id'], Auth::id(), $def, $jaw)) {
-            flash('info', 'Kuis awal modul ini sudah kamu kerjakan.');
+            flash('info', 'Kuis awal modul ini sudah dikerjakan.');
         }
         Respon::alihkan('/modul/' . $m['id'] . '/diagnostik');
     }

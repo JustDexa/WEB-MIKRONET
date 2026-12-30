@@ -6,9 +6,9 @@ final class Diagnostik
 {
     /** Batas kategori sesuai modul ajar: di bawah 3 benar dapat kartu bantuan, semua benar dapat tantangan. */
     public const KATEGORI = [
-        'bantuan' => ['Perlu bantuan', 'bahaya', 'Baca lagi bagian yang salah di bawah dan minta Kartu Panduan A ke gurumu. Kamu akan dibimbing lebih dulu saat praktik.'],
-        'siap' => ['Siap belajar', 'info', 'Bekal awalmu sudah cukup. Perhatikan pembahasan soal yang masih salah sebelum mulai materi.'],
-        'tantangan' => ['Siap tantangan', 'sukses', 'Semua benar. Kamu bisa membantu teman sekelompok dan mencoba tantangan pengayaan setelah praktik.'],
+        'bantuan' => ['Perlu bantuan', 'bahaya', 'Tinjau pembahasan jawaban yang belum tepat. Minta Kartu Panduan A kepada guru untuk mendapatkan bimbingan pada awal praktikum.'],
+        'siap' => ['Siap belajar', 'info', 'Sebelum memulai materi, tinjau pembahasan soal yang belum dijawab dengan tepat.'],
+        'tantangan' => ['Siap tantangan', 'sukses', 'Semua jawaban benar. Setelah praktikum, Anda dapat mengerjakan soal pengayaan.'],
     ];
 
     public static function definisi(int $nomor): ?array

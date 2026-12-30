@@ -14,10 +14,10 @@ final class TindakController extends Kontroler
         $m = $this->modulTerbuka($p);
         $def = Tindak::definisi((int) $m['nomor'], $jenis);
         $n = Nilai::modul($m, Auth::id(), Nilai::aturanSiswa(Auth::id()));
-        $tolak = !$def ? 'Soal ' . strtolower(Tindak::JENIS[$jenis]) . ' untuk modul ini belum disiapkan gurumu.'
+        $tolak = !$def ? 'Soal ' . strtolower(Tindak::JENIS[$jenis]) . ' untuk modul ini belum disiapkan oleh guru.'
             : (!Nilai::bolehTindak($n, $jenis) ? ($n['status'] === 'belum'
                 ? 'Nilai modul ini belum lengkap. ' . Tindak::JENIS[$jenis] . ' terbuka setelah semua nilai masuk.'
-                : ($jenis === 'remidi' ? 'Kamu sudah tuntas di modul ini, jadi tidak perlu remidi. Coba soal pengayaan.' : 'Pengayaan terbuka setelah kamu tuntas di modul ini.')) : null);
+                : ($jenis === 'remidi' ? 'Modul ini sudah tuntas. Remidi tidak diperlukan. Soal pengayaan dapat dikerjakan jika tersedia.' : 'Pengayaan tersedia setelah modul ini tuntas.')) : null);
         if ($tolak) {
             if ($json) {
                 Respon::json(['ok' => false, 'pesan' => $tolak], 403);
@@ -32,8 +32,8 @@ final class TindakController extends Kontroler
     {
         [$m, $def, $n, $t] = $this->konteks($p, $jenis);
         $info = $jenis === 'remidi'
-            ? 'Nilaimu ' . $n['awal'] . ', KKM ' . $n['kkm'] . '. Nilai remidi paling tinggi ' . $n['kkm'] . ' dan tidak akan menurunkan nilaimu.'
-            : 'Pengayaan dicatat terpisah dan tidak mengubah nilai modulmu.';
+            ? 'Nilai Anda ' . $n['awal'] . ', KKM ' . $n['kkm'] . '. Nilai remidi paling tinggi ' . $n['kkm'] . ' dan tidak akan menurunkan nilai sebelumnya.'
+            : 'Pengayaan dicatat terpisah dan tidak mengubah nilai modul.';
         $this->tampil('siswa/lembar', [
             'm' => $m, 'def' => $def, 'lb' => $t, 'langkah' => [], 'mode' => $jenis, 'dasar' => '/modul/' . $m['id'] . '/' . $jenis,
             'terkunci' => $t['status'] === 'dikumpulkan', 'ditutup' => false, 'info' => $t['status'] === 'dikumpulkan' ? '' : $info, 'guru' => $this->namaGuru(),

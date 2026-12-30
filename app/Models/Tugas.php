@@ -38,7 +38,7 @@ final class Tugas
         foreach (Kuis::ringkasanSiswa($uid) as $jenis => $x) {
             if (in_array($x['status'], ['siap', 'berjalan'], true)) {
                 $jalan = $x['status'] === 'berjalan';
-                $khusus[] = ['judul' => $x['kuis']['judul'], 'ket' => $jalan ? 'Waktunya sedang berjalan' : 'Sudah dibuka gurumu', 'href' => '/kuis/' . $jenis, 'ikon' => 'edit', 'aksi' => $jalan ? 'Lanjutkan' : 'Mulai'];
+                $khusus[] = ['judul' => $x['kuis']['judul'], 'ket' => $jalan ? 'Waktunya sedang berjalan' : 'Sudah dibuka oleh guru', 'href' => '/kuis/' . $jenis, 'ikon' => 'edit', 'aksi' => $jalan ? 'Lanjutkan' : 'Mulai'];
             }
         }
         $aturan = Nilai::aturanSiswa($uid);
