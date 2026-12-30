@@ -235,7 +235,7 @@
     // Yang terkunci tidak membuka halaman, cukup memberi tahu sebabnya.
     if ((x = c('[data-s=kunci] > a, a[aria-disabled=true], .rak > .kunci'))) {
       ev.preventDefault();
-      roti(x.closest('[data-alasan]')?.dataset.alasan || 'Selesaikan langkah sebelumnya dulu');
+      roti(x.closest('[data-alasan]')?.dataset.alasan || 'Selesaikan langkah sebelumnya untuk melanjutkan');
     }
   });
   /* ---------- sakelar yang langsung menyimpan ---------- */
@@ -271,7 +271,7 @@
       else { await kirimDiam(f); isian.forEach((x) => { x.defaultValue = x.value; }); }
     } catch (e) {
       isian.forEach((x) => { x.value = x.defaultValue; });
-      roti(e.message && !(e instanceof TypeError) ? e.message : 'Belum tersimpan, coba lagi');
+      roti(e.message && !(e instanceof TypeError) ? e.message : 'Belum tersimpan. Coba lagi.');
     }
     f.sibuk = false;
   });

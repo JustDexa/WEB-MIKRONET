@@ -8,7 +8,7 @@ final class Auth
 
     public static function mulaiSesi(): void
     {
-        // Cookie "secure" hanya bila halaman memang dibuka lewat HTTPS. Kalau dipaksa di HTTP biasa
+        // Cookie "secure" hanya bila halaman memang dibuka lewat HTTPS. Jika dipaksa di HTTP biasa
         // (mis. sertifikat SSL hosting belum terpasang), browser menolak cookie sesi -> login gagal "sesi kedaluwarsa".
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
@@ -21,7 +21,7 @@ final class Auth
             'lifetime' => 0,
             'path' => '/',
             'secure' => $aman,      // cookie hanya lewat HTTPS di produksi
-            'httponly' => true,     // tidak bisa dibaca JavaScript
+            'httponly' => true,     // tidak dapat dibaca JavaScript
             'samesite' => 'Lax',    // membantu melawan CSRF
         ]);
         // Data sesi rusak (mis. berkas sesi terpotong di server) membuat session_start() gagal dengan peringatan

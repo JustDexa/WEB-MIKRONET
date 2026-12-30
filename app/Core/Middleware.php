@@ -18,7 +18,7 @@ final class Middleware
             case 'login':
                 if (!$u) {
                     if (self::adalahAjax()) {
-                        Respon::json(['ok' => false, 'pesan' => 'Silakan masuk lagi.'], 401);
+                        Respon::json(['ok' => false, 'pesan' => 'Silakan masuk kembali.'], 401);
                     }
                     Respon::alihkan('/masuk');
                 }
@@ -36,7 +36,7 @@ final class Middleware
                     Respon::galat(401, 'Token tidak ada, salah, atau kedaluwarsa. Minta token baru lewat POST /api/v1/token.');
                 }
                 if ((int) $ut['harus_ganti_password'] === 1) {
-                    Respon::galat(403, 'Akun ini masih memakai sandi sementara. Ganti sandi dulu lewat situs MIKRO-NET.');
+                    Respon::galat(403, 'Akun ini masih menggunakan kata sandi sementara. Ubah kata sandi melalui situs MIKRO-NET sebelum melanjutkan.');
                 }
                 Auth::pakaiToken($ut);
                 break;
@@ -44,7 +44,7 @@ final class Middleware
             case 'peran':
                 $boleh = explode(',', $arg);
                 if (!$u || !in_array($u['peran'], $boleh, true)) {
-                    Respon::galat(403, 'Kamu tidak punya akses ke halaman ini.');
+                    Respon::galat(403, 'Anda tidak memiliki akses ke halaman ini.');
                 }
                 break;
 

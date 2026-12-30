@@ -66,7 +66,7 @@ final class Router
                     $param[$k] = urldecode($v);
                 }
             }
-            // Middleware dijalankan berurutan; kalau ada yang gagal, ia sendiri yang mengakhiri permintaan.
+            // Middleware dijalankan berurutan; jika ada yang gagal, ia sendiri yang mengakhiri permintaan.
             foreach ($mw as $aturan) {
                 Middleware::cek($aturan);
             }

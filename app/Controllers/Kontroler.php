@@ -108,9 +108,9 @@ abstract class Kontroler
             return;
         }
         if ($json) {
-            Respon::json(['ok' => false, 'pesan' => 'Selesaikan langkah sebelumnya dulu.'], 403);
+            Respon::json(['ok' => false, 'pesan' => 'Selesaikan langkah sebelumnya terlebih dahulu.'], 403);
         }
-        flash('info', 'Selesaikan langkah sebelumnya dulu, baru langkah ini terbuka.');
+        flash('info', 'Selesaikan langkah sebelumnya untuk membuka langkah ini.');
         Respon::alihkan('/modul/' . $m['id']);
     }
 }
