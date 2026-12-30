@@ -12,6 +12,16 @@ Dibuat dengan PHP 8 (tanpa framework), MySQL/MariaDB, dan JavaScript biasa.
 | Guru | kelas, penilaian, analisis, isi modul, bank soal |
 | Admin | akun, kelas, modul, simulasi |
 
+## Tim pengembang
+
+Lima anggota tim berkolaborasi dalam revisi desain dan pengembangan fitur MIKRO-NET.
+
+- [Afridya Dexa Wahnugrah](https://github.com/JustDexa)
+- [Rifat Saifulloh](https://github.com/Uwwau)
+- [Fahma Zoeyya Vella Atqiya](https://github.com/fahmavella)
+- [Rifki Ardi Mustaqim](https://github.com/Ardmst)
+- [Aghniya Adz-Dzikri](https://github.com/aghniya23-hub)
+
 ## Dokumen
 
 - [PANDUAN-PEMULA.md](PANDUAN-PEMULA.md): cara menjalankan di laptop (XAMPP) dan alur kerja tim.
