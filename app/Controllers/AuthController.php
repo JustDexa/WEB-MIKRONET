@@ -65,7 +65,7 @@ final class AuthController extends Kontroler
         $benar = password_verify($sandi, $hash) && $u && (int) $u['aktif'] === 1;
         if (!$benar) {
             DB::jalankan('INSERT INTO login_percobaan (email, ip, dibuat_pada) VALUES (?, ?, ?)', [$email, $ip, sekarang()]);
-            return [null, 'Email atau password salah.'];
+            return [null, 'Email atau kata sandi salah.'];
         }
         DB::jalankan('DELETE FROM login_percobaan WHERE email = ?', [$email]);
         DB::jalankan('DELETE FROM login_percobaan WHERE dibuat_pada < ?', [$batas]);
@@ -120,20 +120,20 @@ final class AuthController extends Kontroler
             $galat[] = 'Format email belum benar.';
         }
         if (strlen($sandi) < 8) {
-            $galat[] = 'Password minimal 8 karakter.';
+            $galat[] = 'Kata sandi minimal 8 karakter.';
         }
         if ($sandi !== $ulang) {
-            $galat[] = 'Konfirmasi password tidak sama.';
+            $galat[] = 'Konfirmasi kata sandi tidak sama.';
         }
         $kelas = Kelas::byKode($d['kode']);
         if (!$kelas) {
-            $galat[] = 'Kode kelas tidak ditemukan. Tanyakan ke gurumu.';
+            $galat[] = 'Kode kelas tidak ditemukan. Konfirmasikan kode kepada guru.';
         }
         if (!$galat && Pengguna::emailAda($d['email'])) {
-            $galat[] = 'Email ini sudah terdaftar. Coba masuk.';
+            $galat[] = 'Email ini sudah terdaftar. Silakan masuk dengan akun tersebut.';
         }
         if (!$galat && Kelas::nisDipakai((int) $kelas['id'], $d['nis'])) {
-            $galat[] = 'NIS/nomor absen ini sudah dipakai temanmu di kelas ' . $kelas['nama'] . '. Periksa lagi, atau hubungi gurumu.';
+            $galat[] = 'NIS atau nomor absen ini sudah digunakan di kelas ' . $kelas['nama'] . '. Periksa kembali nomor atau hubungi guru.';
         }
         if ($galat) {
             flash('galat', implode("\n", $galat));
@@ -144,12 +144,12 @@ final class AuthController extends Kontroler
             $id = Pengguna::buatSiswa($d['nama'], $d['nis'], $d['email'], $sandi, (int) $kelas['id']);
         } catch (PDOException $e) {
             // Balapan: dua orang mendaftar bersamaan dengan email yang sama.
-            flash('galat', 'Email ini sudah terdaftar. Coba masuk.');
+            flash('galat', 'Email ini sudah terdaftar. Silakan masuk dengan akun tersebut.');
             Respon::alihkan('/daftar');
         }
         hapus_lama();
         Auth::masuk($id);
-        flash('sukses', 'Akun dibuat. Selamat datang di kelas ' . $kelas['nama'] . '!');
+        flash('sukses', 'Akun berhasil dibuat untuk kelas ' . $kelas['nama'] . '!');
         Respon::alihkan('/siswa');
     }
 
@@ -174,16 +174,16 @@ final class AuthController extends Kontroler
         $baris = Pengguna::byId((int) $u['id']);
         $galat = [];
         if (!password_verify($lama, $baris['password_hash'])) {
-            $galat[] = 'Password saat ini salah.';
+            $galat[] = 'Kata sandi saat ini salah.';
         }
         if (strlen($baru) < 8) {
-            $galat[] = 'Password baru minimal 8 karakter.';
+            $galat[] = 'Kata sandi baru minimal 8 karakter.';
         }
         if ($baru !== $ulang) {
-            $galat[] = 'Konfirmasi password baru tidak sama.';
+            $galat[] = 'Konfirmasi kata sandi baru tidak sama.';
         }
         if ($baru !== '' && $baru === $lama) {
-            $galat[] = 'Password baru harus berbeda dari yang lama.';
+            $galat[] = 'Kata sandi baru harus berbeda dari yang lama.';
         }
         if ($galat) {
             flash('galat', implode("\n", $galat));
@@ -192,7 +192,7 @@ final class AuthController extends Kontroler
         Pengguna::setSandi((int) $u['id'], $baru, false);
         Token::hapusMilik((int) $u['id']); // aplikasi mobile harus masuk lagi dengan sandi baru
         session_regenerate_id(true);
-        flash('sukses', 'Password berhasil diganti.');
+        flash('sukses', 'Kata sandi berhasil diganti.');
         Respon::alihkan(Auth::beranda($u));
     }
 }
