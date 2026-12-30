@@ -13,7 +13,7 @@ final class Modul
         return array_values(array_filter(self::semua(), fn($m) => $m['status'] === 'terbit'));
     }
 
-    /** Modul "minggu ini": modul terbit terakhir yang tanggalnya sudah lewat/hari ini; kalau belum ada, modul terbit pertama. */
+    /** Modul "minggu ini": modul terbit terakhir yang tanggalnya sudah lewat/hari ini; jika belum ada, modul terbit pertama. */
     public static function aktif(?array $terbit = null): ?array
     {
         $terbit ??= self::terbit();
@@ -89,26 +89,26 @@ final class Modul
             ['kunci' => 'materi', 'judul' => 'Materi', 'ikon' => 'book',
              'ket' => $p['total_halaman'] ? ((int) $p['total_halaman'] . ' halaman · ' . (int) $p['halaman_terakhir'] . ' sudah dibaca') : 'Slide ajar, baca sampai halaman terakhir',
              'status' => $materiSelesai ? 'selesai' : ($materiMulai ? 'berjalan' : 'belum'),
-             'tombol' => $materiMulai && !$materiSelesai ? 'Lanjut baca' : ($materiSelesai ? 'Baca lagi' : 'Mulai baca'), 'href' => '/modul/' . $id . '/materi'],
+             'tombol' => $materiMulai && !$materiSelesai ? 'Lanjut baca' : ($materiSelesai ? 'Baca kembali' : 'Mulai baca'), 'href' => '/modul/' . $id . '/materi'],
             ['kunci' => 'simulasi', 'judul' => 'Simulasi interaktif', 'ikon' => 'game',
              'ket' => self::KET_SIMULASI[(int) $modul['nomor']] ?? 'Permainan interaktif untuk mencoba konsep modul ini',
              'status' => $adaGame ? ($simSelesai ? 'selesai' : 'belum') : 'segera',
-             'tombol' => $simSelesai ? 'Main lagi' : 'Main', 'href' => '/modul/' . $id . '/simulasi'],
+             'tombol' => $simSelesai ? 'Ulangi simulasi' : 'Main', 'href' => '/modul/' . $id . '/simulasi'],
             ['kunci' => 'praktikum', 'judul' => 'Praktikum', 'ikon' => 'wrench',
              'ket' => $adaPraktikum ? (self::KET_PRAKTIKUM[(int) $modul['nomor']] ?? 'Panduan praktikum langkah demi langkah') : 'Panduan praktikum',
              'status' => !$adaPraktikum ? 'segera' : ((int) $p['praktikum_selesai'] ? 'selesai' : ((int) $p['praktikum_langkah'] > 0 ? 'berjalan' : 'belum')),
-             'tombol' => (int) $p['praktikum_selesai'] ? 'Buka lagi' : ((int) $p['praktikum_langkah'] > 0 ? 'Lanjut praktik' : 'Mulai praktik'), 'href' => '/modul/' . $id . '/praktikum'],
+             'tombol' => (int) $p['praktikum_selesai'] ? 'Buka kembali' : ((int) $p['praktikum_langkah'] > 0 ? 'Lanjut praktik' : 'Mulai praktik'), 'href' => '/modul/' . $id . '/praktikum'],
             ['kunci' => 'lkpd', 'judul' => 'Pengumpulan', 'ikon' => 'upload',
              'ket' => self::KET_PENGUMPULAN[(int) $modul['nomor']] ?? 'Unggah bukti hasil praktik',
              'status' => !$adaLkpd ? 'segera' : ($lkpd && $lkpd['status'] === 'dikumpulkan' ? 'selesai' : ($lkpd ? 'berjalan' : 'belum')),
              'tombol' => $lkpd && $lkpd['status'] === 'dikumpulkan' ? 'Lihat' : 'Kumpulkan', 'href' => '/modul/' . $id . '/lkpd'],
             ['kunci' => 'lembar', 'judul' => 'LKPD', 'ikon' => 'clip',
              'ket' => $adaLembar && !($lembar && $lembar['status'] === 'dikumpulkan') && !Lembar::terbukaUntuk($id, $siswaId)
-                ? 'Sedang ditutup gurumu. Tunggu sampai dibuka.' : 'Soal pilihan ganda dan uraian tentang materi hari ini',
+                ? 'Akses ditutup sementara oleh guru.' : 'Soal pilihan ganda dan uraian tentang materi hari ini',
              'status' => !$adaLembar ? 'segera' : ($lembar && $lembar['status'] === 'dikumpulkan' ? 'selesai' : ($lembar ? 'berjalan' : 'belum')),
              'tombol' => $lembar && $lembar['status'] === 'dikumpulkan' ? 'Lihat hasil' : ($lembar ? 'Lanjut kerjakan' : 'Kerjakan'), 'href' => '/modul/' . $id . '/lembar'],
             ['kunci' => 'refleksi', 'judul' => 'Refleksi', 'ikon' => 'edit',
-             'ket' => 'Ceritakan apa yang sudah kamu pahami dan yang masih bingung',
+             'ket' => 'Jelaskan materi yang sudah dipahami dan bagian yang masih perlu dibahas',
              'status' => ($p['refleksi'] ?? null) !== null && $p['refleksi'] !== '' ? 'selesai' : 'belum',
              'tombol' => ($p['refleksi'] ?? null) ? 'Lihat' : 'Isi refleksi', 'href' => '/modul/' . $id . '/refleksi'],
         ];
@@ -293,7 +293,7 @@ final class Modul
     ];
 
     /** Pertanyaan refleksi (sama untuk semua modul). Skala paham 1-5. */
-    public const SKALA_PAHAM = [1 => 'Belum paham sama sekali', 2 => 'Sedikit paham', 3 => 'Lumayan paham', 4 => 'Paham', 5 => 'Paham dan bisa menjelaskan ke teman'];
+    public const SKALA_PAHAM = [1 => 'Belum paham sama sekali', 2 => 'Sedikit paham', 3 => 'Lumayan paham', 4 => 'Paham', 5 => 'Memahami dan dapat menjelaskan kepada teman'];
 
     /** Isi refleksi tersimpan (JSON di kolom modul_siswa.refleksi), atau null. */
     public static function refleksi(array $progres): ?array

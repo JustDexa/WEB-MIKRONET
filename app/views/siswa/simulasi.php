@@ -10,7 +10,7 @@ ob_start(); ?>
   <button type="button" class="tb tb--kaca keluar-penuh" data-keluar-penuh><?= icon('x', 17) ?>Tutup</button></section>
 <?php endif; ?>
 <?php $isi = ob_get_clean(); ?>
-<?php $bawah = ($ada ? '<button type="button" class="tb tb--garis" id="game-selesai"' . ($sudah ? ' hidden' : '') . ' data-konfirmasi-klik="Pakai ini hanya kalau simulasinya tidak bisa dibuka di perangkatmu. Skormu tidak tercatat.">Simulasi tidak muncul?</button>' : '')
+<?php $bawah = ($ada ? '<button type="button" class="tb tb--garis" id="game-selesai"' . ($sudah ? ' hidden' : '') . ' data-konfirmasi-klik="Gunakan opsi ini hanya jika simulasi tidak dapat dibuka di perangkat Anda. Skor tidak akan dicatat.">Simulasi tidak muncul?</button>' : '')
     . View::bagian('partials/lanjut', ['langkah' => $langkah, 'dari' => 'simulasi', 'tampil' => (bool) $sudah, 'modulHref' => $dasar]); ?>
 <?= View::bagian('partials/ruang', ['kls' => $ada ? 'ruang--penuh' : '', 'balik' => [$dasar, 'Modul ' . $m['nomor']], 'nama' => $m['judul'], 'langkah' => $langkah, 'aktif' => 'simulasi', 'judul' => 'Simulasi',
     'alat' => $alat, 'isi' => $isi, 'navigasi' => false, 'bawah' => $bawah]) ?>

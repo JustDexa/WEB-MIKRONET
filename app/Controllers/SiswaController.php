@@ -186,7 +186,7 @@ final class SiswaController extends Kontroler
         $kolom = ['praktikum_langkah' => $maju];
         if (!empty($j['selesai'])) {
             if ($maju < $total) {
-                Respon::json(['ok' => false, 'pesan' => 'Baca dulu sampai langkah terakhir.'], 422);
+                Respon::json(['ok' => false, 'pesan' => 'Baca hingga langkah terakhir.'], 422);
             }
             $kolom['praktikum_selesai'] = 1;
         }
@@ -237,13 +237,13 @@ final class SiswaController extends Kontroler
             }
         }
         if (!isset(Modul::SKALA_PAHAM[$paham])) {
-            $galat[] = 'Pilih seberapa paham kamu sekarang.';
+            $galat[] = 'Pilih tingkat pemahaman Anda saat ini.';
         }
         if (mb_strlen($d['penting']) < 5) {
-            $galat[] = 'Tulis hal penting yang kamu pelajari (minimal satu kalimat pendek).';
+            $galat[] = 'Tuliskan hal penting yang dipelajari dalam setidaknya satu kalimat.';
         }
         if (mb_strlen($d['bingung']) < 2) {
-            $galat[] = 'Tulis bagian yang masih membingungkan. Kalau tidak ada, tulis "tidak ada".';
+            $galat[] = 'Tulis bagian yang masih membingungkan. Jika tidak ada, tulis "tidak ada".';
         }
         if ($galat) {
             $_SESSION['lama'] = $d;

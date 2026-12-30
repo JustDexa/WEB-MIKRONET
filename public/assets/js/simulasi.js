@@ -48,7 +48,7 @@
   });
 
   lewati?.addEventListener('click', () => {
-    window.MIKRO.konfirmasi('Tandai simulasi selesai tanpa skor? Pakai ini hanya kalau simulasinya tidak bisa dibuka di perangkatmu.', 'Tandai selesai').then((ya) => {
+    window.MIKRO.konfirmasi('Tandai simulasi selesai tanpa skor? Gunakan opsi ini hanya jika simulasi tidak dapat dibuka di perangkat Anda.', 'Tandai selesai').then((ya) => {
       if (ya) window.MIKRO.kirimUrl(urlHasil, { selesai: true }).then((r) => { if (r.ok) beres('Sudah selesai'); });
     });
   });
