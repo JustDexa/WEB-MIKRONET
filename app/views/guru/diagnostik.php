@@ -1,7 +1,7 @@
 <?php meta('judul', 'Kuis awal'); ?>
 <?= View::bagian('partials/analisis', ['bagian' => 'diagnostik', 'daftar' => $daftar, 'kelas' => $kelas, 'modul' => $modul, 'm' => $m]) ?>
 <?php if ($kelas && $m && !$def): ?>
-  <section class="kartu"><div class="sepi sepi--besar"><?= icon('cari', 28) ?><b>Modul <?= (int) $m['nomor'] ?> belum punya kuis awal</b><a class="tb" href="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/diagnostik')) ?>">Buat soal</a></div></section>
+  <section class="kartu"><div class="sepi sepi--besar"><?= icon('cari', 28) ?><b>Modul <?= (int) $m['nomor'] ?> belum memiliki kuis awal</b><a class="tb" href="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/diagnostik')) ?>">Buat soal</a></div></section>
 <?php elseif ($kelas && $m):
 $n = count($baris);
 $sudah = count(array_filter($baris, fn($b) => $b['hasil']));
@@ -27,6 +27,6 @@ usort($baris, fn($x, $y) => ($x['hasil']['benar'] ?? 99) <=> ($y['hasil']['benar
           <form method="post" action="<?= e(url('/guru/diagnostik/' . $h['id'] . '/ulang')) ?>" data-konfirmasi="Beri <?= e($nama) ?> kesempatan mengerjakan ulang? Jawaban lamanya dihapus." data-ya="Beri kesempatan"><?= csrf_field() ?><button class="ikon-tb" aria-label="Beri <?= e($nama) ?> kesempatan ulang" title="Beri kesempatan ulang"><?= icon('balas', 18) ?></button></form>
         <?php else: ?><?= chip('Belum', 'abu') ?><?php endif; ?></div></li>
     <?php endforeach; ?></ul><?php endif; ?></section>
-  <section class="kartu"><header><h2>Paling banyak salah</h2></header><?php if ($topik): ?><ul class="skor skor--rapat"><?php foreach ($topik as $t => $v): ?><li><span><b><?= e((string) $t) ?></b></span><strong><?= (int) $v ?> <small>siswa</small></strong><?= batang_capaian($v / max(1, $sudah) * 100, 'merah') ?></li><?php endforeach; ?></ul><?php else: ?><?= sepi('check', $sudah ? 'Tidak ada yang salah' : 'Belum ada yang mengerjakan', 'sepi--besar') ?><?php endif; ?></section>
+  <section class="kartu"><header><h2>Paling banyak salah</h2></header><?php if ($topik): ?><ul class="skor skor--rapat"><?php foreach ($topik as $t => $v): ?><li><span><b><?= e((string) $t) ?></b></span><strong><?= (int) $v ?> <small>siswa</small></strong><?= batang_capaian($v / max(1, $sudah) * 100, 'merah') ?></li><?php endforeach; ?></ul><?php else: ?><?= sepi('check', $sudah ? 'Tidak ada yang salah' : 'Belum ada siswa yang mengerjakan', 'sepi--besar') ?><?php endif; ?></section>
 </div>
 <?php endif; ?>

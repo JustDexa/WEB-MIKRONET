@@ -96,7 +96,7 @@ final class GuruController extends Kontroler
         }
         $isi = $this->teks('isi', 1000);
         if (mb_strlen($isi) < 2) {
-            flash('galat', 'Tulis jawabannya dulu.');
+            flash('galat', 'Masukkan jawaban terlebih dahulu.');
             Respon::alihkan('/guru/refleksi');
         }
         $guru = Auth::pengguna()['nama'];
@@ -138,7 +138,7 @@ final class GuruController extends Kontroler
         $kelasId = (int) DB::nilai('SELECT kelas_id FROM kelas_anggota WHERE siswa_id = ?', [$h['siswa_id']]);
         $this->kelasBoleh($kelasId);
         Diagnostik::hapus((int) $h['id']);
-        flash('sukses', 'Siswa bisa mengerjakan kuis awal lagi.');
+        flash('sukses', 'Siswa dapat mengerjakan ulang kuis awal.');
         Respon::alihkan('/guru/diagnostik');
     }
 
@@ -234,11 +234,11 @@ final class GuruController extends Kontroler
         $pembuat = (int) $k['guru_id'] === (int) $u['id'];
         $diriSendiri = $gid === (int) $u['id'];
         if ($gid === (int) $k['guru_id'] || !($u['peran'] === 'admin' || $pembuat || $diriSendiri)) {
-            flash('galat', $gid === (int) $k['guru_id'] ? 'Guru pembuat kelas tidak bisa dihapus dari kelasnya.' : 'Hanya pembuat kelas yang bisa menghapus guru lain.');
+            flash('galat', $gid === (int) $k['guru_id'] ? 'Guru pembuat kelas tidak dapat dihapus dari kelasnya.' : 'Hanya pembuat kelas yang bisa menghapus guru lain.');
             Respon::alihkan('/guru/kelas/' . $k['id'] . '#kl2');
         }
         Kelas::hapusGuru((int) $k['id'], $gid);
-        flash('sukses', $diriSendiri ? 'Kamu tidak lagi mengajar ' . $k['nama'] . '.' : 'Guru dihapus dari ' . $k['nama'] . '.');
+        flash('sukses', $diriSendiri ? 'Anda tidak lagi mengajar ' . $k['nama'] . '.' : 'Guru dihapus dari ' . $k['nama'] . '.');
         Respon::alihkan($diriSendiri ? '/guru/kelas' : '/guru/kelas/' . $k['id'] . '#kl2');
     }
 
@@ -415,7 +415,7 @@ final class GuruController extends Kontroler
     {
         [, , $kelas, $m] = $this->pilihan();
         if (!$kelas || !$m) {
-            Respon::galat(404, 'Pilih kelas dan modul dulu.');
+            Respon::galat(404, 'Pilih kelas dan modul terlebih dahulu.');
         }
         $a = Nilai::analisisKelas($kelas, $m);
         $aman = fn($v) => is_string($v) && $v !== '' && strpbrk($v[0], '=+-@') !== false ? "'" . $v : $v;

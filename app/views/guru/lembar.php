@@ -22,7 +22,7 @@ $buka = $u0 && $dinilai && $kumpul && $lb['nilai'] === null ? 1 : 0; ?>
   <section class="kartu"><?= bilah_tab('jw', $tab, $buka, 'Jawaban siswa') ?>
     <?php if ($pg): ?><?= buka_panel('jw', 0, $buka) ?><p class="sr"><?= $benar ?> dari <?= $jPg ?> benar</p><?= View::bagian('partials/pembahasan', ['pg' => $pg, 'jaw' => $jaw, 'guru' => true, 'kumpul' => $kumpul]) ?></section><?php endif; ?>
     <?php foreach ($uraian as $i => $s): $t = trim((string) ($jaw[$s['id']] ?? '')); ?><?= buka_panel('jw', $i + $u0, $buka) ?><div class="uraian"><h2><?= nl2br(e($s['soal'])) ?></h2>
-      <?php if (!array_key_exists($s['id'], $jaw) && $kumpul): ?><p class="pesan pesan--info">Soal ini ditambahkan setelah siswa mengumpulkan, jadi tidak dinilai.</p><?php else: ?><blockquote><?= $t === '' ? 'Tidak dijawab' : nl2br(e($t)) ?></blockquote><?php endif; ?>
+      <?php if (!array_key_exists($s['id'], $jaw) && $kumpul): ?><p class="pesan pesan--info">Soal ini tidak dinilai karena ditambahkan setelah siswa mengumpulkan jawaban.</p><?php else: ?><blockquote><?= $t === '' ? 'Tidak dijawab' : nl2br(e($t)) ?></blockquote><?php endif; ?>
       <?php if (trim((string) ($s['kunci'] ?? '')) !== ''): ?><details><summary>Kunci<?= icon('arrow', 17) ?></summary><p><?= nl2br(e($s['kunci'])) ?></p></details><?php endif; ?></div></section><?php endforeach; ?>
   </section>
   <?php if (!$kumpul): ?><section class="kartu"><?= sepi('clock', 'Belum dikumpulkan siswa', 'sepi--besar') ?></section>

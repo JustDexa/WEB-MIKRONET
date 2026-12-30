@@ -102,7 +102,7 @@ final class Kelas
 
     public static function buat(string $nama, int $guruId): array
     {
-        // Kode harus unik; coba lagi kalau kebetulan bentrok.
+        // Kode harus unik; coba lagi jika kebetulan bentrok.
         for ($i = 0; $i < 10; $i++) {
             $kode = buat_kode_kelas($nama);
             if (!DB::nilai('SELECT id FROM kelas WHERE kode = ?', [$kode])) {

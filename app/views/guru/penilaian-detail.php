@@ -21,7 +21,7 @@ $maks = array_sum(array_map(fn($r) => isset($r['maks']) ? max(1, (int) $r['maks'
     <?php if ($refleksi): ?><?= buka_panel('bk', count($bagian), $buka, 'lihat') ?><?= View::bagian('partials/refleksi-jawaban', ['refleksi' => $refleksi, 'tujuan' => $tujuan, 'khusus' => Modul::refleksiKhusus((int) $m['nomor']), 'kls' => 'jawab-refleksi']) ?></section><?php endif; ?>
   </section>
   <?php if ($pg['status'] !== 'dikumpulkan'): ?><section class="kartu"><?= sepi('clock', 'Belum dikumpulkan siswa', 'sepi--besar') ?></section>
-  <?php elseif (!$rubrik): ?><section class="kartu"><div class="sepi sepi--besar"><?= icon('clip', 28) ?><b>Modul ini belum punya kriteria nilai</b><a class="tb" href="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/lkpd')) ?>">Buat kriteria</a></div></section>
+  <?php elseif (!$rubrik): ?><section class="kartu"><div class="sepi sepi--besar"><?= icon('clip', 28) ?><b>Kriteria penilaian modul belum tersedia</b><a class="tb" href="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/lkpd')) ?>">Buat kriteria</a></div></section>
   <?php else: ?><?= View::bagian('partials/rubrik', ['aksi' => '/guru/penilaian/' . $pg['id'], 'dasar' => 0, 'maks' => $maks, 'nilai' => $pg['nilai'], 'catatan' => $pg['catatan'] ?? '',
       'butir' => array_map(fn($r, $i) => ['r[' . $i . ']', $r['kriteria'], isset($r['maks']) ? max(1, (int) $r['maks']) : 4, $rubrikSkor[$i] ?? null, isset($r['maks']) ? 0 : 1], $rubrik, array_keys($rubrik))]) ?><?php endif; ?>
 </div>

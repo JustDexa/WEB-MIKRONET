@@ -11,7 +11,7 @@ $sebar = array_fill_keys(array_keys($pendek), 0);
 foreach ($isi as $r) { $p = (int) ($r['refleksi']['paham'] ?? 0); if (isset($sebar[$p])) { $sebar[$p]++; } }
 $maks = max(1, ...array_values($sebar)); ?>
 <div class="dua">
-  <section class="kartu"><header><h2><?= $belumJawab ? $belumJawab . ' pertanyaan untukmu' : 'Pertanyaan untukmu' ?></h2></header>
+  <section class="kartu"><header><h2><?= $belumJawab ? $belumJawab . ' pertanyaan untuk Anda' : 'Pertanyaan untuk Anda' ?></h2></header>
     <?php if (!$tanya): ?><?= sepi('chat', 'Tidak ada pertanyaan', 'sepi--besar') ?><?php else: ?><ul class="tanya" data-hal="5">
       <?php foreach ($tanya as $r): $s = $r['siswa']; $j = $r['refleksi']['jawab'] ?? null; ?><li><?= muka($s['nama'], 'muka--tanya') ?><div><b><?= e($s['nama']) ?></b><p><?= nl2br(e((string) $r['refleksi']['tanya'])) ?></p>
         <?php if ($j): ?><p class="jawabanku"><?= nl2br(e((string) $j['isi'])) ?></p><?php else: ?><form method="post" action="<?= e(url('/guru/refleksi/jawab')) ?>"><?= csrf_field() ?><input type="hidden" name="siswa_id" value="<?= (int) $s['id'] ?>"><input type="hidden" name="modul_id" value="<?= (int) $m['id'] ?>"><input name="isi" maxlength="1000" aria-label="Jawab <?= e($s['nama']) ?>" placeholder="Jawab" required autocomplete="off"><button class="tb" aria-label="Kirim jawaban"><?= icon('arrow', 18) ?></button></form><?php endif; ?></div></li><?php endforeach; ?></ul><?php endif; ?></section>
